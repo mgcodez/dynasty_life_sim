@@ -304,4 +304,222 @@ void main() {
     expect(crashes, 0);
     expect(avg, greaterThanOrEqualTo(3.5), reason: 'estate income makes the crown too easy');
   });
+
+  group('the crown', () {
+    GameState monarch(int seed, {int age = 30}) {
+      final s = Engine.newDynasty(content, seed, startRank: Tuning.rankKing);
+      s.current.age = age;
+      s.current.stats['health'] = 100;
+      s.gold = 100000;
+      return s;
+    }
+
+    EventInstance oneOff(Map<String, dynamic> effects) {
+      final def = EventDef(
+        id: 'test_fx', activity: false, title: '', icon: '', category: 'Other', text: '', minAge: 0, maxAge: 200,
+        rankMin: 0, rankMax: 7, weight: 0, cooldown: null, once: false, req: const {}, auto: true,
+        choices: [ChoiceDef(text: 'Continue', outcomes: [OutcomeDef(effects: effects)])],
+      );
+      return EventInstance(def, '', [ChoiceView(0, 'Continue', true, null)], const {}, null);
+    }
+
+    test('only a reigning adult monarch issues decrees, two a year', () {
+      final s = monarch(21);
+      final e = Engine(content, s);
+      expect(content.decrees.length, greaterThanOrEqualTo(10));
+      expect(e.decreesLeft, Tuning.decreesPerYear);
+      for (var i = 0; i < Tuning.decreesPerYear; i++) {
+        final open = e.decrees().where((d) => d.enabled).toList();
+        final inst = e.issueDecree(open.first.def)!;
+        e.resolve(inst, inst.choices.firstWhere((c) => c.enabled).index);
+      }
+      expect(e.decreesLeft, 0);
+      expect(e.decrees().every((d) => !d.enabled), isTrue);
+      expect(e.issueDecree(content.decrees.first), isNull);
+      e.ageUp();
+      if (s.current.alive) expect(e.decreesLeft, Tuning.decreesPerYear);
+
+      // A duke has no decrees; nor does a child on the throne (a regent rules).
+      s.current.rank = 6;
+      expect(e.decrees(), isEmpty);
+      s.current.rank = Tuning.rankKing;
+      s.current.age = 10;
+      expect(e.rulesInOwnName, isFalse);
+      expect(e.decreesLeft, 0);
+    });
+
+    test('decrees answer the state of the realm', () {
+      final s = monarch(22);
+      final e = Engine(content, s);
+      s.world.famine = 0;
+      final granaries = e.decrees().firstWhere((d) => d.def.id == 'dec_granaries');
+      expect(granaries.enabled, isFalse);
+      s.world.famine = 2;
+      final open = e.decrees().firstWhere((d) => d.def.id == 'dec_granaries');
+      expect(open.enabled, isTrue);
+      final love = s.love;
+      e.resolve(e.issueDecree(open.def)!, 0); // feed the hungry
+      expect(s.world.famine, 0);
+      expect(s.love, greaterThan(love));
+      // War only from peace; peace only from war.
+      expect(e.decrees().firstWhere((d) => d.def.id == 'dec_peace').enabled, isFalse);
+      expect(e.titleOf(e.decrees().firstWhere((d) => d.def.id == 'dec_war').def), 'Declare war on ${s.world.enemyKingdom}');
+    });
+
+    test('a new reign starts fresh; losing the throne crowns someone else', () {
+      final s = Engine.newDynasty(content, 23, startRank: 6);
+      final e = Engine(content, s);
+      s.current.age = 30;
+      s.loyalty = 3;
+      e.resolve(oneOff({'rank': 1}), 0);
+      expect(s.current.rank, Tuning.rankKing);
+      expect(s.loyalty, Tuning.reignStart);
+      expect(s.world.monarch, s.current.title);
+      e.resolve(oneOff({'rank': -1}), 0);
+      expect(s.current.rank, 6);
+      expect(s.world.monarch, isNot(s.current.title));
+    });
+
+    test('neglected lords rise against the crown', () {
+      final s = monarch(24);
+      final e = Engine(content, s);
+      var coup = false;
+      for (var year = 0; year < 30 && !coup; year++) {
+        s.loyalty = 5;
+        s.current.stats['health'] = 100;
+        final evs = e.ageUp();
+        coup = evs.any((ev) => ev.def.id == 'crown_coup');
+        if (coup) {
+          final ev = evs.firstWhere((ev) => ev.def.id == 'crown_coup');
+          e.resolve(ev, ev.choices.indexWhere((c) => c.text.startsWith('Give up the crown')));
+          expect(s.current.rank, 6);
+        }
+      }
+      expect(coup, isTrue);
+    });
+
+    test('reign meters persist in saves; old saves start at 50', () {
+      final s = monarch(25)..loyalty = 81..love = 12;
+      final copy = GameState.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+      expect(copy.loyalty, 81);
+      expect(copy.love, 12);
+      final old = oldSave();
+      expect(old.loyalty, 50);
+      expect(old.love, 50);
+      expect(old.lastHonourYear, -1);
+    });
+
+    test('a long reign with decrees: no crashes, meters in range', () {
+      for (var seed = 1; seed <= 120; seed++) {
+        final s = Engine.newDynasty(content, seed * 31337, startRank: Tuning.rankKing);
+        var e = Engine(content, s);
+        for (var year = 0; year < 120 && !s.dynastyOver; year++) {
+          e.autoYear();
+          expect(s.loyalty, inInclusiveRange(0, 100));
+          expect(s.love, inInclusiveRange(0, 100));
+          expect(s.gold, greaterThanOrEqualTo(0));
+          if (!s.current.alive) {
+            final heirs = e.heirs();
+            if (heirs.isNotEmpty) {
+              e.succeed(heirs.first);
+            } else if (e.canCallCousin) {
+              e.succeedCousin();
+            } else {
+              break;
+            }
+            e = Engine(content, s);
+          }
+          // Losing the throne (a coup, or a cousin heir) ends the reign.
+          if (s.current.rank < Tuning.rankKing) break;
+        }
+      }
+    });
+  });
+
+  group('family tree & remembrance', () {
+    GameState family(int seed) {
+      final s = Engine.newDynasty(content, seed, startRank: 3);
+      final p = s.current;
+      p.age = 50;
+      p.spouse = Relative(name: 'Willa', sex: p.sex == 'm' ? 'f' : 'm', age: 48);
+      p.children.addAll([
+        Relative(name: 'Osric', sex: 'm', age: 24),
+        Relative(name: 'Edith', sex: 'f', age: 20),
+        Relative(name: 'Hugh', sex: 'm', age: 3, alive: false),
+      ]);
+      return s;
+    }
+
+    test('an ancestor is remembered with spouse, children, heir and deeds', () {
+      final s = family(31);
+      final e = Engine(content, s);
+      s.current.stats['health'] = 0;
+      e.ageUp();
+      expect(s.current.alive, isFalse);
+      final a = s.ancestors.last;
+      expect(a.spouseName, 'Willa');
+      expect(a.kin.map((k) => k.name), ['Osric', 'Edith', 'Hugh']);
+      expect(a.kin.last.alive, isFalse);
+      expect(a.startRank, 3);
+      expect(a.deeds, isNotEmpty);
+      e.succeed(e.heirs().first);
+      expect(a.heir, 'Osric');
+      expect(a.heirCousin, isFalse);
+      final copy = GameState.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+      expect(copy.ancestors.last.toJson(), a.toJson());
+      expect(e.kinWord(a), a.sex == 'm' ? 'father' : 'mother');
+    });
+
+    test('a cousin heir is marked in the tree', () {
+      final s = family(32);
+      s.current.children.clear();
+      final e = Engine(content, s);
+      s.current.stats['health'] = 0;
+      e.ageUp();
+      e.succeedCousin();
+      expect(s.ancestors.last.heirCousin, isTrue);
+      expect(s.ancestors.last.heir, s.current.name);
+    });
+
+    test('one ancestor honoured a year; an effigy pays prestige every year', () {
+      final s = family(33);
+      final e = Engine(content, s);
+      s.current.stats['health'] = 0;
+      e.ageUp();
+      e.succeed(e.heirs().first);
+      final a = s.ancestors.last;
+      s.current.age = 30;
+      s.current.stats['health'] = 100;
+      s.gold = 5000;
+      expect(e.honourOptions(a).map((o) => o.id), containsAll(['tomb', 'feast', 'effigy']));
+      final gold = s.gold;
+      final r = e.honour(a, 'effigy');
+      expect(r.deltas, isNotEmpty);
+      expect(a.effigy, isTrue);
+      expect(a.honours, 1);
+      expect(s.gold, gold - Tuning.effigyCost(s.current.rank));
+      expect(e.effigyPrestige, 1);
+      expect(e.honourOptions(a).every((o) => !o.enabled), isTrue);
+      expect(e.honour(a, 'tomb').text, 'Not now.');
+      e.ageUp();
+      if (!s.current.alive) return;
+      expect(e.honourOptions(a).any((o) => o.id == 'effigy'), isFalse, reason: 'one effigy per ancestor');
+      final happy = s.current.stats['happiness']!;
+      e.honour(a, 'tomb');
+      expect(s.current.stats['happiness'], greaterThanOrEqualTo(happy));
+      expect(a.honours, 2);
+    });
+
+    test('ancestors from older saves load without family details', () {
+      final legacy = Ancestor.fromJson({
+        'name': 'Quinlan', 'sex': 'm', 'epithet': 'the Brief', 'rank': 0, 'born': 1200, 'died': 1240,
+        'cause': 'of a fever', 'gen': 1, 'children': 2,
+      });
+      expect(legacy.kin, isEmpty);
+      expect(legacy.deeds, isEmpty);
+      expect(legacy.heir, isNull);
+      expect(legacy.effigy, isFalse);
+      expect(Ancestor.fromJson(legacy.toJson()).toJson(), legacy.toJson());
+    });
+  });
 }

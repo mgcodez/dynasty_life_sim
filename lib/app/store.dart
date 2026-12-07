@@ -60,7 +60,7 @@ class GameStore extends ChangeNotifier {
   static const _saveKey = 'save_v1';
   static const _metaKey = 'meta_v1';
   /// Every file in assets/events/ must be listed here (enforced by test/engine_test.dart).
-  static const eventFiles = ['activities', 'childhood', 'youth', 'adult', 'world', 'v2_early', 'v2_adult', 'v2_late', 'v3_careers'];
+  static const eventFiles = ['activities', 'childhood', 'youth', 'adult', 'world', 'v2_early', 'v2_adult', 'v2_late', 'v3_careers', 'v4_crown'];
 
   late final Content content;
   late final SharedPreferences _prefs;
@@ -130,7 +130,8 @@ class GameStore extends ChangeNotifier {
   }
 
   OutcomeResult resolve(EventInstance ev, int choice) {
-    if (!ev.auto && !ev.def.activity) Analytics.eventChoice(ev.def.id, choice);
+    // Event and decree choices show which content lands with players.
+    if (!ev.auto && (!ev.def.activity || ev.def.category == 'Crown')) Analytics.eventChoice(ev.def.id, choice);
     final r = engine!.resolve(ev, choice);
     _afterChange();
     return r;
@@ -173,6 +174,16 @@ class GameStore extends ChangeNotifier {
     final r = engine!.grantBounty();
     _afterChange();
     return r;
+  }
+
+  void grantRoyalFavour() {
+    engine!.grantRoyalFavour();
+    _afterChange();
+  }
+
+  void grantBlessing() {
+    engine!.grantBlessing();
+    _afterChange();
   }
 
   /// Undo the death that was just recorded, for a rewarded "second chance".
@@ -234,6 +245,21 @@ class GameStore extends ChangeNotifier {
 
   OutcomeResult dropOut() {
     final r = engine!.dropOut();
+    _afterChange();
+    return r;
+  }
+
+  /// Issues a royal decree; returns the event to resolve (null if not allowed).
+  EventInstance? issueDecree(ActivityView d) {
+    final inst = engine!.issueDecree(d.def);
+    if (inst != null) Analytics.log('royal_decree', {'decree': d.def.id, 'loyalty': state!.loyalty, 'love': state!.love});
+    _afterChange();
+    return inst;
+  }
+
+  OutcomeResult honourAncestor(Ancestor a, String action) {
+    final r = engine!.honour(a, action);
+    Analytics.log('ancestor_honour', {'action': action, 'generations_back': state!.generation - a.generation});
     _afterChange();
     return r;
   }

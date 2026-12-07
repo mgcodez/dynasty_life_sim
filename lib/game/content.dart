@@ -122,12 +122,17 @@ class Content {
   final Map<String, EventDef> events;
   final List<EventDef> activities;
 
-  Content(this.events, this.activities);
+  /// Royal decrees: what a reigning monarch can command, a few times a year.
+  /// Same format as activities.
+  final List<EventDef> decrees;
 
-  /// Each source is a JSON document: {"events": [...], "activities": [...]}.
+  Content(this.events, this.activities, [this.decrees = const []]);
+
+  /// Each source is a JSON document: {"events": [...], "activities": [...], "decrees": [...]}.
   factory Content.parse(Iterable<String> sources) {
     final events = <String, EventDef>{};
     final activities = <EventDef>[];
+    final decrees = <EventDef>[];
     for (final src in sources) {
       final j = jsonDecode(src) as Map<String, dynamic>;
       for (final e in (j['events'] as List? ?? const [])) {
@@ -138,8 +143,11 @@ class Content {
       for (final a in (j['activities'] as List? ?? const [])) {
         activities.add(EventDef.fromJson(Map<String, dynamic>.from(a as Map), activity: true));
       }
+      for (final d in (j['decrees'] as List? ?? const [])) {
+        decrees.add(EventDef.fromJson(Map<String, dynamic>.from(d as Map), activity: true));
+      }
     }
-    return Content(events, activities);
+    return Content(events, activities, decrees);
   }
 
   /// Every epithet that content can award, for the collection screen.
@@ -156,6 +164,7 @@ class Content {
 
     events.values.forEach(scan);
     activities.forEach(scan);
+    decrees.forEach(scan);
     return out;
   }
 }

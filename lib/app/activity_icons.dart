@@ -38,6 +38,18 @@ const _icons = <String, IconData>{
   'act_county': Icons.map,
   'act_duchy': Icons.workspace_premium,
   'act_throne': Icons.stars,
+  // Royal decrees.
+  'dec_tax': Icons.request_quote,
+  'dec_court': Icons.gavel,
+  'dec_granaries': Icons.bakery_dining,
+  'dec_physicians': Icons.local_hospital,
+  'dec_war': Icons.flag,
+  'dec_peace': Icons.handshake,
+  'dec_justice': Icons.balance,
+  'dec_rival': Icons.gpp_bad,
+  'dec_great_work': Icons.account_balance,
+  'dec_tournament': Icons.emoji_events,
+  'dec_charter': Icons.history_edu,
 };
 
 IconData activityIcon(String id) => _icons[id] ?? Icons.circle_outlined;

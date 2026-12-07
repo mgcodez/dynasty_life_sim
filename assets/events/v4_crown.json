@@ -1,0 +1,527 @@
+{
+  "decrees": [
+    {
+      "id": "dec_tax",
+      "cat": "Crown",
+      "title": "Levy a royal tax",
+      "icon": "💰",
+      "min_age": 16,
+      "rank_min": 7,
+      "cooldown": 1,
+      "text": "Your treasurer unrolls the tax rolls of {kingdom} and waits, quill raised. How hard will the crown squeeze?",
+      "choices": [
+        {
+          "text": "A light tithe on the harvest",
+          "result": "The tithe is paid with grumbling, but it is paid.",
+          "effects": {"gold": 1500, "love": -2}
+        },
+        {
+          "text": "A heavy levy on every hearth",
+          "result": "The coffers swell. In the villages they curse your name over thin soup.",
+          "effects": {"gold": 5000, "love": -10, "loyalty": -2}
+        },
+        {
+          "text": "Make the great lords pay",
+          "outcomes": [
+            {"p": 0.5, "mod": {"loyalty": 0.006, "charm": 0.004}, "text": "The lords pay, with tight smiles and long memories. The common folk cheer.", "effects": {"gold": 4000, "loyalty": -8, "love": 4}},
+            {"text": "The lords refuse as one. You back down, and everyone sees it.", "effects": {"loyalty": -4, "prestige": -8}}
+          ]
+        },
+        {
+          "text": "Tax the Lantern Church",
+          "req": {"piety_max": 60},
+          "outcomes": [
+            {"p": 0.6, "mod": {"wits": 0.005}, "text": "The Church pays its share. The people enjoy the sight of lighter bishops' purses.", "effects": {"gold": 4000, "love": 4, "piety": -4}},
+            {"text": "The Archbishop denounces you from the cathedral steps. The faithful are scandalised.", "effects": {"gold": 2000, "love": -6, "piety": -6}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dec_court",
+      "cat": "Crown",
+      "title": "Hold court",
+      "icon": "⚖️",
+      "min_age": 16,
+      "rank_min": 7,
+      "cooldown": 1,
+      "text": "The great hall is packed: lords in furs at the front, petitioners in mud at the back. Whom do you favour today?",
+      "choices": [
+        {
+          "text": "Hear the petitions of the common folk",
+          "result": "From dawn to dusk you settle quarrels over pigs, fences and wells. The villages talk of nothing but your fairness.",
+          "effects": {"love": 7, "prestige": 2, "happiness": -2}
+        },
+        {
+          "text": "Feast your great lords",
+          "cost": 1500,
+          "result": "Boar, swan and a river of wine. The lords toast your health and pledge their swords anew.",
+          "effects": {"loyalty": 8, "happiness": 3, "health": -1}
+        },
+        {
+          "text": "Grant a rich manor to a loyal lord",
+          "cost": 3000,
+          "result": "{lord} kneels to receive a fat new manor. Every other lord takes note of what loyalty earns.",
+          "effects": {"loyalty": 12, "prestige": 3}
+        }
+      ]
+    },
+    {
+      "id": "dec_granaries",
+      "cat": "Crown",
+      "title": "Open the royal granaries",
+      "icon": "🌾",
+      "min_age": 16,
+      "rank_min": 7,
+      "cooldown": 1,
+      "req": {"world": "famine"},
+      "text": "Famine stalks {kingdom}. The royal granaries are full, and the people are watching them.",
+      "choices": [
+        {
+          "text": "Feed the hungry, free of charge",
+          "cost": 3000,
+          "result": "Bread carts roll out of the castle gates. Mothers weep with relief, and songs are made about you.",
+          "effects": {"love": 15, "piety": 3, "prestige": 5, "world": "end_famine"}
+        },
+        {
+          "text": "Sell the grain at a fair price",
+          "result": "Fewer starve, and the treasury does not suffer. A sensible reign, people say.",
+          "effects": {"love": 5, "gold": 1500, "world": "end_famine"}
+        },
+        {
+          "text": "Sell it to the highest bidder",
+          "result": "You grow richer as the people grow thinner. They will not forget.",
+          "effects": {"gold": 6000, "love": -15, "epithet": "the Grasping"}
+        }
+      ]
+    },
+    {
+      "id": "dec_physicians",
+      "cat": "Crown",
+      "title": "Fight the pestilence",
+      "icon": "⚕️",
+      "min_age": 16,
+      "rank_min": 7,
+      "cooldown": 1,
+      "req": {"world": "plague"},
+      "text": "Plague bells toll in every town of {kingdom}. Your physicians await your orders.",
+      "choices": [
+        {
+          "text": "Send royal physicians to every town",
+          "cost": 2500,
+          "outcomes": [
+            {"p": 0.55, "mod": {"wits": 0.006, "luck": 0.003}, "text": "Juniper fires, quarantined streets and brave physicians: the plague retreats before your will.", "effects": {"world": "end_plague", "love": 12, "prestige": 5}},
+            {"text": "Your physicians die beside their patients. The people remember that you tried.", "effects": {"love": 5}}
+          ]
+        },
+        {
+          "text": "Seal the city gates",
+          "outcomes": [
+            {"p": 0.45, "text": "Terrible months behind barred gates, but the plague burns itself out.", "effects": {"world": "end_plague", "love": -6, "loyalty": 3}},
+            {"text": "The plague was already inside the walls. Now so are the angry crowds.", "effects": {"love": -10}}
+          ]
+        },
+        {
+          "text": "Retreat to a distant hunting lodge",
+          "result": "You wait out the plague in comfort. The people notice the empty throne.",
+          "effects": {"love": -12, "loyalty": -3, "health": 3}
+        }
+      ]
+    },
+    {
+      "id": "dec_war",
+      "cat": "Crown",
+      "title": "Declare war on {enemy}",
+      "icon": "⚔️",
+      "min_age": 18,
+      "rank_min": 7,
+      "cooldown": 6,
+      "req": {"world": "peace"},
+      "text": "Your marshals spread maps across the war table. {enemy} is weak this year, and its border towns are rich.",
+      "choices": [
+        {
+          "text": "Lead the host yourself",
+          "cost": 5000,
+          "outcomes": [
+            {"p": 0.45, "mod": {"strength": 0.008, "luck": 0.003, "loyalty": 0.003}, "text": "Your army sweeps across the border. {enemy} sues for peace and pays a king's ransom in tribute.", "effects": {"gold": 14000, "prestige": 35, "loyalty": 8, "love": 4, "epithet": "the Conqueror"}},
+            {"p": 0.08, "text": "An arrow finds the gap in your armour.", "effects": {"death": "in battle against {enemy}"}},
+            {"p": 0.45, "text": "A bloody draw. You come home scarred, and the war goes on without you.", "effects": {"health": -20, "loyalty": 3, "world": "war"}},
+            {"text": "The campaign bogs down in the autumn mud. The war drags on, and the people pay for it.", "effects": {"world": "war", "love": -6, "prestige": -5}}
+          ]
+        },
+        {
+          "text": "Send your marshal",
+          "cost": 5000,
+          "outcomes": [
+            {"p": 0.4, "mod": {"loyalty": 0.006}, "text": "Your marshal returns with banners, plunder and a treaty in your favour.", "effects": {"gold": 9000, "prestige": 18, "loyalty": 4}},
+            {"text": "Your marshal is beaten back. Now {enemy} wants revenge.", "effects": {"world": "war", "prestige": -6, "love": -4}}
+          ]
+        },
+        {
+          "text": "Raid their border towns",
+          "outcomes": [
+            {"p": 0.65, "text": "Your raiders return with cattle, silver and a great many boasts.", "effects": {"gold": 3000, "loyalty": 4, "love": -2}},
+            {"text": "The raid goes wrong and starts a real war.", "effects": {"world": "war", "love": -4}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dec_peace",
+      "cat": "Crown",
+      "title": "Sue for peace",
+      "icon": "🕊️",
+      "min_age": 16,
+      "rank_min": 7,
+      "cooldown": 2,
+      "req": {"world": "war"},
+      "text": "The war with {enemy} drags on. Your envoys stand ready to ride. What terms do they carry?",
+      "choices": [
+        {
+          "text": "Pay {enemy} to go home",
+          "cost": 6000,
+          "result": "Gold buys peace. Your lords mutter that it was bought by the wrong side.",
+          "effects": {"world": "peace", "love": 8, "loyalty": -5, "prestige": -5}
+        },
+        {
+          "text": "Negotiate a clever treaty",
+          "req": {"wits_min": 45},
+          "outcomes": [
+            {"p": 0.55, "mod": {"wits": 0.01, "charm": 0.005}, "text": "Your envoys run rings around theirs. Peace, and a border town besides!", "effects": {"world": "peace", "prestige": 12, "love": 6}},
+            {"text": "The talks collapse in insults. The war goes on.", "effects": {"prestige": -4}}
+          ]
+        },
+        {
+          "text": "Demand their surrender",
+          "req": {"loyalty_min": 50},
+          "outcomes": [
+            {"p": 0.35, "mod": {"prestige": 0.002, "strength": 0.004}, "text": "Cowed by your reputation, {enemy} yields. The bells ring across {kingdom}.", "effects": {"world": "peace", "prestige": 20, "loyalty": 6}},
+            {"text": "{enemy} laughs at your envoys. Your lords think you a fool.", "effects": {"loyalty": -6, "prestige": -6}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dec_justice",
+      "cat": "Crown",
+      "title": "Pass royal judgement",
+      "icon": "🗡️",
+      "min_age": 16,
+      "rank_min": 7,
+      "cooldown": 2,
+      "text": "The most notorious outlaw in {kingdom}, the Fox of the Greenwood, kneels in chains before your throne. The crowd holds its breath.",
+      "choices": [
+        {
+          "text": "Grant a royal pardon",
+          "result": "The Fox weeps and swears to serve you. The common folk love a merciful monarch.",
+          "effects": {"love": 8, "piety": 3, "loyalty": -3}
+        },
+        {
+          "text": "Send the Fox to the gallows",
+          "result": "Justice is swift. The lords nod approvingly; the ballad-singers do not.",
+          "effects": {"loyalty": 6, "love": -4, "piety": -2}
+        },
+        {
+          "text": "Make the Fox your royal huntsman",
+          "outcomes": [
+            {"p": 0.5, "mod": {"charm": 0.008}, "text": "The Fox becomes your most loyal servant, and the best poacher-catcher in the land.", "effects": {"love": 5, "prestige": 6}},
+            {"text": "The Fox vanishes on the first night, with three of your best horses.", "effects": {"gold": -1500, "prestige": -4}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dec_rival",
+      "cat": "Crown",
+      "title": "Strike at {rival}",
+      "icon": "🛡️",
+      "min_age": 18,
+      "rank_min": 7,
+      "cooldown": 6,
+      "text": "{rival} has plotted against your family for generations. Now you wear the crown, and they must kneel to you. For now.",
+      "choices": [
+        {
+          "text": "Seize their lands for treason",
+          "outcomes": [
+            {"p": 0.55, "mod": {"loyalty": 0.005, "wits": 0.004}, "text": "Their castles fall, their lands are yours, and their name is struck from the rolls. The other lords tremble.", "effects": {"gold": 8000, "prestige": 25, "loyalty": -6, "new_rival": true}},
+            {"text": "The other great houses rally to defend them. You are forced to back down.", "effects": {"loyalty": -15, "prestige": -10}}
+          ]
+        },
+        {
+          "text": "Make them kneel before the whole court",
+          "outcomes": [
+            {"p": 0.75, "text": "Their lord kneels in the great hall and kisses your ring. It is delicious.", "effects": {"prestige": 10, "loyalty": 3, "happiness": 5}},
+            {"text": "They kneel, but their eyes promise revenge.", "effects": {"prestige": 4, "loyalty": -3}}
+          ]
+        },
+        {
+          "text": "Bind them to the crown with a marriage",
+          "req": {"has_child": true},
+          "result": "A royal wedding joins {rival} to your family. Old enemies drink together, warily.",
+          "effects": {"loyalty": 10, "prestige": 5, "love": 3}
+        }
+      ]
+    },
+    {
+      "id": "dec_great_work",
+      "cat": "Crown",
+      "title": "Commission a great work",
+      "icon": "🏰",
+      "min_age": 20,
+      "rank_min": 7,
+      "cooldown": 10,
+      "text": "Your architects unroll plans that would make the old kings weep with envy. What will your reign leave in stone?",
+      "choices": [
+        {
+          "text": "A cathedral to the Lantern",
+          "cost": 15000,
+          "result": "For thirty years the masons toil. The spire of your cathedral can be seen from three kingdoms.",
+          "effects": {"prestige": 40, "piety": 10, "love": 10, "epithet": "the Builder"}
+        },
+        {
+          "text": "A great university",
+          "cost": 12000,
+          "result": "Scholars flock to {kingdom} from across the world. Your name is carved over the gate.",
+          "effects": {"prestige": 30, "wits": 6, "loyalty": 4}
+        },
+        {
+          "text": "A ring of royal fortresses",
+          "cost": 15000,
+          "result": "Stone towers guard every border. Your lords sleep soundly, and your enemies do not.",
+          "effects": {"prestige": 30, "loyalty": 12, "strength": 2}
+        }
+      ]
+    },
+    {
+      "id": "dec_tournament",
+      "cat": "Crown",
+      "title": "Proclaim a grand tournament",
+      "icon": "🏆",
+      "min_age": 18,
+      "rank_min": 7,
+      "cooldown": 4,
+      "text": "Knights from every corner of the world answer your call. Pavilions bloom like flowers outside the capital.",
+      "choices": [
+        {
+          "text": "Enter the lists yourself",
+          "cost": 2500,
+          "outcomes": [
+            {"p": 0.45, "mod": {"strength": 0.01, "luck": 0.003}, "text": "You unhorse the champion of {enemy} before a roaring crowd. Legends are born today.", "effects": {"prestige": 20, "love": 10, "happiness": 8}},
+            {"p": 0.25, "text": "A lance shatters against your helm. You wake in your bed a day later.", "effects": {"health": -20, "love": 3}},
+            {"text": "You are unhorsed in the first pass. The crowd laughs, then cheers you anyway.", "effects": {"prestige": -5, "love": 5, "happiness": -4}}
+          ]
+        },
+        {
+          "text": "Watch from the royal box",
+          "cost": 2500,
+          "result": "Jousting, archery and a great deal of mead. The lords compete for your favour, the people for your bread.",
+          "effects": {"loyalty": 7, "love": 7, "happiness": 4}
+        }
+      ]
+    },
+    {
+      "id": "dec_charter",
+      "cat": "Crown",
+      "title": "Grant a town charter",
+      "icon": "📜",
+      "min_age": 16,
+      "rank_min": 7,
+      "cooldown": 4,
+      "text": "The merchants of a thriving market town petition for a royal charter: freedom from their lord, in return for gold.",
+      "choices": [
+        {
+          "text": "Grant it, for a price",
+          "result": "The town gets its charter and the crown its gold. Their lord is furious.",
+          "effects": {"gold": 4000, "love": 5, "loyalty": -6}
+        },
+        {
+          "text": "Refuse, to keep the lords content",
+          "result": "The lords are pleased. The merchants take their trade elsewhere.",
+          "effects": {"loyalty": 5, "love": -2}
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "crown_revolt",
+      "min_age": 16,
+      "rank_min": 7,
+      "weight": 0,
+      "text": "The villages of {kingdom} are burning. A peasant army marches on the capital, demanding bread and justice.",
+      "choices": [
+        {
+          "text": "Crush them with your knights",
+          "outcomes": [
+            {"p": 0.7, "mod": {"strength": 0.006, "loyalty": 0.006}, "text": "Your knights scatter the rebels. Order returns, sullen and afraid.", "effects": {"love": -8, "loyalty": 6, "prestige": 5}},
+            {"text": "The rebels hold the bridge and your knights refuse to charge. The revolt spreads.", "effects": {"prestige": -15, "gold_pct": -0.25, "love": -4}}
+          ]
+        },
+        {
+          "text": "Meet their demands",
+          "cost": 4000,
+          "result": "Grain, pardons and lower taxes. The rebels go home cheering your name. The lords call it weakness.",
+          "effects": {"love": 22, "loyalty": -6}
+        },
+        {
+          "text": "Ride out alone and speak to them",
+          "outcomes": [
+            {"p": 0.55, "mod": {"charm": 0.01, "love": 0.004}, "text": "You speak to them as a monarch should. They kneel in the mud, weeping, and go home.", "effects": {"love": 18, "prestige": 10, "epithet": "the Beloved"}},
+            {"p": 0.85, "text": "A stone strikes you from the crowd. Your guards drag you back to the castle.", "effects": {"health": -25, "love": 4}},
+            {"text": "The mob pulls you from your horse.", "effects": {"death": "at the hands of a peasant mob"}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crown_coup",
+      "min_age": 16,
+      "rank_min": 7,
+      "weight": 0,
+      "text": "The great lords have raised their banners. They mean to put a new monarch on the throne of {kingdom}, and they are marching.",
+      "choices": [
+        {
+          "text": "Buy them off",
+          "cost": 8000,
+          "result": "Gold flows to every rebel lord. The banners are lowered, for now.",
+          "effects": {"loyalty": 20, "prestige": -5}
+        },
+        {
+          "text": "Strike first",
+          "outcomes": [
+            {"p": 0.5, "mod": {"strength": 0.005, "wits": 0.005, "love": 0.004, "luck": 0.002}, "text": "You arrest the ringleaders at dawn. Their heads decorate the city gate by noon.", "effects": {"loyalty": 12, "prestige": 12, "love": -3}},
+            {"p": 0.6, "text": "Your army melts away. The lords drag you from the throne and send you back to your lands, a duke once more.", "effects": {"rank": -1, "prestige": -40, "happiness": -25, "epithet": "the Deposed"}},
+            {"text": "Betrayed by your own guard.", "effects": {"death": "on the executioner's block"}}
+          ]
+        },
+        {
+          "text": "Call the common folk to defend you",
+          "req": {"love_min": 60},
+          "result": "The commons rise for their monarch. The rebel lords find a sea of pitchforks between them and the capital, and slink home.",
+          "effects": {"loyalty": 15, "love": 5, "prestige": 10}
+        },
+        {
+          "text": "Give up the crown to keep the peace",
+          "result": "You lay the crown on the altar and ride home to your lands. Some call it cowardice; your children call it love.",
+          "effects": {"rank": -1, "prestige": -20, "happiness": -15, "piety": 5, "epithet": "the Deposed"}
+        }
+      ]
+    },
+    {
+      "id": "crown_good_harvest",
+      "min_age": 16,
+      "rank_min": 7,
+      "weight": 6,
+      "cooldown": 5,
+      "text": "A golden harvest across {kingdom}. In every village they drink to your health.",
+      "effects": {"love": 8, "gold": 1500}
+    },
+    {
+      "id": "crown_lords_quarrel",
+      "min_age": 16,
+      "rank_min": 7,
+      "weight": 7,
+      "cooldown": 6,
+      "text": "Two of your great lords are at each other's throats over a mill on a river. Both demand that you take their side.",
+      "choices": [
+        {
+          "text": "Side with the richer lord",
+          "result": "Your treasury is thanked with a handsome gift. The poorer lord sulks in his hall.",
+          "effects": {"gold": 2500, "loyalty": -4}
+        },
+        {
+          "text": "Side with the older family",
+          "result": "Tradition is upheld. The great lords approve.",
+          "effects": {"loyalty": 5}
+        },
+        {
+          "text": "Split the river down the middle",
+          "req": {"wits_min": 45},
+          "outcomes": [
+            {"p": 0.6, "mod": {"wits": 0.01}, "text": "Both lords are equally unhappy, which everyone agrees is justice.", "effects": {"loyalty": 6, "prestige": 4}},
+            {"text": "Both lords are furious. At last they agree on something: you.", "effects": {"loyalty": -8}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crown_ambassador",
+      "min_age": 16,
+      "rank_min": 7,
+      "weight": 6,
+      "cooldown": 8,
+      "text": "An ambassador from {enemy} arrives with chests of gifts and a smile that does not reach his eyes.",
+      "choices": [
+        {
+          "text": "Accept the gifts graciously",
+          "outcomes": [
+            {"p": 0.7, "text": "The gifts are genuine. Relations warm a little.", "effects": {"gold": 3000, "prestige": 3}},
+            {"text": "The gifts were a bribe for your chancellor, it turns out. The lords wonder who else is for sale.", "effects": {"gold": 3000, "loyalty": -5}}
+          ]
+        },
+        {
+          "text": "Send him home with an insult",
+          "result": "He leaves in a rage. Your lords roar with laughter; your merchants do not.",
+          "effects": {"loyalty": 4, "prestige": 3, "gold_pct": -0.05}
+        }
+      ]
+    },
+    {
+      "id": "crown_poison",
+      "min_age": 20,
+      "rank_min": 7,
+      "weight": 4,
+      "cooldown": 15,
+      "text": "At the royal banquet, your cupbearer's hands tremble as he pours your wine.",
+      "choices": [
+        {
+          "text": "Order him to drink it first",
+          "result": "He goes white, drinks, and collapses. Poison! Your guards hunt the plotters through the night.",
+          "effects": {"loyalty": 4, "prestige": 5}
+        },
+        {
+          "text": "Have him quietly arrested",
+          "result": "He confesses everything: a great lord paid him. Now you know where to look.",
+          "effects": {"loyalty": 3, "wits": 1}
+        },
+        {
+          "text": "Drink anyway. You trust your servants.",
+          "outcomes": [
+            {"p": 0.6, "mod": {"luck": 0.004}, "text": "The wine is excellent. The cupbearer was merely nervous, it seems.", "effects": {"happiness": 2}},
+            {"p": 0.75, "text": "You are sick for weeks, but you live. Someone wanted you dead.", "effects": {"health": -30}},
+            {"text": "The wine burns like fire.", "effects": {"death": "of poisoned wine"}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crown_heir_lessons",
+      "min_age": 28,
+      "rank_min": 7,
+      "weight": 6,
+      "cooldown": 5,
+      "req": {"has_child": true, "child_min_age": 10, "child_max_age": 20},
+      "text": "Your {child_son} {child} will one day rule. How will you prepare them for the crown?",
+      "choices": [
+        {
+          "text": "Sit them beside you at court",
+          "result": "{child} watches lords lie and petitioners plead. They learn quickly.",
+          "effects": {"child_wits": 3, "child_charm": 2, "loyalty": 2}
+        },
+        {
+          "text": "Send them to ride with your marshal",
+          "req": {"world": "war"},
+          "outcomes": [
+            {"p": 0.8, "text": "{child} returns bloodied, taller and wiser.", "effects": {"child_strength": 4, "prestige": 4}},
+            {"text": "{child} falls in a skirmish on the border. The whole kingdom mourns with you.", "effects": {"child_dies": true, "happiness": -25}}
+          ]
+        },
+        {
+          "text": "Let them be young a while longer",
+          "result": "{child} spends the summer swimming and climbing trees. They will remember it always.",
+          "effects": {"child_happiness": 8}
+        }
+      ]
+    }
+  ]
+}

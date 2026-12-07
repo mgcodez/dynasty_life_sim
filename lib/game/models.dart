@@ -205,7 +205,19 @@ class Person {
         ..enrollYearsLeft = (j['enrollLeft'] as num?)?.toInt() ?? 0;
 }
 
-/// A finished life, kept in the Hall of Ancestors.
+/// A child of an ancestor, as the family tree remembers them.
+class Kin {
+  final String name;
+  final String sex;
+  final bool alive; // at the parent's death
+
+  const Kin(this.name, this.sex, {this.alive = true});
+
+  Map<String, dynamic> toJson() => {'n': name, 's': sex, if (!alive) 'd': true};
+  factory Kin.fromJson(Map<String, dynamic> j) => Kin(j['n'] as String, j['s'] as String, alive: j['d'] != true);
+}
+
+/// A finished life, kept in the Hall of Ancestors and the family tree.
 class Ancestor {
   final String name;
   final String sex;
@@ -215,7 +227,25 @@ class Ancestor {
   final int deathYear;
   final String cause;
   final int generation;
+
+  /// Children living at death (kept for old saves; see [kin] for the full list).
   final int children;
+
+  // Family-tree details, recorded from v1.3. Older ancestors lack them.
+  final int? startRank;
+  final String? spouseName;
+  final String? spouseSex;
+  final List<Kin> kin;
+  final List<String> deeds;
+  final String? job;
+
+  /// Who continued the line, and whether it was a distant cousin.
+  String? heir;
+  bool heirCousin;
+
+  /// How the descendants have honoured this ancestor.
+  int honours;
+  bool effigy;
 
   Ancestor({
     required this.name,
@@ -227,11 +257,28 @@ class Ancestor {
     required this.cause,
     required this.generation,
     required this.children,
-  });
+    this.startRank,
+    this.spouseName,
+    this.spouseSex,
+    List<Kin>? kin,
+    List<String>? deeds,
+    this.job,
+    this.heir,
+    this.heirCousin = false,
+    this.honours = 0,
+    this.effigy = false,
+  })  : kin = kin ?? const [],
+        deeds = deeds ?? const [];
 
   int get age => deathYear - birthYear;
   String get rankName => Tuning.ranks[rank];
   String get rankTitle => Tuning.rankTitle(rank, sex);
+  String get title {
+    if (rank < 3) return name;
+    const m = ['', '', '', 'Sir', 'Lord', 'Count', 'Duke', 'King'];
+    const f = ['', '', '', 'Dame', 'Lady', 'Countess', 'Duchess', 'Queen'];
+    return '${sex == 'm' ? m[rank] : f[rank]} $name';
+  }
 
   Map<String, dynamic> toJson() => {
         'name': name,
@@ -243,6 +290,16 @@ class Ancestor {
         'cause': cause,
         'gen': generation,
         'children': children,
+        'start': ?startRank,
+        'spouse': ?spouseName,
+        'spouseSex': ?spouseSex,
+        if (kin.isNotEmpty) 'kin': kin.map((k) => k.toJson()).toList(),
+        if (deeds.isNotEmpty) 'deeds': deeds,
+        'job': ?job,
+        'heir': ?heir,
+        if (heirCousin) 'cousin': true,
+        if (honours > 0) 'honours': honours,
+        if (effigy) 'effigy': true,
       };
 
   factory Ancestor.fromJson(Map<String, dynamic> j) => Ancestor(
@@ -255,6 +312,16 @@ class Ancestor {
         cause: j['cause'] as String,
         generation: (j['gen'] as num).toInt(),
         children: (j['children'] as num?)?.toInt() ?? 0,
+        startRank: (j['start'] as num?)?.toInt(),
+        spouseName: j['spouse'] as String?,
+        spouseSex: j['spouseSex'] as String?,
+        kin: (j['kin'] as List?)?.map((k) => Kin.fromJson(Map<String, dynamic>.from(k as Map))).toList(),
+        deeds: (j['deeds'] as List?)?.cast<String>().toList(),
+        job: j['job'] as String?,
+        heir: j['heir'] as String?,
+        heirCousin: j['cousin'] as bool? ?? false,
+        honours: (j['honours'] as num?)?.toInt() ?? 0,
+        effigy: j['effigy'] as bool? ?? false,
       );
 }
 
@@ -334,6 +401,14 @@ class GameState {
   /// House holdings: estate item id -> how many owned. Passes to the heir.
   Map<String, int> estate;
 
+  /// While the house holds the crown: how loyal the great lords are and how
+  /// much the common people love their monarch, 0-100.
+  int loyalty;
+  int love;
+
+  /// Calendar year an ancestor was last honoured (once a year).
+  int lastHonourYear;
+
   GameState({
     required this.rngState,
     required this.house,
@@ -352,6 +427,9 @@ class GameState {
     List<String>? followups,
     this.dynastyOver = false,
     Map<String, int>? estate,
+    this.loyalty = 50,
+    this.love = 50,
+    this.lastHonourYear = -1,
   })  : ancestors = ancestors ?? [],
         followups = followups ?? [],
         estate = estate ?? {};
@@ -377,6 +455,9 @@ class GameState {
         'over': dynastyOver,
         'foundingRank': foundingRank,
         'estate': estate,
+        'loyalty': loyalty,
+        'love': love,
+        'honourYear': lastHonourYear,
       };
 
   factory GameState.fromJson(Map<String, dynamic> j) => GameState(
@@ -398,5 +479,9 @@ class GameState {
         dynastyOver: j['over'] as bool? ?? false,
         foundingRank: (j['foundingRank'] as num?)?.toInt() ?? 0,
         estate: (j['estate'] as Map?)?.map((k, v) => MapEntry(k as String, (v as num).toInt())) ?? {},
+        // v1.3 reign and remembrance fields; absent in older saves.
+        loyalty: (j['loyalty'] as num?)?.toInt() ?? 50,
+        love: (j['love'] as num?)?.toInt() ?? 50,
+        lastHonourYear: (j['honourYear'] as num?)?.toInt() ?? -1,
       );
 }

@@ -57,6 +57,22 @@ class Tuning {
   static const plagueStartChance = 0.035;
   static const famineStartChance = 0.05;
 
+  /// Royal decrees a reigning monarch may issue each year (on top of actions).
+  static const decreesPerYear = 2;
+
+  /// Reign meters (lords' loyalty, people's love) when a new reign begins.
+  static const reignStart = 55;
+
+  /// Below this, the lords may rise against the crown / the people may revolt.
+  static const reignDanger = 25;
+
+  /// At or above this, the crown reaps the rewards (tribute, joy, renown).
+  static const reignGlory = 75;
+
+  /// Gold to honour an ancestor with a feast, and to raise a stone effigy, by rank.
+  static int memorialFeastCost(int rank) => (incomeByRank[rank] ~/ 2).clamp(5, 2000);
+  static int effigyCost(int rank) => (incomeByRank[rank] * 2).clamp(40, 8000);
+
   /// Passive yearly chance a married couple has a child.
   static const passiveBirthChance = 0.17;
   static const fertileMin = 16;

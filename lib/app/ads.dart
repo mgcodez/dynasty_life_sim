@@ -29,10 +29,29 @@ class AdUnits {
   static String get rewardedSecondChance => _pick(_realRewardedSecondChance, _testRewarded);
   static String get rewardedRoyalBounty => _pick(_realRewardedRoyalBounty, _testRewarded);
   static String get interstitialBetweenLives => _pick(_realInterstitialBetweenLives, _testInterstitial);
+
+  static String rewarded(AdSlot slot) => switch (slot) {
+        AdSlot.extraAction => rewardedExtraAction,
+        AdSlot.secondChance => rewardedSecondChance,
+        AdSlot.royalBounty => rewardedRoyalBounty,
+      };
 }
 
-/// Where rewarded ads appear. Each has its own ad unit for clean reporting.
-enum RewardPlacement { extraAction, secondChance, royalBounty }
+/// The rewarded ad units that exist in AdMob. One ad is preloaded per unit.
+enum AdSlot { extraAction, secondChance, royalBounty }
+
+/// Where rewarded ads appear. Later placements share an existing unit, so
+/// they add no requests; Analytics `ad_rewarded` tells placements apart.
+enum RewardPlacement {
+  extraAction(AdSlot.extraAction),
+  secondChance(AdSlot.secondChance),
+  royalBounty(AdSlot.royalBounty),
+  royalFavour(AdSlot.extraAction),
+  ancestralBlessing(AdSlot.secondChance);
+
+  final AdSlot slot;
+  const RewardPlacement(this.slot);
+}
 
 /// Consent, loading and showing of ads. Every call is safe when ads are
 /// unavailable (tests, no consent, no fill): rewarded buttons simply don't
@@ -41,9 +60,14 @@ class Ads {
   Ads._();
 
   static bool _initialized = false;
-  static final Map<RewardPlacement, RewardedAd> _rewarded = {};
-  static final Set<RewardPlacement> _loading = {};
+  static final Map<AdSlot, RewardedAd> _rewarded = {};
+  static final Set<AdSlot> _loading = {};
+  static final Map<AdSlot, int> _failures = {};
+  static final Map<AdSlot, Timer> _retry = {};
+  static final Map<AdSlot, DateTime> _lastTry = {};
   static InterstitialAd? _interstitial;
+  static bool _interstitialLoading = false;
+  static int _interstitialFailures = 0;
   static DateTime? _lastFullScreen;
 
   /// Placements with an ad ready. UI listens to show/hide reward buttons.
@@ -52,10 +76,25 @@ class Ads {
   // The real OS, not defaultTargetPlatform (which is Android inside flutter test).
   static bool get _supported => !kIsWeb && Platform.isAndroid;
 
-  static String _unit(RewardPlacement p) => switch (p) {
-        RewardPlacement.extraAction => AdUnits.rewardedExtraAction,
-        RewardPlacement.secondChance => AdUnits.rewardedSecondChance,
-        RewardPlacement.royalBounty => AdUnits.rewardedRoyalBounty,
+  /// Wait after the n-th failed load in a row: 30 s, doubling, at most 10 min.
+  /// (No-fill retried every minute forever only inflated requests.)
+  static Duration retryDelay(int failures) =>
+      Duration(seconds: (30 << (failures - 1).clamp(0, 5)).clamp(30, 600));
+
+  /// On-screen offers ask for their ad; a failed slot is retried now instead of
+  /// waiting out its backoff, at most every 30 s.
+  static void want(RewardPlacement p) {
+    final slot = p.slot;
+    if (!_initialized || _rewarded.containsKey(slot) || _loading.contains(slot)) return;
+    final last = _lastTry[slot];
+    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 30)) return;
+    // Called from build: load on the next event-loop turn.
+    Future(() => _loadRewarded(slot));
+  }
+
+  static void _publish() => ready.value = {
+        for (final p in RewardPlacement.values)
+          if (_rewarded.containsKey(p.slot)) p,
       };
 
   /// Gathers consent (UMP: shown only where required, e.g. EEA/UK), then
@@ -80,8 +119,8 @@ class Ads {
     if (!await ConsentInformation.instance.canRequestAds()) return;
     await MobileAds.instance.initialize();
     _initialized = true;
-    for (final p in RewardPlacement.values) {
-      _loadRewarded(p);
+    for (final slot in AdSlot.values) {
+      _loadRewarded(slot);
     }
     _loadInterstitial();
   }
@@ -103,37 +142,49 @@ class Ads {
     });
   }
 
-  static void _loadRewarded(RewardPlacement p) {
-    if (!_initialized || _rewarded.containsKey(p) || _loading.contains(p)) return;
-    _loading.add(p);
+  static void _loadRewarded(AdSlot slot) {
+    if (!_initialized || _rewarded.containsKey(slot) || _loading.contains(slot)) return;
+    _retry.remove(slot)?.cancel();
+    _loading.add(slot);
+    _lastTry[slot] = DateTime.now();
     RewardedAd.load(
-      adUnitId: _unit(p),
+      adUnitId: AdUnits.rewarded(slot),
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
-          _loading.remove(p);
-          _rewarded[p] = ad;
-          ready.value = {...ready.value, p};
+          _loading.remove(slot);
+          _failures.remove(slot);
+          _rewarded[slot] = ad;
+          _publish();
         },
         onAdFailedToLoad: (err) {
-          _loading.remove(p);
-          debugPrint('Rewarded ${p.name} failed: ${err.message}');
-          Future.delayed(const Duration(seconds: 60), () => _loadRewarded(p));
+          _loading.remove(slot);
+          final n = (_failures[slot] ?? 0) + 1;
+          _failures[slot] = n;
+          debugPrint('Rewarded ${slot.name} failed ($n): ${err.message}');
+          _retry[slot] = Timer(retryDelay(n), () => _loadRewarded(slot));
         },
       ),
     );
   }
 
   static void _loadInterstitial() {
-    if (!_initialized || _interstitial != null) return;
+    if (!_initialized || _interstitial != null || _interstitialLoading) return;
+    _interstitialLoading = true;
     InterstitialAd.load(
       adUnitId: AdUnits.interstitialBetweenLives,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitial = ad,
+        onAdLoaded: (ad) {
+          _interstitialLoading = false;
+          _interstitialFailures = 0;
+          _interstitial = ad;
+        },
         onAdFailedToLoad: (err) {
-          debugPrint('Interstitial failed: ${err.message}');
-          Future.delayed(const Duration(seconds: 90), _loadInterstitial);
+          _interstitialLoading = false;
+          _interstitialFailures++;
+          debugPrint('Interstitial failed ($_interstitialFailures): ${err.message}');
+          Timer(retryDelay(_interstitialFailures), _loadInterstitial);
         },
       ),
     );
@@ -142,8 +193,9 @@ class Ads {
   /// Shows the rewarded ad for [p]. Completes with true only if the player
   /// watched it through and earned the reward.
   static Future<bool> showRewarded(RewardPlacement p) async {
-    final ad = _rewarded.remove(p);
-    ready.value = {...ready.value}..remove(p);
+    final slot = p.slot;
+    final ad = _rewarded.remove(slot);
+    _publish();
     if (ad == null) return false;
     final done = Completer<bool>();
     var earned = false;
@@ -152,12 +204,12 @@ class Ads {
         a.dispose();
         _lastFullScreen = DateTime.now();
         if (!done.isCompleted) done.complete(earned);
-        _loadRewarded(p);
+        _loadRewarded(slot);
       },
       onAdFailedToShowFullScreenContent: (a, err) {
         a.dispose();
         if (!done.isCompleted) done.complete(false);
-        _loadRewarded(p);
+        _loadRewarded(slot);
       },
     );
     await ad.show(onUserEarnedReward: (_, _) => earned = true);

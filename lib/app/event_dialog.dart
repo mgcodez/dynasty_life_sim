@@ -47,7 +47,7 @@ class _EventDialogState extends State<_EventDialog> {
   Widget build(BuildContext context) {
     final ev = widget.ev;
     final p = widget.store.state!.current;
-    final heading = widget.heading ?? (ev.def.activity ? ev.def.title : 'Age ${p.age}');
+    final heading = widget.heading ?? (ev.def.activity ? Engine.fill(ev.def.title, ev.vars) : 'Age ${p.age}');
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../game/models.dart';
 import 'ads.dart';
 import '../game/tuning.dart';
+import 'family_tree.dart';
+import 'portrait.dart';
 import 'game_screen.dart';
 import 'heraldry.dart';
 import 'store.dart';
@@ -231,30 +233,45 @@ class HallScreen extends StatelessWidget {
             if (s != null) ...[
               heading('House ${s.house}'),
               if (ancestors.isEmpty)
-                const Text('No ancestors yet. Your story has only begun.', style: TextStyle(color: Palette.inkSoft)),
+                const Text('No ancestors yet. Your story has only begun.', style: TextStyle(color: Palette.inkSoft))
+              else
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: OutlinedButton.icon(
+                    onPressed: () => openFamilyTree(context, store),
+                    icon: const Icon(Icons.account_tree),
+                    label: const Text('View the family tree'),
+                  ),
+                ),
               for (final a in ancestors)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Panel(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 34,
-                          child: Text('${a.generation}',
-                              style: const TextStyle(fontFamily: displayFont, fontSize: 20, fontWeight: FontWeight.w700, color: Palette.gold)),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('${a.name} ${a.epithet}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                              Text('${a.rankTitle} · ${a.birthYear}–${a.deathYear} · died ${a.cause}',
-                                  style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
-                            ],
+                  child: GestureDetector(
+                    onTap: () => showAncestorSheet(context, store, a),
+                    child: Panel(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 30,
+                            child: Text('${a.generation}',
+                                style: const TextStyle(fontFamily: displayFont, fontSize: 20, fontWeight: FontWeight.w700, color: Palette.gold)),
                           ),
-                        ),
-                      ],
+                          Portrait(portraitOfAncestor(a), size: 44),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${a.name} ${a.epithet}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                                Text('${a.rankTitle} · ${a.birthYear}–${a.deathYear} · died ${a.cause}',
+                                    style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, color: Palette.border),
+                        ],
+                      ),
                     ),
                   ),
                 ),

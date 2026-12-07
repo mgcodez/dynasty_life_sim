@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/engine.dart';
 import '../game/models.dart';
+import '../game/tuning.dart';
 import 'analytics.dart';
 import 'death_screen.dart';
 import 'event_dialog.dart';
@@ -64,6 +65,13 @@ class _GameScreenState extends State<GameScreen> {
       final p = store.state!.current;
       await showRankUpCelebration(context, title: p.title, rankName: p.rankTitle, portrait: portraitOf(store.state!));
       if (!mounted) return;
+      if (rank == Tuning.rankKing) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          duration: const Duration(seconds: 6),
+          content: const Text('The crown is yours. Royal decrees await in the Realm tab.'),
+          action: SnackBarAction(label: 'REALM', onPressed: () => _setTab(5)),
+        ));
+      }
     }
     final reason = store.takePendingReview();
     if (reason != null) ReviewPrompt.maybeAsk(store, reason: reason);
@@ -100,6 +108,17 @@ class _GameScreenState extends State<GameScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     _scrollToEnd();
+    _afterTurn();
+  }
+
+  Future<void> _issueDecree(ActivityView picked) async {
+    if (_busy) return;
+    final inst = store.issueDecree(picked);
+    if (inst == null) return;
+    setState(() => _busy = true);
+    await showEventDialog(context, store, inst);
+    if (!mounted) return;
+    setState(() => _busy = false);
     _afterTurn();
   }
 
@@ -148,7 +167,7 @@ class _GameScreenState extends State<GameScreen> {
                       ActivitiesTab(store: store, onPick: _startActivity),
                       PeopleTab(store: store, onGoActivities: () => _setTab(2)),
                       EstateTab(store: store),
-                      RealmTab(store: store, onGoActivities: () => _setTab(2)),
+                      RealmTab(store: store, onGoActivities: () => _setTab(2), onDecree: _issueDecree),
                     ],
                   ),
                 ),
@@ -173,13 +192,22 @@ class _GameScreenState extends State<GameScreen> {
                 indicatorColor: Palette.gold.withValues(alpha: 0.35),
                 // Six tabs on a 360dp phone: only the selected label shows.
                 labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-                destinations: const [
-                  NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Life'),
-                  NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'Career'),
-                  NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Activities'),
-                  NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'People'),
-                  NavigationDestination(icon: Icon(Icons.holiday_village_outlined), selectedIcon: Icon(Icons.holiday_village), label: 'Estate'),
-                  NavigationDestination(icon: Icon(Icons.fort_outlined), selectedIcon: Icon(Icons.fort), label: 'Realm'),
+                destinations: [
+                  const NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Life'),
+                  const NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'Career'),
+                  const NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Activities'),
+                  const NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'People'),
+                  const NavigationDestination(icon: Icon(Icons.holiday_village_outlined), selectedIcon: Icon(Icons.holiday_village), label: 'Estate'),
+                  // A monarch's unused decrees show as a badge on the Realm tab.
+                  NavigationDestination(
+                    icon: Badge(
+                      isLabelVisible: store.engine!.decreesLeft > 0,
+                      label: Text('${store.engine!.decreesLeft}'),
+                      child: const Icon(Icons.fort_outlined),
+                    ),
+                    selectedIcon: const Icon(Icons.fort),
+                    label: 'Realm',
+                  ),
                 ],
               ),
             ],
@@ -242,7 +270,7 @@ class _Header extends StatelessWidget {
                         overflow: TextOverflow.ellipsis),
                     Text('Age ${p.age} · ${p.rankTitle} · ${p.sex == 'm' ? 'Male' : 'Female'}',
                         style: const TextStyle(fontSize: 15, color: Palette.inkSoft)),
-                    Text('Ruled by ${w.monarch} of ${w.kingdom}',
+                    Text(p.rank == Tuning.rankKing ? 'Sovereign of ${w.kingdom}' : 'Ruled by ${w.monarch} of ${w.kingdom}',
                         style: const TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic),
                         overflow: TextOverflow.ellipsis),
                   ],

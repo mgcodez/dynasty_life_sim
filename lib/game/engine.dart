@@ -158,6 +158,7 @@ class Engine {
     _estateTick();
     _careerTick();
     _bondTick();
+    _reignTick();
     p.addStat('health', -Tuning.healthDecay(p.age));
     if (s.world.famine > 0 && p.rank <= 1) p.addStat('health', -2);
     // Happiness drifts slowly toward the middle.
@@ -378,6 +379,9 @@ class Engine {
     };
   }
 
+  /// An activity or decree title with its placeholders filled in.
+  String titleOf(EventDef def) => fill(def.title, _vars(null));
+
   static String fill(String text, Map<String, String> vars) =>
       text.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => vars[m[1]] ?? m[0]!);
 
@@ -416,7 +420,15 @@ class Engine {
             'peace' => w.war == 0,
             _ => true,
           };
-          if (!ok) return 'Not now';
+          if (!ok) {
+            return switch (v) {
+              'war' => 'Only in time of war',
+              'plague' => 'Only during a plague',
+              'famine' => 'Only during a famine',
+              'peace' => 'Only in peacetime',
+              _ => 'Not now',
+            };
+          }
         case 'sex':
           if (p.sex != v) return 'Not available';
         case 'rank_min':
@@ -433,6 +445,14 @@ class Engine {
           if (!p.credentials.contains(v)) return 'Requires ${credentialNames[v] ?? v}';
         case 'not_king':
           if (p.rank == Tuning.rankKing) return 'Not for a monarch';
+        case 'loyalty_min':
+          if (s.loyalty < (v as num)) return 'The lords will not stand for it';
+        case 'loyalty_max':
+          if (s.loyalty > (v as num)) return 'Not now';
+        case 'love_min':
+          if (s.love < (v as num)) return 'The people will not stand for it';
+        case 'love_max':
+          if (s.love > (v as num)) return 'Not now';
         case 'child_min_age':
         case 'child_max_age':
           final minA = (req['child_min_age'] as num?)?.toInt() ?? 0;
@@ -476,6 +496,8 @@ class Engine {
         final v = switch (k) {
           'luck' => p.luck,
           'prestige' => s.prestige.clamp(0, 150),
+          'loyalty' => s.loyalty,
+          'love' => s.love,
           _ => p.stats[k] ?? 50,
         };
         prob += coef * (v - 50);
@@ -527,8 +549,30 @@ class Engine {
           p.rank = (p.rank + (v as num).toInt()).clamp(0, Tuning.rankKing);
           if (p.rank != before) {
             deltas.add('Rank: ${p.rankTitle}');
-            if (p.rank == Tuning.rankKing) s.world.monarch = p.title;
+            if (p.rank == Tuning.rankKing) {
+              // A new reign: the realm takes the measure of its monarch.
+              s.world.monarch = p.title;
+              s.loyalty = Tuning.reignStart;
+              s.love = Tuning.reignStart;
+            } else if (before == Tuning.rankKing) {
+              // Deposed: someone else takes the throne.
+              s.world.monarch = _newMonarchName(rng);
+              s.world.monarchAge = rng.range(25, 50);
+            }
           }
+        case 'loyalty':
+          final before = s.loyalty;
+          s.loyalty = (s.loyalty + (v as num).toInt()).clamp(0, 100);
+          if (s.loyalty != before) deltas.add("${sign(s.loyalty - before)} Lords' loyalty");
+        case 'love':
+          final before = s.love;
+          s.love = (s.love + (v as num).toInt()).clamp(0, 100);
+          if (s.love != before) deltas.add("${sign(s.love - before)} People's love");
+        case 'new_rival':
+          final old = s.rivalHouse;
+          final pool = Names.rivalHouses.map((h) => 'House $h').where((h) => h != old && h != 'House ${s.house}').toList();
+          s.rivalHouse = rng.pick(pool);
+          deltas.add('New rival: ${s.rivalHouse}');
         case 'flag':
           for (final f in (v is List ? v : [v])) {
             p.flags.add(f as String);
@@ -571,6 +615,8 @@ class Engine {
           if (v == 'war' && s.world.war == 0) s.world.war = rng.range(2, 5);
           if (v == 'peace') s.world.war = 0;
           if (v == 'plague' && s.world.plague == 0) s.world.plague = 2;
+          if (v == 'end_famine') s.world.famine = 0;
+          if (v == 'end_plague') s.world.plague = 0;
         case 'job_perf':
           if (p.job != null) {
             p.jobPerformance = (p.jobPerformance + (v as num).toInt()).clamp(0, 100);
@@ -685,6 +731,7 @@ class Engine {
     p.alive = false;
     p.causeOfDeath = cause;
     final epithet = computeEpithet();
+    final sp = p.spouse;
     s.ancestors.add(Ancestor(
       name: p.name,
       sex: p.sex,
@@ -695,10 +742,23 @@ class Engine {
       cause: cause,
       generation: s.generation,
       children: p.livingChildren.length,
+      startRank: p.startRank,
+      spouseName: sp?.name,
+      spouseSex: sp?.sex,
+      kin: [for (final c in p.children) Kin(c.name, c.sex, alive: c.alive)],
+      deeds: lifeHighlights(),
+      job: p.job == null ? null : jobById[p.job]?.title,
     ));
     _log('${p.title} dies $cause, aged ${p.age}.', major: true);
     if (heirs().isEmpty && !canCallCousin) s.dynastyOver = true;
     _sync();
+  }
+
+  /// The big moments of the current life, for the life card and the family
+  /// tree: the first two and the last three major chronicle entries.
+  List<String> lifeHighlights() {
+    final majors = p.log.where((e) => e.major).map((e) => e.text).toList();
+    return majors.length <= 5 ? majors : [...majors.take(2), ...majors.skip(majors.length - 3)];
   }
 
   String computeEpithet() {
@@ -753,6 +813,7 @@ class Engine {
     final rank = p.rank - 1;
     s.prestige = (s.prestige / 2).round();
     succeed(cousinHeir());
+    s.ancestors.last.heirCousin = true;
     p.rank = rank;
     p.startRank = rank;
     p.flags.addAll(['father_dead', 'mother_dead']);
@@ -764,6 +825,7 @@ class Engine {
   /// Continue the dynasty as [heir]. Call only after death.
   void succeed(Relative heir) {
     final old = p;
+    if (s.ancestors.isNotEmpty && s.ancestors.last.name == old.name) s.ancestors.last.heir = heir.name;
     final siblings = old.children.where((c) => c.alive && c != heir).length;
     s.gold = (s.gold * Tuning.inheritanceShare).round();
     s.generation++;
@@ -826,10 +888,13 @@ class Engine {
     return total;
   }
 
+  /// Prestige a year from the stone effigies raised to ancestors.
+  int get effigyPrestige => s.ancestors.where((a) => a.effigy).length;
+
   void _estateTick() {
     final income = estateIncome;
     s.gold += income;
-    s.prestige += estatePrestige;
+    s.prestige += estatePrestige + effigyPrestige;
     var joy = 0;
     s.estate.forEach((id, n) => joy += (estateById[id]?.happinessPerYear ?? 0) * n);
     if (joy > 0) p.addStat('happiness', joy);
@@ -1249,6 +1314,168 @@ class Engine {
     }
   }
 
+  // ---------------------------------------------------------------- the crown
+
+  /// A crowned monarch of age rules in their own name (a child has a regent).
+  bool get rulesInOwnName => p.alive && p.rank == Tuning.rankKing && p.age >= Tuning.adultAge;
+
+  /// Decrees allowed this year: the usual two, plus one from a royal favour.
+  int get decreeAllowance => Tuning.decreesPerYear + (p.cooldowns['ad_decree'] == p.age ? 1 : 0);
+
+  int get decreesLeft {
+    if (!rulesInOwnName) return 0;
+    final used = content.decrees.where((d) => p.cooldowns[d.id] == p.age).length;
+    return (decreeAllowance - used).clamp(0, decreeAllowance);
+  }
+
+  /// The royal decrees, each with why it cannot be issued now (if so).
+  List<ActivityView> decrees() {
+    if (!rulesInOwnName) return const [];
+    final left = decreesLeft;
+    final out = <ActivityView>[];
+    for (final d in content.decrees) {
+      if (p.age < d.minAge || p.age > d.maxAge) continue;
+      var reason = lockReason(d.req);
+      final last = p.cooldowns[d.id];
+      final cd = d.cooldown ?? 1;
+      if (reason == null && last != null && p.age - last < cd) {
+        reason = last == p.age ? 'Issued this year' : 'Again in ${cd - (p.age - last)} yr';
+      }
+      if (reason == null && !d.choices.any((c) => lockReason(c.req) == null && c.cost <= s.gold)) {
+        final cheapest = d.choices.map((c) => c.cost).fold(1 << 30, (a, b) => a < b ? a : b);
+        reason = cheapest > s.gold ? 'Needs $cheapest gold' : 'Not possible now';
+      }
+      if (reason == null && left <= 0) reason = 'No decrees left this year';
+      out.add(ActivityView(d, reason == null, reason));
+    }
+    return out;
+  }
+
+  /// Uses one of this year's decrees and returns it as an event to resolve.
+  EventInstance? issueDecree(EventDef def) {
+    if (!decrees().any((v) => v.def.id == def.id && v.enabled)) return null;
+    final inst = _instantiate(def, ignoreReq: true);
+    if (inst == null) return null;
+    _markFired(def);
+    _sync();
+    return inst;
+  }
+
+  /// Each year of a reign: the meters settle toward the middle, hard times
+  /// cost the people's love, and a monarch who neglects either side pays.
+  void _reignTick() {
+    if (p.rank != Tuning.rankKing || p.age < Tuning.adultAge) return;
+    int settle(int v) => v > 50 ? v - 1 : (v < 50 ? v + 1 : v);
+    s.loyalty = settle(s.loyalty);
+    s.love = settle(s.love);
+    final w = s.world;
+    var hardship = 0;
+    if (w.war > 0) hardship += 2;
+    if (w.famine > 0) hardship += 3;
+    if (w.plague > 0) hardship += 1;
+    s.love = (s.love - hardship).clamp(0, 100);
+    if (s.love >= Tuning.reignGlory) {
+      p.addStat('happiness', 2);
+      s.prestige += 2;
+    }
+    if (s.loyalty >= Tuning.reignGlory) s.gold += Tuning.incomeByRank[Tuning.rankKing] ~/ 10;
+    if (s.love < Tuning.reignDanger && !s.followups.contains('crown_revolt') && rng.chance(0.35)) {
+      s.followups.add('crown_revolt');
+    }
+    if (s.loyalty < Tuning.reignDanger && !s.followups.contains('crown_coup') && rng.chance(0.3)) {
+      s.followups.add('crown_coup');
+    }
+  }
+
+  // ---------------------------------------------------------------- remembrance
+
+  /// An ancestral blessing (rewarded ad) allows a second honour this year.
+  bool get _blessingOpen => p.cooldowns['ad_honour'] == p.age && p.cooldowns['ad_honour_used'] != p.age;
+
+  bool get honouredThisYear => s.lastHonourYear == s.year && !_blessingOpen;
+
+  /// Ways to honour [a] this year. One ancestor may be honoured each year.
+  List<InteractionView> honourOptions(Ancestor a) {
+    final out = <InteractionView>[];
+    if (!p.alive) return out;
+    final used = honouredThisYear ? 'You have honoured an ancestor this year' : null;
+    final young = p.age < Tuning.adultAge ? 'When you come of age' : null;
+    void add(String id, String label, {String? block}) => out.add(InteractionView(id, label, (used ?? block) == null, used ?? block));
+    add('tomb', 'Visit their tomb', block: p.age < 6 ? 'Too young' : null);
+    final feast = Tuning.memorialFeastCost(p.rank);
+    add('feast', 'Hold a feast in their memory ($feast gold)', block: young ?? (s.gold < feast ? 'Needs $feast gold' : null));
+    add('tale', 'Tell your children their story',
+        block: p.livingChildren.any((c) => c.age >= 4) ? null : 'Needs a child aged 4 or more');
+    if (!a.effigy) {
+      final cost = Tuning.effigyCost(p.rank);
+      add('effigy', 'Raise a stone effigy ($cost gold, +1 prestige a year)', block: young ?? (s.gold < cost ? 'Needs $cost gold' : null));
+    }
+    return out;
+  }
+
+  OutcomeResult honour(Ancestor a, String id) {
+    if (!honourOptions(a).any((o) => o.id == id && o.enabled)) return OutcomeResult('Not now.', const [], false);
+    if (s.lastHonourYear == s.year) p.cooldowns['ad_honour_used'] = p.age;
+    s.lastHonourYear = s.year;
+    a.honours++;
+    final deltas = <String>[];
+    final who = '${a.name} ${a.epithet}';
+    final kinWord = _kinWord(a);
+    String text;
+    switch (id) {
+      case 'tomb':
+        _apply({'happiness': 3, 'piety': 2}, null, deltas);
+        text = rng.pick([
+          'You kneel at the tomb of $who and light a candle. For a moment the world is very quiet.',
+          'You lay fresh flowers on the grave of $who, your $kinWord. You tell them how the house fares.',
+          'You sweep the leaves from the tomb of $who. The stone remembers, and so do you.',
+        ]);
+      case 'feast':
+        final cost = Tuning.memorialFeastCost(p.rank);
+        s.gold -= cost;
+        deltas.add('-$cost Gold');
+        _apply({'happiness': 3, 'prestige': 2 + p.rank}, null, deltas);
+        for (final r in [if (p.married) p.spouse!, ...p.livingChildren]) {
+          r.bond = (r.bond + 4).clamp(0, 100);
+        }
+        deltas.add('+4 Bond with family');
+        text = 'The hall is hung with the banners of $who. Toasts are drunk, old stories retold, and the guests leave talking of your house.';
+      case 'tale':
+        for (final c in p.livingChildren.where((c) => c.age >= 4)) {
+          c.bond = (c.bond + 5).clamp(0, 100);
+          c.stats['wits'] = (c.stats['wits']! + 1).clamp(0, 100);
+        }
+        _apply({'happiness': 2}, null, deltas);
+        deltas.add('+5 Bond with children');
+        text = rng.pick([
+          'Your children listen wide-eyed as you tell how $who ${a.rank > (a.startRank ?? a.rank) ? 'rose to become ${_article(a.rankTitle)}' : 'lived and died'}. They ask for it again. And again.',
+          'By the fire you tell your children of $who. The youngest falls asleep; the eldest asks a great many questions.',
+        ]);
+      default: // effigy
+        final cost = Tuning.effigyCost(p.rank);
+        s.gold -= cost;
+        deltas.add('-$cost Gold');
+        a.effigy = true;
+        _apply({'prestige': 5, 'piety': 2}, null, deltas);
+        deltas.add('+1 prestige a year');
+        text = 'Masons carve $who in stone, hands folded, ${a.rank >= 3 ? 'sword at their side' : 'a sheaf of wheat at their feet'}. Pilgrims stop to look.';
+    }
+    _log(text);
+    _sync();
+    return OutcomeResult(text, deltas, false);
+  }
+
+  /// How [a] is related to the current player ("father", "great-grandmother").
+  String _kinWord(Ancestor a) {
+    final steps = s.generation - a.generation;
+    final base = a.sex == 'm' ? 'father' : 'mother';
+    if (steps <= 1) return base;
+    if (steps == 2) return 'grand$base';
+    return '${'great-' * (steps - 2)}grand$base';
+  }
+
+  String kinWord(Ancestor a) => _kinWord(a);
+
   // ---------------------------------------------------------------- ad rewards
 
   /// +1 action when out of actions; once per year.
@@ -1279,6 +1506,31 @@ class Engine {
     _log(text);
     _sync();
     return OutcomeResult(text, ['+$amount Gold'], false);
+  }
+
+  /// One more royal decree this year, once every decree slot is used and a
+  /// decree is held back only by the count; once a year.
+  bool get canGetRoyalFavour =>
+      rulesInOwnName &&
+      decreesLeft == 0 &&
+      p.cooldowns['ad_decree'] != p.age &&
+      decrees().any((v) => v.lockReason == 'No decrees left this year');
+
+  void grantRoyalFavour() {
+    if (!canGetRoyalFavour) return;
+    p.cooldowns['ad_decree'] = p.age;
+    _log('The court is in your debt. You may issue one more decree this year.');
+    _sync();
+  }
+
+  /// Honour a second ancestor this year, after the first; once a year.
+  bool get canGetBlessing =>
+      p.alive && p.age >= 6 && s.ancestors.isNotEmpty && s.lastHonourYear == s.year && p.cooldowns['ad_honour'] != p.age;
+
+  void grantBlessing() {
+    if (!canGetBlessing) return;
+    p.cooldowns['ad_honour'] = p.age;
+    _sync();
   }
 
   /// Once per life, survive a death that was not old age.
@@ -1348,6 +1600,19 @@ class Engine {
     if (p.alive && p.married && rng.chance(0.6)) {
       final acts = interactionsFor(p.spouse!).where((i) => i.enabled && i.id != 'argue').toList();
       if (acts.isNotEmpty) interact(p.spouse!, rng.pick(acts).id);
+    }
+    while (p.alive && decreesLeft > 0) {
+      final open = decrees().where((d) => d.enabled).toList();
+      if (open.isEmpty) break;
+      final inst = issueDecree(rng.pick(open).def);
+      if (inst == null) break;
+      final enabled = inst.choices.where((c) => c.enabled).toList();
+      if (enabled.isNotEmpty) resolve(inst, rng.pick(enabled).index);
+    }
+    if (p.alive && s.ancestors.isNotEmpty && !honouredThisYear && rng.chance(0.3)) {
+      final a = rng.pick(s.ancestors);
+      final opts = honourOptions(a).where((o) => o.enabled).toList();
+      if (opts.isNotEmpty) honour(a, rng.pick(opts).id);
     }
     while (useActivities && p.alive && s.actionsLeft > 0) {
       final acts = activities().where((a) => a.enabled).toList();

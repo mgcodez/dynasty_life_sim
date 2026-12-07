@@ -9,6 +9,7 @@ import '../game/tuning.dart';
 import 'activity_icons.dart';
 import 'ads.dart';
 import 'effects.dart';
+import 'family_tree.dart';
 import 'heraldry.dart';
 import 'home_screen.dart';
 import 'portrait.dart';
@@ -145,7 +146,11 @@ class RewardOffer extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<Set<RewardPlacement>>(
         valueListenable: Ads.ready,
         builder: (context, ready, _) {
-          if (!available || !ready.contains(placement)) return const SizedBox.shrink();
+          if (!available) return const SizedBox.shrink();
+          if (!ready.contains(placement)) {
+            Ads.want(placement);
+            return const SizedBox.shrink();
+          }
           return Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 4),
             child: Material(
@@ -263,7 +268,11 @@ class ActivitiesTab extends StatelessWidget {
 class _ActivityTile extends StatelessWidget {
   final ActivityView a;
   final VoidCallback? onTap;
-  const _ActivityTile({required this.a, this.onTap});
+  final String? title;
+
+  /// Shown instead of the cost line when the tile is enabled.
+  final String? note;
+  const _ActivityTile({required this.a, this.onTap, this.title, this.note});
 
   @override
   Widget build(BuildContext context) {
@@ -281,9 +290,9 @@ class _ActivityTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(a.def.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                Text(title ?? a.def.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                 Text(
-                  (rank ? 'Rank up · ' : '') + (a.enabled ? (cost > 0 ? 'Costs $cost gold' : 'Free') : (a.lockReason ?? '')),
+                  (rank ? 'Rank up · ' : '') + (a.enabled ? (note ?? (cost > 0 ? 'Costs $cost gold' : 'Free')) : (a.lockReason ?? '')),
                   style: TextStyle(fontSize: 14, color: a.enabled ? Palette.inkSoft : Palette.crimson),
                 ),
               ],
@@ -393,6 +402,8 @@ class PeopleTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
       children: [
+        const SizedBox(height: 10),
+        _FamilyTreeCard(store: store),
         const _Section('Spouse'),
         if (p.married)
           _PersonCard(
@@ -432,6 +443,7 @@ class PeopleTab extends StatelessWidget {
           ),
         const _Section('Parents'),
         _Card(
+          onTap: s.ancestors.isEmpty ? null : () => openFamilyTree(context, store),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${p.fatherName}, your father${p.flags.contains('father_dead') ? '  †' : ''}', style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 4),
@@ -698,7 +710,8 @@ class _EstateTile extends StatelessWidget {
 class RealmTab extends StatelessWidget {
   final GameStore store;
   final VoidCallback onGoActivities;
-  const RealmTab({super.key, required this.store, required this.onGoActivities});
+  final void Function(ActivityView) onDecree;
+  const RealmTab({super.key, required this.store, required this.onGoActivities, required this.onDecree});
 
   @override
   Widget build(BuildContext context) {
@@ -712,9 +725,11 @@ class RealmTab extends StatelessWidget {
       if (w.plague > 0) (Icons.coronavirus, 'Plague is spreading', const Color(0xFF4A5A2A)),
       if (w.famine > 0) (Icons.grass, 'Famine grips the land', Palette.gold),
     ];
+    final king = p.rank == Tuning.rankKing;
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
       children: [
+        if (king) ..._reign(context, e, s),
         _Section('The kingdom of ${w.kingdom}'),
         _Card(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -781,6 +796,22 @@ class RealmTab extends StatelessWidget {
         if (next != null) ...[
           const SizedBox(height: 8),
           _NextStep(store: store, def: next, onGo: onGoActivities),
+          if (p.rank == Tuning.rankKing - 1)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: _Card(
+                child: Row(children: [
+                  Icon(Icons.workspace_premium, color: Palette.gold, size: 30),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'A crowned monarch wields royal powers: taxes, war and peace, justice, great works, and the fate of rival houses.',
+                      style: TextStyle(fontSize: 15, fontStyle: FontStyle.italic),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
         ] else
           const Padding(
             padding: EdgeInsets.only(top: 8),
@@ -806,7 +837,156 @@ class RealmTab extends StatelessWidget {
             const Icon(Icons.chevron_right, color: Palette.border),
           ]),
         ),
+        const SizedBox(height: 6),
+        _FamilyTreeCard(store: store),
       ],
+    );
+  }
+
+  /// The monarch's panel: the realm's mood and this year's royal decrees.
+  List<Widget> _reign(BuildContext context, Engine e, GameState s) {
+    final p = s.current;
+    if (!e.rulesInOwnName) {
+      return [
+        const _Section('Your reign'),
+        const _Card(
+          child: Row(children: [
+            Icon(Icons.child_care, color: Palette.gold, size: 30),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text('A regent rules in your name. At 16 you will take up the royal powers yourself.',
+                  style: TextStyle(fontSize: 16, fontStyle: FontStyle.italic)),
+            ),
+          ]),
+        ),
+      ];
+    }
+    final decrees = e.decrees()..sort((a, b) => (a.enabled ? 0 : 1) - (b.enabled ? 0 : 1));
+    return [
+      _Section('The reign of ${p.title}'),
+      _Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _ReignMeter(icon: Icons.shield, label: "Lords' loyalty", value: s.loyalty, words: const ['Rebellious', 'Restless', 'Loyal', 'Devoted']),
+          const SizedBox(height: 8),
+          _ReignMeter(icon: Icons.groups, label: "People's love", value: s.love, words: const ['Seething', 'Grumbling', 'Content', 'Adoring']),
+          const SizedBox(height: 8),
+          if (s.loyalty < Tuning.reignDanger)
+            const _Warning('The great lords are plotting against you. Win them back before they march.'),
+          if (s.love < Tuning.reignDanger) const _Warning('The villages seethe with unrest. A revolt is coming.'),
+          Text(
+            'Above ${Tuning.reignGlory}, the lords pay tribute and the people sing your name. Below ${Tuning.reignDanger}, expect rebellion.',
+            style: const TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic),
+          ),
+        ]),
+      ),
+      _Section('Royal decrees', trailing: '${e.decreesLeft} of ${e.decreeAllowance} left this year'),
+      RewardOffer(
+        placement: RewardPlacement.royalFavour,
+        available: e.canGetRoyalFavour,
+        icon: Icons.approval,
+        title: 'Royal favour: one more decree',
+        subtitle: 'Watch a short video to issue another decree this year (once a year)',
+        onEarned: () async => store.grantRoyalFavour(),
+      ),
+      for (final d in decrees)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: _ActivityTile(a: d, title: e.titleOf(d.def), note: _decreeCost(d.def), onTap: d.enabled ? () => onDecree(d) : null),
+        ),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(4, 4, 4, 0),
+        child: Text('Decrees are separate from your actions. Each can be issued again once its time has passed.',
+            style: TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
+      ),
+    ];
+  }
+}
+
+/// What a decree's choices cost, for its tile.
+String _decreeCost(EventDef d) {
+  final costs = d.choices.map((c) => c.cost).toList()..sort();
+  final lo = costs.first, hi = costs.last;
+  if (hi == 0) return 'No gold needed';
+  if (lo == 0) return 'Some choices cost up to $hi gold';
+  return lo == hi ? 'Costs $hi gold' : 'Costs $lo–$hi gold';
+}
+
+class _ReignMeter extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int value;
+  final List<String> words; // <25, <50, <75, 75+
+  const _ReignMeter({required this.icon, required this.label, required this.value, required this.words});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = value >= 50 ? Palette.forest : (value >= Tuning.reignDanger ? Palette.gold : Palette.crimson);
+    final word = words[(value ~/ 25).clamp(0, 3)];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 6),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+        Text('$word · $value', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+      ]),
+      const SizedBox(height: 4),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: value / 100),
+          duration: Duration(milliseconds: reduceMotion(context) ? 0 : 500),
+          builder: (_, v, _) => LinearProgressIndicator(
+            value: v,
+            minHeight: 9,
+            backgroundColor: Palette.parchmentDark,
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _Warning extends StatelessWidget {
+  final String text;
+  const _Warning(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.warning_amber, size: 18, color: Palette.crimson),
+          const SizedBox(width: 6),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 14, color: Palette.crimson, fontWeight: FontWeight.w600))),
+        ]),
+      );
+}
+
+/// Opens the family tree; shown in the People and Realm tabs.
+class _FamilyTreeCard extends StatelessWidget {
+  final GameStore store;
+  const _FamilyTreeCard({required this.store});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = store.state!;
+    final n = s.ancestors.length;
+    return _Card(
+      onTap: () => openFamilyTree(context, store),
+      child: Row(children: [
+        const Icon(Icons.account_tree, color: Palette.gold, size: 34),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Family tree', style: TextStyle(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              n == 0 ? 'Your line begins with you.' : '$n ancestor${n == 1 ? '' : 's'} · honour their memory once a year',
+              style: const TextStyle(fontSize: 14, color: Palette.inkSoft),
+            ),
+          ]),
+        ),
+        const Icon(Icons.chevron_right, color: Palette.border),
+      ]),
     );
   }
 }

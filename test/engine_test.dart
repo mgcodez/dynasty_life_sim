@@ -39,10 +39,11 @@ void main() {
     const knownFx = {
       ...statKeys, 'gold', 'gold_pct', 'prestige', 'rank', 'flag', 'unflag', 'marry', 'birth', 'spouse_dies',
       'spouse_leaves', 'child_dies', 'epithet', 'followup', 'world', 'luck', 'death',
-      'job_perf', 'lose_job', 'credential',
+      'job_perf', 'lose_job', 'credential', 'loyalty', 'love', 'new_rival',
       'child_health', 'child_happiness', 'child_wits', 'child_charm', 'child_strength', 'child_piety',
     };
-    final all = [...content.events.values, ...content.activities];
+    const knownWorld = {'war', 'peace', 'plague', 'end_famine', 'end_plague'};
+    final all = [...content.events.values, ...content.activities, ...content.decrees];
     final problems = <String>[];
     void checkText(String id, String t) {
       for (final m in RegExp(r'\{(\w+)\}').allMatches(t)) {
@@ -52,6 +53,7 @@ void main() {
 
     for (final e in all) {
       checkText(e.id, e.text);
+      checkText(e.id, e.title);
       for (final c in e.choices) {
         checkText(e.id, c.text);
         if (c.outcomes.isEmpty) problems.add('${e.id}: choice without outcomes');
@@ -61,6 +63,8 @@ void main() {
           for (final k in o.effects.keys) {
             if (!knownFx.contains(k)) problems.add('${e.id}: unknown effect $k');
           }
+          final w = o.effects['world'];
+          if (w != null && !knownWorld.contains(w)) problems.add('${e.id}: unknown world effect $w');
           final f = o.effects['followup'];
           if (f != null && !content.events.containsKey(f)) problems.add('${e.id}: missing followup $f');
           if (o.text.contains('{child}') && !e.text.contains('{child}')) {
@@ -75,9 +79,16 @@ void main() {
     for (final a in content.activities) {
       if (a.category == 'Other') problems.add('${a.id}: activity has no "cat"');
     }
+    for (final d in content.decrees) {
+      if (d.title.isEmpty) problems.add('${d.id}: decree has no title');
+      if (d.rankMin != Tuning.rankKing) problems.add('${d.id}: decrees are for monarchs (rank_min 7)');
+      if (d.choices.any((c) => c.text.isEmpty)) problems.add('${d.id}: decree choice without text');
+    }
+    final ids = [...content.events.keys, ...content.activities.map((a) => a.id), ...content.decrees.map((d) => d.id)];
+    if (ids.length != ids.toSet().length) problems.add('duplicate ids across events, activities and decrees');
     expect(problems, isEmpty, reason: problems.join('\n'));
     // ignore: avoid_print
-    print('Content: ${content.events.length} events, ${content.activities.length} activities');
+    print('Content: ${content.events.length} events, ${content.activities.length} activities, ${content.decrees.length} decrees');
   });
 
   test('save round-trips through JSON', () {

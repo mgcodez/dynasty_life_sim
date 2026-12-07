@@ -2,7 +2,7 @@
 
 The complete context for continuing this project on another machine or in a new Claude Code session. It covers what the game is, why it exists, what's built, how it's wired, the decisions behind it, the traps already hit, and what comes next.
 
-Last updated: 2026-12-07 (from the original development laptop).
+Last updated: 2026-12-07 (from the original development laptop). Version **1.3.0+5** (king powers, family tree, adult portraits, two rewarded placements) is built and pushed; see §10.
 
 ---
 
@@ -68,30 +68,38 @@ Each rewarded unit's reward is set to "Reward Amount = 1", "Reward Item = Reward
 - **Life:** stats (Health, Happiness, Wits, Charm, Strength, Piety) with floating +/- deltas, and the chronicle.
 - **Career:** schooling (5 programmes give credentials: letters, latin, scholar, arms, ordained) and jobs (7 tracks, 23 jobs, e.g. farmhand → Lord Chancellor). One career move a year: work hard, slack off, ask for a raise, seek promotion, quit or retire. Performance drives promotion or dismissal.
 - **Activities:** 42 actions in categories (Ambition, Wealth, Mind & Body, Love & Family, Leisure, Faith). Rank-up actions are gold and listed first.
-- **People:** spouse and children with portraits and a bond meter. Interactions (once a year per person): time, gift, talk, money, argue. A neglected spouse may leave. The heir's bond affects their starting happiness.
+- **People:** family-tree card at the top, then spouse and children with portraits and a bond meter. Interactions (once a year per person): time, gift, talk, money, argue. A neglected spouse may leave. The heir's bond affects their starting happiness.
 - **Estate:** 10 properties (yearly gold, prestige or happiness; passed to the heir) and 8 possessions (one-off boosts, heirlooms). Sells at 70% (property) or 50% (possessions).
-- **Realm:** kingdom status, rival house, **Path to the Throne** ladder with ✓/✗ requirements for the next rank, and a link to the Hall of Ancestors.
+- **Realm:** kingdom status, rival house, **Path to the Throne** ladder with ✓/✗ requirements for the next rank, the Hall of Ancestors and the family tree. For a king it becomes **The reign of …** (see below).
 
 **Progression:** ranks Serf → Peasant → Freeman → Knight → Lord → Count → Duke → King. Female titles: Freewoman, Dame, Lady, Countess, Duchess, Queen (`Tuning.rankTitle`). Rank-ups come through ambition activities with gold, prestige and stat gates. Stat gains have diminishing returns above 40. Balance: a progression-focused bot reaches King in about **4–5 generations**.
 
+**King's power (from a Play review):** a crowned player rules in their own name (a regency card before 16). Two meters, **Lords' loyalty** and **People's love** (start 55, drift to 50; war, famine and plague cost love). High love gives happiness and prestige; high loyalty gives 400 gold tribute. Below 25, a revolt (love) or coup (loyalty) can fire. **2 royal decrees a year** (`assets/events/v4_crown.json`, `"decrees"` key, same format as activities, `rank_min` 7): taxes, court, granaries, physicians, war/peace, justice, strike the rival, great work ("the Builder"), tournament, charter. Realm tab badge shows decrees left. Engine: `decrees()`, `issueDecree`, `_reignTick`; tuning in `Tuning.reign*`.
+
+**Family tree & remembrance (from a Play review):** `lib/app/family_tree.dart`. One card per generation (portrait, spouse, siblings with a gold star on the heir, rank risen from), gold links (dashed for a cousin). Tapping an ancestor opens a biography with chronicle highlights and **Honour their memory** (once a year): tomb visit, memorial feast, tell their tale, commission an effigy (each effigy gives +1 prestige a year). Ancestors now store spouse, kin, deeds, job, heir and honours; old saves load with defaults.
+
 **Death & succession:** life summary card (shareable PNG), epithet ("the Bold", "the Witch"… 43 in total), choose an heir. Nobles with no child can summon a cousin (−1 rank, −50% prestige). The dynasty ends otherwise.
 
-**Polish:** procedurally drawn **animated portraits** (`lib/app/portrait.dart`). They age, wear rank attire (hood, straw hat, cap, mail coif, circlet, coronet, crown), show mood, blink, breathe, and say a quip when tapped. `chibi: true` gives anime eyes, used only in store art. Other effects: rank-up confetti celebration, counting gold and prestige, staggered result chips, fade to black on death, press-squash on AGE +1. All motion respects "remove animations".
+**Polish:** procedurally drawn **animated portraits** (`lib/app/portrait.dart`), redrawn in an **adult style** after a review called them childlike (`_Face`: age-driven head/jaw proportions, eye colours, hair and beard styles, baldness, age lines, clothing trims). They age, wear rank attire (hood, straw hat, cap, mail coif, circlet, coronet, crown), show mood, blink, breathe, and say a quip when tapped. `chibi: true` gives anime eyes, used only in store art. Other effects: rank-up confetti celebration, counting gold and prestige, staggered result chips, fade to black on death, press-squash on AGE +1. All motion respects "remove animations".
 
-**Monetization (AdMob only):** 3 opt-in rewarded placements:
-- **+1 action** when you're out (once a year).
-- **Second chance:** survive a non-old-age death (once per life).
-- **Patron's gift:** gold scaled to rank and estate (once a year).
+**Monetization (AdMob only):** 5 opt-in rewarded placements on the **3 existing rewarded units** (`RewardPlacement.slot` in `lib/app/ads.dart`; one ad is preloaded per unit, so new placements add no requests; Analytics `ad_rewarded.placement` tells them apart):
+- **+1 action** when you're out (once a year). Unit: extra action.
+- **Royal favour:** a 3rd royal decree once both are used (kings, once a year). Shares the extra-action unit.
+- **Second chance:** survive a non-old-age death (once per life). Unit: second chance.
+- **Ancestral blessing:** honour a second ancestor this year (once a year). Shares the second-chance unit.
+- **Patron's gift:** gold scaled to rank and estate (once a year). Unit: royal bounty.
+
+Failed loads back off (30 s doubling, capped at 10 min); an on-screen offer whose ad failed retries at once (at most every 30 s). The user asked for no new AdMob units and no extra interstitials.
 
 One **interstitial between lives** (never in the first life, at most every 3 minutes, never right after a rewarded ad). Consent comes first via **UMP** (EEA/UK), and the home screen shows "Privacy settings" where required. Reward buttons only render when an ad is loaded.
 
 **Ops:**
-- **Firebase Analytics:** events `dynasty_start`, `age_milestone`, `event_choice`, `activity_used`, `rank_up`, `life_end`, `heir_chosen`, `dynasty_end`, `share`, `job_apply`, `career_action`, `school_enrol`, `estate_buy`/`estate_sell`, `people_interact`, `ad_rewarded`, `ad_interstitial`, `review_prompt`, `update_*`, plus `tab_*` screen views. Collection is off in debug builds.
+- **Firebase Analytics:** events `dynasty_start`, `age_milestone`, `event_choice`, `activity_used`, `rank_up`, `life_end`, `heir_chosen`, `dynasty_end`, `share`, `job_apply`, `career_action`, `school_enrol`, `estate_buy`/`estate_sell`, `people_interact`, `royal_decree`, `ancestor_honour`, `ad_rewarded`, `ad_interstitial`, `review_prompt`, `update_*`, plus `tab_*` screen views. Collection is off in debug builds.
 - **Crashlytics** reports fatal Flutter and async errors.
 - **In-app review prompt:** only after at least one full life, on a rank-up, at most every 30 days and 3 times total.
 - **Mandatory update** (`lib/app/update_check.dart`): reads RTDB `appConfig/{latestVersion, requiredVersion}` at launch and on resume (at most every 30 min). Below `requiredVersion` it shows a blocking full-screen page with a Play link; below `latestVersion` it shows a dismissible prompt once per version. It fails open when offline.
 
-**Content:** 221 events and 42 activities in JSON (§6).
+**Content:** 228 events, 42 activities and 11 royal decrees in JSON (§6).
 
 ---
 
@@ -144,8 +152,8 @@ assets/fonts         Cinzel (display) + EB Garamond (body), both OFL
 ## 7. Commands
 
 ```sh
-flutter test                               # 37 tests: engine sim/balance, content lint, save compat,
-                                           # systems (estate/people/careers/ads), UI smoke at 360dp, portraits
+flutter test                               # 52 tests: engine sim/balance, content lint, save compat,
+                                           # systems (estate/people/careers/ads/crown/tree), UI smoke at 360dp, portraits
 flutter analyze
 flutter build apk --release                # device test build (real ads in release!)
 adb install -r build/app/outputs/flutter-apk/app-release.apk
@@ -179,14 +187,14 @@ The `tool/` render tests load fonts themselves (Cinzel, Garamond, and MaterialIc
 
 ## 9. New-laptop setup
 
-1. Install Flutter (developed on **3.50.0 stable**), JDK 17+, the Android SDK (platform 36), and an NDK matching Flutter.
+1. Install Flutter (developed on **3.50.0 stable**; on the original laptop it lives at `~/Documents/flutter_tools/flutter_3_50/bin/flutter`, while the `flutter` on PATH is an older modified 3.38.5 that can't resolve this project's packages), JDK 17+, the Android SDK (platform 36), and an NDK matching Flutter.
 2. `git clone https://github.com/mgcodez/dynasty_life_sim.git && cd dynasty_life_sim && flutter pub get`.
 3. **Copy the signing files securely from the old laptop** (USB or a password manager, never git or chat):
    - `android/app/upload-keystore.jks`
    - `android/key.properties` (`storeFile=upload-keystore.jks`, passwords, `keyAlias=upload`)
 
    Without them release builds are debug-signed and Play rejects them. If the key is ever lost, Play App Signing allows an upload-key reset through Play support (it takes days).
-4. `flutter test` should show **37 passing**. `flutter analyze` should report no issues.
+4. `flutter test` should show **52 passing**. `flutter analyze` should report no issues.
 5. Device: enable wireless debugging on the RMX3868 and `adb pair` / `adb connect`.
 
 ---
@@ -201,7 +209,9 @@ The `tool/` render tests load fonts themselves (Cinzel, Garamond, and MaterialIc
 - `05_policy/`: `privacy_policy.html` (covers AdMob, Analytics, Crashlytics, consent), `play_console_answers.md` (content rating, Data safety, ads, advertising ID), `app-ads.txt`.
 - `06_strategy/`: ASO, growth and revenue strategy.
 
-**State at hand-off (as of 2026-11-25; confirm with the user what happened since):**
+**State (2026-12-07):** **1.2.0 (code 4) is live**; Play reviews arrived on it. **1.3.0+5** adds king powers, the family tree, adult portraits and two rewarded placements (52 tests, analyze clean). The ad flows were tried with test ads on a debug build and the release APK was launched on an emulator (the user chose the emulator over the phone this time). The AAB `playstore_release/04_app_bundle/dynasty-medieval-life-sim-1.3.0+5.aab` is built but **not uploaded** (the user uploads). Release notes: `01_text/release_notes_1.3.0.txt`. After it is live: set RTDB `appConfig/latestVersion` to "1.3.0" and reply to the three reviewers. The store screenshots still show the old portrait style inside the phone mockups; regenerate only if asked.
+
+**Older state (as of 2026-11-25; partly superseded):**
 - The **1.2.0+4 AAB was built before the last fix** (female rank titles: Queen/Countess/etc.). **It must be rebuilt** and device-tested before upload, but only when the user asks.
 - Whether 1.2.0 was uploaded is **unknown**. Ask.
 - User-side to-dos given:
@@ -214,12 +224,13 @@ The `tool/` render tests load fonts themselves (Cinzel, Garamond, and MaterialIc
 
 ## 11. Roadmap / next steps (in rough priority)
 
-1. Rebuild 1.2.0 (or bump to 1.2.1) with the title fix → release APK on the phone → AAB, when the user asks.
-2. Restyle the feature graphic to match the poster screenshots.
-3. **Retention features** (offered, not built): a Daily Chronicle (seeded daily life with a goal), achievements, streaks.
-4. **Depth** (offered): health and illness with treatments, a crime path (thief → outlaw → bandit lord, jail), travel, war campaigns with battle choices.
-5. More events (aim for 300+ total; there are 221 now). Use Analytics `event_choice` counts to see which events land.
-6. Localization (German first), then iOS (needs `GoogleService-Info.plist`; enable iOS in `Analytics.init`, `Ads`, `UpdateCheck`).
-7. The paid model (Remove Ads, Sovereign Mode) was **deferred by the user**. Note: `Engine.newDynasty` already supports any `startRank` (0–7) for a future "choose your birth" mode.
+1. Upload 1.3.0+5 (built), then reply to the three reviewers and bump `appConfig/latestVersion`. Watch `ad_rewarded` by placement (royalFavour, ancestralBlessing) and AdMob show rate.
+2. Ad fill: turn on AdMob bidding sources in the console (some need no SDK); any partner SDK means Data safety, consent and app-ads.txt updates.
+3. Restyle the feature graphic to match the poster screenshots.
+4. **Retention features** (offered, not built): a Daily Chronicle (seeded daily life with a goal), achievements, streaks.
+5. **Depth** (offered): health and illness with treatments, a crime path (thief → outlaw → bandit lord, jail), travel, war campaigns with battle choices.
+6. More events (aim for 300+ total; there are 228 now). Use Analytics `event_choice` counts to see which events land.
+7. Localization (German first), then iOS (needs `GoogleService-Info.plist`; enable iOS in `Analytics.init`, `Ads`, `UpdateCheck`).
+8. The paid model (Remove Ads, Sovereign Mode) was **deferred by the user**. Note: `Engine.newDynasty` already supports any `startRank` (0–7) for a future "choose your birth" mode.
 
 Retention targets before spending on user acquisition: D1 ≥ 35%, D7 ≥ 12%, D30 ≥ 4%.
