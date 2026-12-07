@@ -1,0 +1,20 @@
+STORE LISTING EXPERIMENTS (Play Console > Grow > Store listing experiments)
+Run ONE experiment at a time, 50/50 split, at least 7 days and until 90% confidence.
+
+1) Short description (run first: highest impact, zero design work)
+  A (control) [79]: Life simulator: rise from serf to king and build a medieval dynasty that lasts!
+  B [79]: Live, marry and scheme your way from serf to king in a medieval life simulator!
+  C [75]: Every choice matters. Every heir continues your story. A medieval life sim.
+
+2) Title (only after the short description winner is in place)
+  A (control) [26]: Dynasty: Medieval Life Sim
+  B [28]: Dynasty: King Life Simulator
+  C [30]: Dynasty: Medieval Kingdom Life
+
+3) First screenshot
+  A (control): 01_choices.png (funny rival-insult event)
+  B: 05_legacy.png first (life card: shows the generational hook)
+
+4) Icon
+  A (control): crown on red shield
+  B: same shield + small gold border / brighter background (test contrast on the dark Play theme)

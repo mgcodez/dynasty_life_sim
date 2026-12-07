@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1018971191835",
+    "project_id": "medievallifesimulator",
+    "storage_bucket": "medievallifesimulator.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1018971191835:android:f50da24fa32caadb39d6be",
+        "android_client_info": {
+          "package_name": "com.mgsofts.medieval_life_simulator"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBtQIrJD4vJygHjjiwoy4MuccN8WWhX-4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

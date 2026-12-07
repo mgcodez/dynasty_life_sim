@@ -1,0 +1,266 @@
+{
+  "events": [
+    {"id": "e2_baby_bucket", "min_age": 1, "max_age": 3, "once": true,
+     "text": "You discover that a bucket makes an excellent hat and a terrible place to stand.",
+     "outcomes": [
+       {"p": 0.5, "text": "You wear the bucket for a week. Nobody can take it from you.", "effects": {"happiness": 5}},
+       {"text": "You fall into the bucket. Your mother fishes you out by the ankles.", "effects": {"health": -2, "happiness": 2}}
+     ]},
+    {"id": "e2_baby_pig_friend", "min_age": 2, "max_age": 5, "once": true, "rank_max": 2,
+     "text": "The family piglet has decided you are its mother.",
+     "choices": [
+       {"text": "Accept your piglet child", "result": "You and the piglet are inseparable. You both smell the same now.", "effects": {"happiness": 6, "charm": -1, "flag": "pig_friend"}},
+       {"text": "Run from it", "result": "It follows you, squealing joyfully. There is no escape.", "effects": {"strength": 1, "happiness": 2}}
+     ]},
+    {"id": "e2_pig_feast", "min_age": 7, "max_age": 14, "once": true, "req": {"flag": "pig_friend"},
+     "text": "Your father says the pig you grew up with will be the centrepiece of the midwinter feast.",
+     "choices": [
+       {"text": "Beg for its life", "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.01}, "text": "Your father relents. The pig lives to a ripe old age and outlives two goats.", "effects": {"happiness": 8, "charm": 2}},
+         {"text": "Midwinter dinner is very quiet. You refuse to eat.", "effects": {"happiness": -10, "health": -1}}]},
+       {"text": "Free it in the woods at night", "outcomes": [
+         {"p": 0.6, "text": "The pig trots off into the forest. Years later, villagers speak of a wild boar of legendary size.", "effects": {"happiness": 6, "piety": 2}},
+         {"text": "You are caught. The whole family eats turnips for midwinter because of you.", "effects": {"happiness": -4, "health": -2}}]},
+       {"text": "Accept it. Such is life.", "result": "It is delicious. You feel complicated about that.", "effects": {"health": 2, "happiness": -3, "wits": 1}}
+     ]},
+    {"id": "e2_baby_crown", "min_age": 2, "max_age": 5, "rank_max": 2, "once": true,
+     "text": "You make a crown out of straw and declare yourself king of the cowshed.",
+     "outcomes": [{"text": "The cows do not object. It is a peaceful reign.", "effects": {"happiness": 4, "charm": 1, "flag": "straw_king"}}]},
+    {"id": "e2_baby_noble_nurse", "min_age": 1, "max_age": 4, "rank_min": 3, "once": true,
+     "text": "Your wet nurse sings you lullabies about dragons eating disobedient children.",
+     "outcomes": [{"text": "You sleep soundly. You also develop a lifelong suspicion of large lizards.", "effects": {"wits": 1, "piety": 2}}]},
+    {"id": "e2_baby_mud_painting", "min_age": 3, "max_age": 6, "once": true,
+     "text": "You paint a magnificent mural on the cottage wall. Your medium is mud. And worse.",
+     "choices": [
+       {"text": "Insist it is a masterpiece", "result": "Your mother scrubs it off, but she keeps one small corner.", "effects": {"charm": 2, "happiness": 3}},
+       {"text": "Blame your sibling", "result": "Your sibling is punished. You feel guilty for almost an hour.", "effects": {"wits": 2, "piety": -2}}
+     ]},
+    {"id": "e2_child_dare", "min_age": 7, "max_age": 12, "weight": 7, "cooldown": 6,
+     "text": "The other children dare you to touch the door of the abandoned mill, where a ghost is said to live.",
+     "choices": [
+       {"text": "Touch the door", "outcomes": [
+         {"p": 0.75, "text": "You touch it. Nothing happens. You are the bravest child in the village for a week.", "effects": {"charm": 3, "happiness": 5}},
+         {"text": "Something inside moans. You run so fast you lose a shoe. (It was an owl.)", "effects": {"happiness": -3, "strength": 1}}]},
+       {"text": "Go inside", "outcomes": [
+         {"p": 0.5, "text": "Inside you find an old silver spoon and a family of very offended badgers.", "effects": {"gold": 4, "health": -3, "charm": 4}},
+         {"text": "The floor gives way. You spend an hour stuck in a hole until someone hears you.", "effects": {"health": -6, "happiness": -4}}]},
+       {"text": "Refuse. Ghosts are real.", "result": "Your caution is noted. Mockingly.", "effects": {"charm": -2, "piety": 2}}
+     ]},
+    {"id": "e2_child_lost_tooth", "min_age": 6, "max_age": 8, "once": true,
+     "text": "Your first tooth falls out at supper, into the stew.",
+     "choices": [
+       {"text": "Bury it for luck", "result": "Grandmother says a buried tooth grows into good fortune. You check the spot every day.", "effects": {"luck": 3, "happiness": 2}},
+       {"text": "Sell it to the wise woman", "result": "She pays one copper and asks no questions. You ask none either.", "effects": {"gold": 1, "wits": 1}},
+       {"text": "Keep eating the stew", "result": "Nobody else will touch the stew now. More for you.", "effects": {"health": 2}}
+     ]},
+    {"id": "e2_child_letters_from_lord", "min_age": 8, "max_age": 13, "rank_min": 3, "weight": 6, "once": true,
+     "text": "Your tutor catches you passing notes during your lesson on the Seven Lanterns.",
+     "choices": [
+       {"text": "Read the note aloud as a confession", "result": "The note says the tutor smells of onions. Everyone laughs, including, eventually, the tutor.", "effects": {"charm": 3, "happiness": 3}},
+       {"text": "Eat the note", "result": "Evidence destroyed. Ink tastes terrible.", "effects": {"wits": 2, "health": -1}}
+     ]},
+    {"id": "e2_child_hide_seek", "min_age": 5, "max_age": 11, "weight": 6,
+     "text": "You hide so well during a game of hide and seek that nobody finds you.",
+     "outcomes": [
+       {"p": 0.6, "text": "You emerge at sunset to find the game ended hours ago. Still, you won.", "effects": {"wits": 2, "happiness": 2}},
+       {"text": "You fall asleep in the hayloft and wake to the whole village searching for you with torches.", "effects": {"happiness": -2, "charm": 1}}
+     ]},
+    {"id": "e2_child_market_thief", "min_age": 8, "max_age": 13, "weight": 6, "once": true,
+     "text": "You see a boy steal a purse at the market. He sees you see him.",
+     "choices": [
+       {"text": "Shout for the watch", "outcomes": [
+         {"p": 0.6, "text": "The thief is caught. The merchant gives you a whole copper and a honey cake.", "effects": {"gold": 2, "charm": 2, "happiness": 3}},
+         {"text": "The thief escapes. Later he finds you, and he is not pleased.", "effects": {"health": -5, "flag": "thief_enemy"}}]},
+       {"text": "Say nothing", "result": "The thief winks at you and slips away. You feel you have made a strange friend.", "effects": {"flag": "thief_friend"}},
+       {"text": "Demand a share", "result": "He tosses you a coin, impressed. 'You'll go far, kid.'", "effects": {"gold": 3, "piety": -3, "flag": "thief_friend"}}
+     ]},
+    {"id": "e2_thief_friend_returns", "min_age": 20, "max_age": 50, "once": true, "req": {"flag": "thief_friend"},
+     "text": "A well-dressed stranger greets you warmly. It is the market thief from your childhood, now the most successful 'merchant' in town.",
+     "choices": [
+       {"text": "Go into business with him", "outcomes": [
+         {"p": 0.55, "mod": {"wits": 0.008}, "text": "His contacts are remarkable and his methods are none of your business. Your purse grows fat.", "effects": {"gold": 120, "piety": -3}},
+         {"text": "The guard raids his warehouse. Your name is on the ledger.", "effects": {"gold_pct": -0.3, "prestige": -6, "flag": "outlaw"}}]},
+       {"text": "Share a drink for old times' sake", "result": "He pays. He insists. He has never paid for anything honestly in his life.", "effects": {"happiness": 6, "charm": 2}}
+     ]},
+    {"id": "e2_thief_enemy_returns", "min_age": 18, "max_age": 50, "once": true, "req": {"flag": "thief_enemy"},
+     "text": "The thief you reported as a child is now the leader of a gang of footpads. He has not forgotten you.",
+     "choices": [
+       {"text": "Pay him off", "result": "Old debts settled in silver. He tips his hat and leaves you be.", "effects": {"gold_pct": -0.15, "unflag": "thief_enemy"}},
+       {"text": "Report him again", "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.006}, "text": "The watch catches him. History repeats itself, satisfyingly.", "effects": {"prestige": 4, "happiness": 5, "unflag": "thief_enemy"}},
+         {"text": "His gang burns your barn as a warning.", "effects": {"gold_pct": -0.25, "happiness": -8}}]},
+       {"text": "Challenge him to a fistfight", "req": {"strength_min": 50}, "outcomes": [
+         {"p": 0.55, "mod": {"strength": 0.012}, "text": "You knock him flat in front of his own gang. They follow YOU now. Briefly.", "effects": {"strength": 2, "charm": 3, "unflag": "thief_enemy"}},
+         {"text": "His gang does not fight fair.", "effects": {"health": -22}}]}
+     ]},
+    {"id": "e2_child_scribe", "min_age": 9, "max_age": 14, "req": {"wits_min": 45}, "once": true,
+     "text": "The village scribe needs someone to copy letters. He offers to teach you if you work for free.",
+     "choices": [
+       {"text": "Take the job", "result": "Ink-stained fingers, a sore back, and the ability to read every letter in the village. Including the secret ones.", "effects": {"wits": 6, "flag": "knows_secrets"}},
+       {"text": "Ask for payment", "outcomes": [
+         {"p": 0.5, "text": "He grudgingly agrees to a copper a week. A born negotiator.", "effects": {"wits": 4, "gold": 4}},
+         {"text": "He hires the miller's boy instead.", "effects": {"happiness": -2}}]}
+     ]},
+    {"id": "e2_secrets_blackmail", "min_age": 18, "max_age": 60, "once": true, "req": {"flag": "knows_secrets"},
+     "text": "From your days copying letters, you still remember that the reeve has a second wife in the next village.",
+     "choices": [
+       {"text": "Use it", "outcomes": [
+         {"p": 0.6, "text": "The reeve finds your rent has mysteriously been lowered. Forever.", "effects": {"gold": 40, "piety": -4}},
+         {"text": "The reeve tells his wives himself, then evicts you out of spite.", "effects": {"gold": -20, "happiness": -6}}]},
+       {"text": "Keep it to yourself", "result": "Some secrets are best left in the ink.", "effects": {"piety": 3}}
+     ]},
+    {"id": "e2_child_flood", "min_age": 4, "max_age": 13, "weight": 5, "cooldown": 10,
+     "text": "The river bursts its banks after a week of rain. Water pours into the village.",
+     "choices": [
+       {"text": "Help carry the neighbours' things to higher ground", "result": "You work all night. By morning the whole village knows your name.", "effects": {"strength": 3, "charm": 3, "health": -3}},
+       {"text": "Save the family chickens", "outcomes": [
+         {"p": 0.7, "text": "All seven chickens rescued. They show no gratitude whatsoever.", "effects": {"gold": 2, "happiness": 3}},
+         {"text": "The chickens escape and you nearly drown chasing them.", "effects": {"health": -8}}]}
+     ]},
+    {"id": "e2_child_first_coin", "min_age": 6, "max_age": 12, "rank_max": 2, "once": true,
+     "text": "A merchant pays you a copper to watch his cart. Your first wage!",
+     "choices": [
+       {"text": "Save it", "result": "You hide it in a pot under the floor. The beginning of a fortune, surely.", "effects": {"gold": 1, "wits": 2, "flag": "saver"}},
+       {"text": "Spend it on sweets", "result": "Gone in an afternoon. Worth it.", "effects": {"happiness": 6}},
+       {"text": "Give it to your mother", "result": "She hugs you so hard your ribs creak.", "effects": {"happiness": 4, "piety": 2}}
+     ]},
+    {"id": "e2_child_tourney_squire", "min_age": 9, "max_age": 14, "rank_min": 2, "rank_max": 4, "weight": 5, "once": true,
+     "text": "A knight at the tourney drops his gauntlet in the mud and calls for a page to fetch it.",
+     "choices": [
+       {"text": "Run and fetch it", "result": "He tosses you a coin and says you have quick legs. You glow for a month.", "effects": {"gold": 2, "strength": 1, "charm": 2}},
+       {"text": "Polish it first", "result": "He notices the shine and asks your name. You tell him twice.", "effects": {"charm": 4, "prestige": 1}}
+     ]},
+    {"id": "e2_child_sibling_rivalry", "min_age": 6, "max_age": 13, "weight": 6, "cooldown": 5,
+     "text": "Your older sibling gets the last honey cake. Again.",
+     "choices": [
+       {"text": "Demand justice from your mother", "outcomes": [
+         {"p": 0.4, "mod": {"charm": 0.01}, "text": "Your mother splits the cake. A rare victory.", "effects": {"happiness": 4, "charm": 1}},
+         {"text": "Your mother eats the cake herself to end the argument.", "effects": {"happiness": -3, "wits": 1}}]},
+       {"text": "Plot revenge", "result": "Your sibling's boots are full of frogs the next morning. Justice.", "effects": {"wits": 2, "happiness": 4}},
+       {"text": "Let it go", "result": "You are the bigger person. A hungry, bigger person.", "effects": {"piety": 2}}
+     ]},
+    {"id": "e2_child_hermit", "min_age": 8, "max_age": 13, "once": true,
+     "text": "An old hermit in the forest offers to teach you which mushrooms are safe to eat.",
+     "choices": [
+       {"text": "Learn from him", "result": "You learn three that heal, five that kill, and one that makes you see colours that don't exist.", "effects": {"wits": 4, "health": 2, "flag": "herbalist"}},
+       {"text": "Run home", "result": "Your mother says you did right. The hermit looks disappointed.", "effects": {"piety": 1}}
+     ]},
+    {"id": "e2_herbalist_cure", "min_age": 16, "once": true, "req": {"flag": "herbalist"}, "rank_max": 3,
+     "text": "A neighbour's child is sick. You remember the hermit's lessons about the healing mushroom.",
+     "choices": [
+       {"text": "Brew the remedy", "outcomes": [
+         {"p": 0.7, "mod": {"wits": 0.006}, "text": "The child recovers by morning. Grateful parents spread your name far and wide.", "effects": {"charm": 4, "prestige": 3, "gold": 10}},
+         {"text": "You pick the wrong mushroom. The child is fine, but spends a day talking to the ceiling.", "effects": {"charm": -2, "happiness": -2}}]},
+       {"text": "Stay out of it", "result": "The physician comes. The child recovers slowly.", "effects": {}}
+     ]},
+    {"id": "e2_child_wrestling", "min_age": 10, "max_age": 15, "weight": 5, "cooldown": 4,
+     "text": "The village holds a wrestling match for the children at the spring festival.",
+     "outcomes": [
+       {"p": 0.35, "mod": {"strength": 0.012}, "text": "You win! You are crowned with a wreath of daisies and slightly bruised pride.", "effects": {"strength": 3, "charm": 3, "happiness": 6}},
+       {"text": "You lose in the first round to a girl half your size. You will remember her name forever.", "effects": {"strength": 2, "happiness": -2}}
+     ]},
+    {"id": "e2_youth_apprentice_offer", "min_age": 13, "max_age": 17, "rank_max": 1, "once": true, "weight": 8,
+     "text": "The cooper's wife says her husband could use a strong apprentice. Barrels, she says, are the future.",
+     "choices": [
+       {"text": "Become a barrel-maker", "outcomes": [
+         {"p": 0.6, "mod": {"strength": 0.008}, "text": "Barrels are, it turns out, the present. You earn your place in the town and your freedom with it.", "effects": {"rank": 1, "strength": 3, "gold": 15}},
+         {"text": "You build a barrel that leaks from places barrels don't have. You are sent home.", "effects": {"happiness": -4}}]},
+       {"text": "Stay on the land", "result": "The fields are hard, but they are yours. Well, the lord's.", "effects": {"strength": 2}}
+     ]},
+    {"id": "e2_youth_first_kiss", "min_age": 14, "max_age": 18, "once": true,
+     "text": "Behind the hay bales at the harvest dance, someone leans in close.",
+     "choices": [
+       {"text": "Lean in too", "outcomes": [
+         {"p": 0.7, "text": "Your first kiss. You don't sleep that night.", "effects": {"happiness": 10, "charm": 2}},
+         {"text": "You both lean in too fast. Foreheads collide. A legend of a different kind.", "effects": {"health": -1, "happiness": 2, "charm": -1}}]},
+       {"text": "Panic and talk about the weather", "result": "A detailed discussion of rain. They leave. You stay. With the hay.", "effects": {"happiness": -3, "wits": 1}}
+     ]},
+    {"id": "e2_youth_bandit_recruit", "min_age": 14, "max_age": 19, "rank_max": 2, "once": true, "weight": 5,
+     "text": "A charming outlaw with a feathered hat invites you to join his band in the greenwood. 'We rob the rich,' he says. 'Mostly.'",
+     "choices": [
+       {"text": "Join the outlaws", "outcomes": [
+         {"p": 0.55, "text": "A wild year in the forest. You come home richer, tougher, and with a price on your head.", "effects": {"gold": 30, "strength": 4, "happiness": 5, "flag": "outlaw"}},
+         {"text": "The sheriff's men raid the camp. You escape, barely, with an arrow scar.", "effects": {"health": -15, "flag": "outlaw"}}]},
+       {"text": "Refuse", "result": "He bows, laughs and vanishes into the trees. You wonder about him for years.", "effects": {"piety": 2}},
+       {"text": "Report him to the sheriff", "outcomes": [
+         {"p": 0.5, "text": "The sheriff pays you a reward. The outlaw's friends do not send a thank-you note.", "effects": {"gold": 15, "charm": -2}},
+         {"text": "By the time the sheriff arrives, the camp is empty. He blames you for wasting his time.", "effects": {"happiness": -2}}]}
+     ]},
+    {"id": "e2_outlaw_pardon", "min_age": 18, "once": true, "req": {"flag": "outlaw"}, "weight": 8,
+     "text": "To celebrate a royal birthday, {monarch} offers pardons to outlaws who swear loyalty and pay a fine.",
+     "choices": [
+       {"text": "Pay for the pardon", "cost": 30, "result": "Your crimes are forgiven. You can walk through town without looking over your shoulder.", "effects": {"unflag": "outlaw", "happiness": 6, "prestige": 1}},
+       {"text": "Stay outside the law", "result": "Pardons are for people who intend to stop. You do not.", "effects": {"charm": 1, "piety": -2}}
+     ]},
+    {"id": "e2_youth_journeyman", "min_age": 15, "max_age": 20, "rank_min": 2, "rank_max": 2, "once": true,
+     "text": "Your guild sends you on the journeyman's road to learn from masters in other towns.",
+     "choices": [
+       {"text": "Travel far, to the capital", "outcomes": [
+         {"p": 0.7, "text": "You learn new techniques and return with the masters' marks on your papers.", "effects": {"wits": 4, "gold": 25, "prestige": 2}},
+         {"text": "Robbed twice and swindled once, you return poorer but very wise.", "effects": {"wits": 5, "gold": -10}}]},
+       {"text": "Stay close to home", "result": "Safe, sensible, and a little dull.", "effects": {"wits": 2, "gold": 10}}
+     ]},
+    {"id": "e2_youth_noble_ball", "min_age": 14, "max_age": 20, "rank_min": 3, "weight": 6, "once": true,
+     "text": "Your first ball at court. Silks, music and a hundred people judging your shoes.",
+     "choices": [
+       {"text": "Dance with the most eligible heir present", "outcomes": [
+         {"p": 0.45, "mod": {"charm": 0.01}, "text": "They are charmed. The court whispers your names together.", "effects": {"charm": 4, "prestige": 4, "happiness": 6}},
+         {"text": "You tread on their foot. Twice. Then their other foot.", "effects": {"charm": -3, "happiness": -5}}]},
+       {"text": "Raid the dessert table", "result": "Sugared plums, marzipan swans and a lifelong love of almonds.", "effects": {"happiness": 6, "health": -1}},
+       {"text": "Eavesdrop on the old lords", "result": "You learn who hates whom, which is the real education at court.", "effects": {"wits": 4}}
+     ]},
+    {"id": "e2_youth_pimples", "min_age": 13, "max_age": 16, "once": true,
+     "text": "Your face erupts in spots the week of the midsummer fair.",
+     "choices": [
+       {"text": "Try the wise woman's toad paste", "outcomes": [
+         {"p": 0.5, "text": "It works! You smell of toad, but your skin is clear.", "effects": {"charm": 2}},
+         {"text": "It does not work. You now have spots and smell of toad.", "effects": {"charm": -2, "happiness": -3}}]},
+       {"text": "Wear a hood all week", "result": "Mysterious. Hot. Mostly hot.", "effects": {"charm": 1}}
+     ]},
+    {"id": "e2_youth_horse_race", "min_age": 14, "max_age": 22, "weight": 5, "cooldown": 5,
+     "text": "The young folk of the county race horses across the common for a silver penny.",
+     "choices": [
+       {"text": "Race", "cost": 1, "outcomes": [
+         {"p": 0.3, "mod": {"strength": 0.01, "luck": 0.003}, "text": "You win by a nose! Your horse's nose, to be precise.", "effects": {"gold": 6, "charm": 3, "happiness": 6}},
+         {"p": 0.15, "text": "Your horse stops dead at the stream. You do not.", "effects": {"health": -10}},
+         {"text": "You finish fourth. Respectable. Forgettable.", "effects": {"strength": 1}}]},
+       {"text": "Bet on the favourite", "cost": 2, "outcomes": [
+         {"p": 0.55, "text": "The favourite wins. A small, safe profit.", "effects": {"gold": 4}},
+         {"text": "The favourite loses to a carthorse. Nobody can explain it.", "effects": {"happiness": -2}}]}
+     ]},
+    {"id": "e2_youth_crush_rival", "min_age": 14, "max_age": 19, "once": true,
+     "text": "Your best friend confesses they are in love with the same person you are.",
+     "choices": [
+       {"text": "Step aside for your friend", "result": "Your friend is overjoyed. You get to be the best friend at a wedding, eventually.", "effects": {"charm": 3, "piety": 3, "happiness": -2}},
+       {"text": "Compete fairly", "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.01}, "text": "You win their heart. Your friendship survives, barely.", "effects": {"happiness": 6, "charm": 2}},
+         {"text": "Your friend wins. You are gracious, outwardly.", "effects": {"happiness": -5}}]},
+       {"text": "Sabotage your friend", "outcomes": [
+         {"p": 0.5, "text": "It works. You win the sweetheart and lose the friend.", "effects": {"happiness": 2, "piety": -4, "charm": -2}},
+         {"text": "Everyone finds out. You lose both.", "effects": {"happiness": -8, "charm": -4}}]}
+     ]},
+    {"id": "e2_youth_oath", "min_age": 15, "max_age": 20, "rank_min": 3, "once": true,
+     "text": "At the chapel vigil before you come of age, you must swear an oath on your family's sword.",
+     "choices": [
+       {"text": "Swear to protect the weak", "result": "The words feel heavy and right.", "effects": {"piety": 4, "prestige": 2, "flag": "oath_weak"}},
+       {"text": "Swear to raise your house above all others", "result": "Your father nods. Your mother looks worried.", "effects": {"wits": 2, "prestige": 3, "flag": "oath_ambition"}},
+       {"text": "Mumble something and hope nobody checks", "result": "Nobody checks. The sword, you suspect, noticed.", "effects": {"luck": -3}}
+     ]},
+    {"id": "e2_oath_weak_test", "min_age": 25, "max_age": 60, "once": true, "req": {"flag": "oath_weak"},
+     "text": "Your old oath is tested: a widow begs you to defend her farm against a powerful neighbour.",
+     "choices": [
+       {"text": "Keep your oath", "outcomes": [
+         {"p": 0.6, "mod": {"strength": 0.008, "prestige": 0.002}, "text": "The bully backs down before your banner. The tale spreads to every village.", "effects": {"prestige": 8, "piety": 4, "epithet": "the Just"}},
+         {"text": "He brings friends. You win, but at great cost.", "effects": {"health": -18, "prestige": 5, "gold": -40}}]},
+       {"text": "Break your oath", "result": "You turn her away. You never quite feel clean again.", "effects": {"piety": -8, "happiness": -6, "unflag": "oath_weak"}}
+     ]},
+    {"id": "e2_oath_ambition_test", "min_age": 25, "max_age": 60, "once": true, "req": {"flag": "oath_ambition"},
+     "text": "Your sworn ambition stirs: a rival lord dies leaving only a young heir. His lands are ripe for taking.",
+     "choices": [
+       {"text": "Seize the lands", "outcomes": [
+         {"p": 0.55, "mod": {"wits": 0.008}, "text": "Through clever lawyers and a few bribes, the lands become yours.", "effects": {"gold": 400, "prestige": 10, "piety": -5, "epithet": "the Grasping"}},
+         {"text": "The crown intervenes and fines you heavily for your greed.", "effects": {"gold_pct": -0.3, "prestige": -8}}]},
+       {"text": "Become the child's guardian instead", "result": "An honourable path, and the child's house owes yours forever.", "effects": {"prestige": 6, "piety": 4, "unflag": "oath_ambition"}}
+     ]}
+  ]
+}

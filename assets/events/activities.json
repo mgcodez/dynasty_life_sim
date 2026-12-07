@@ -1,0 +1,235 @@
+{
+  "activities": [
+    {"id": "act_study", "cat": "Mind & Body", "title": "Study your letters", "icon": "📜", "min_age": 6,
+     "outcomes": [
+       {"p": 0.8, "text": "You puzzle through a page of scripture and only cry once.", "effects": {"wits": 3}},
+       {"text": "You fall asleep on the book. It smells of goat now.", "effects": {"wits": 1, "happiness": -1}}
+     ]},
+    {"id": "act_play", "cat": "Leisure", "title": "Play by the river", "icon": "🌊", "min_age": 6, "max_age": 14,
+     "outcomes": [
+       {"p": 0.08, "text": "You fall in. A heron watches you flounder with open contempt.", "effects": {"health": -4, "happiness": 2}},
+       {"text": "You skim stones, catch a frog, and name it Sir Ribbington.", "effects": {"happiness": 6, "strength": 1}}
+     ]},
+    {"id": "act_train", "cat": "Mind & Body", "title": "Train at arms", "icon": "⚔️", "min_age": 8,
+     "outcomes": [
+       {"p": 0.08, "text": "You swing hard and hit yourself. The training dummy remains undefeated.", "effects": {"health": -8, "strength": 1}},
+       {"text": "Hours of drills with a wooden sword. Your arms ache in a good way.", "effects": {"strength": 3, "health": 1}}
+     ]},
+    {"id": "act_pray", "cat": "Faith", "title": "Pray at the chapel", "icon": "🕯️", "min_age": 6,
+     "outcomes": [
+       {"p": 0.05, "text": "A candle gutters as you pray. You decide that was definitely a sign.", "effects": {"piety": 6, "happiness": 3}},
+       {"text": "You kneel before the Lantern altar until your knees go numb.", "effects": {"piety": 3, "happiness": 1}}
+     ]},
+    {"id": "act_rest", "cat": "Mind & Body", "title": "Rest and recover", "icon": "🛌", "min_age": 6,
+     "outcomes": [{"text": "You sleep late, eat well and refuse to speak to anyone before noon.", "effects": {"health": 3, "happiness": 2}}]},
+    {"id": "act_fields", "cat": "Wealth", "title": "Work extra in the fields", "icon": "🌾", "min_age": 12, "rank_max": 1,
+     "outcomes": [
+       {"p": 0.1, "text": "You put your back out lifting a sack of turnips. A turnip has bested you.", "effects": {"health": -5, "gold": 3}},
+       {"text": "Long days behind the plough earn you a few extra coins.", "effects": {"gold": 7, "strength": 1, "health": -1}}
+     ]},
+    {"id": "act_trade", "cat": "Wealth", "title": "Work your trade", "icon": "🔨", "min_age": 14, "rank_min": 2, "rank_max": 2,
+     "outcomes": [
+       {"p": 0.15, "text": "A customer refuses to pay and insults your mother. You keep the goods and your temper, mostly.", "effects": {"gold": 5, "happiness": -3}},
+       {"text": "Steady customers, honest work and a full purse.", "effects": {"gold": 35, "wits": 1}}
+     ]},
+    {"id": "act_tavern", "cat": "Leisure", "title": "Drink at the tavern", "icon": "🍺", "min_age": 15, "cost": 2,
+     "outcomes": [
+       {"p": 0.15, "text": "A brawl breaks out over whose turn it was. You win, technically.", "effects": {"health": -6, "strength": 1, "happiness": 3}},
+       {"p": 0.15, "text": "You sing a ballad so moving the whole tavern buys you drinks.", "effects": {"charm": 3, "happiness": 6}},
+       {"text": "Good ale, bad jokes, fine company.", "effects": {"happiness": 5, "charm": 1, "health": -1}}
+     ]},
+    {"id": "act_dice", "cat": "Wealth", "title": "Gamble at dice", "icon": "🎲", "min_age": 16, "rank_max": 3, "cost": 10,
+     "outcomes": [
+       {"p": 0.42, "mod": {"luck": 0.004}, "text": "Sixes! The table groans as you scoop up the winnings.", "effects": {"gold": 25, "happiness": 4}},
+       {"text": "The dice hate you personally. Your stake vanishes.", "effects": {"happiness": -3}}
+     ]},
+    {"id": "act_highdice", "cat": "Wealth", "title": "High-stakes dice with nobles", "icon": "🎲", "min_age": 16, "rank_min": 4, "cost": 300,
+     "outcomes": [
+       {"p": 0.42, "mod": {"luck": 0.004}, "text": "You bankrupt a baron in a single throw. He takes it very personally.", "effects": {"gold": 700, "happiness": 5, "prestige": 1}},
+       {"text": "A duke with suspiciously lucky dice empties your purse.", "effects": {"happiness": -4}}
+     ]},
+    {"id": "act_poach", "cat": "Wealth", "title": "Poach in the lord's forest", "icon": "🦌", "min_age": 14, "rank_max": 1,
+     "outcomes": [
+       {"p": 0.6, "mod": {"wits": 0.004}, "text": "A fat hare and a brace of pheasants. Your family eats like lords tonight.", "effects": {"gold": 10, "happiness": 4, "health": 2}},
+       {"p": 0.5, "text": "The gamekeeper catches you. You are flogged in the square.", "effects": {"health": -12, "happiness": -8, "flag": "poacher"}},
+       {"text": "You crouch in a bush for six hours and catch a cold.", "effects": {"health": -2}}
+     ]},
+    {"id": "act_physician", "cat": "Mind & Body", "title": "See the barber-surgeon", "icon": "🩺", "min_age": 6, "rank_max": 3, "cost": 15,
+     "outcomes": [
+       {"p": 0.75, "text": "He prescribes rest, broth and an alarming number of leeches. Somehow it works.", "effects": {"health": 6}},
+       {"text": "The leeches were hungry. You feel worse.", "effects": {"health": -3}}
+     ]},
+    {"id": "act_court_physician", "cat": "Mind & Body", "title": "Summon a learned physician", "icon": "⚕️", "min_age": 6, "rank_min": 4, "cost": 150,
+     "outcomes": [
+       {"p": 0.85, "text": "A physician from the eastern schools tends you with herbs that actually help.", "effects": {"health": 12}},
+       {"text": "He reads the stars, declares you healthy and leaves with your money.", "effects": {"health": 2}}
+     ]},
+    {"id": "act_supper", "cat": "Leisure", "title": "Host a village supper", "icon": "🍲", "min_age": 18, "rank_min": 1, "rank_max": 3, "cost": 15,
+     "outcomes": [
+       {"p": 0.1, "text": "The stew is a disaster. People are polite about it, which is worse.", "effects": {"charm": -1, "happiness": -2}},
+       {"text": "Neighbours fill your home with laughter and gossip. People speak well of you.", "effects": {"charm": 3, "happiness": 4, "prestige": 1}}
+     ]},
+    {"id": "act_feast", "cat": "Leisure", "title": "Hold a grand feast", "icon": "🍗", "min_age": 18, "rank_min": 4, "cost": 250,
+     "outcomes": [
+       {"p": 0.08, "text": "Someone poisons the wine. You survive, barely, and suspect everyone.", "effects": {"health": -18, "prestige": 3}},
+       {"p": 0.2, "text": "A roasted swan stuffed with a goose stuffed with a pigeon. The bards will sing of it.", "effects": {"prestige": 10, "charm": 3, "happiness": 6}},
+       {"text": "Minstrels, roast boar and rivers of wine. The nobility are impressed.", "effects": {"prestige": 6, "charm": 2, "happiness": 4}}
+     ]},
+    {"id": "act_court", "cat": "Love & Family", "title": "Court someone", "icon": "💌", "min_age": 16, "max_age": 55, "req": {"married": false},
+     "text": "You decide it is time to find a spouse. Who catches your eye?",
+     "choices": [
+       {"text": "The miller's child, who laughs at all your jokes",
+        "outcomes": [
+          {"p": 0.55, "mod": {"charm": 0.008}, "text": "A simple wedding under the oak tree. You are very happy.", "effects": {"marry": true, "happiness": 12}},
+          {"text": "They laugh at your proposal too, which turns out to be different.", "effects": {"happiness": -6}}
+        ]},
+       {"text": "Someone well above your station", "req": {"charm_min": 50},
+        "outcomes": [
+          {"p": 0.3, "mod": {"charm": 0.01, "luck": 0.003}, "text": "Against all odds, they accept! The whole county talks of the match.", "effects": {"marry": true, "happiness": 15, "prestige": 8, "gold": 40}},
+          {"text": "Their family has you thrown out by the dogs. Literally, there are dogs.", "effects": {"happiness": -10, "charm": -1}}
+        ]},
+       {"text": "Let your family arrange a sensible match", "cost": 20,
+        "outcomes": [{"text": "A practical marriage to someone pleasant and dull. You grow fond of each other.", "effects": {"marry": true, "happiness": 5}}]}
+     ]},
+    {"id": "act_child", "cat": "Love & Family", "title": "Try for a child", "icon": "👶", "min_age": 16, "req": {"married": true, "fertile": true},
+     "outcomes": [
+       {"p": 0.5, "text": "Your prayers are answered.", "effects": {"birth": true}},
+       {"text": "No child comes this year. You and {spouse} try not to worry.", "effects": {"happiness": -1}}
+     ]},
+    {"id": "act_spouse", "cat": "Love & Family", "title": "Spend time with your spouse", "icon": "❤️", "min_age": 16, "req": {"married": true},
+     "outcomes": [
+       {"p": 0.15, "text": "You and {spouse} have a blazing row about the goat. Then make up.", "effects": {"happiness": 1}},
+       {"text": "A quiet walk with {spouse} at sunset. Life feels good.", "effects": {"happiness": 6}}
+     ]},
+    {"id": "act_tutor", "cat": "Love & Family", "title": "Teach your child", "icon": "🧒", "min_age": 18, "req": {"has_child": true, "child_max_age": 15, "child_min_age": 3},
+     "text": "Which lesson do you teach {child}?",
+     "choices": [
+       {"text": "Letters and numbers", "result": "{child} learns to count to a hundred, then insists on doing it out loud.", "effects": {"child_wits": 5, "happiness": 2}},
+       {"text": "Swordplay with sticks", "result": "{child} whacks you on the shin. A natural.", "effects": {"child_strength": 5, "happiness": 2}},
+       {"text": "Manners and courtesy", "result": "{child} learns to bow without falling over. Progress.", "effects": {"child_charm": 5, "happiness": 2}}
+     ]},
+    {"id": "act_pilgrimage", "cat": "Faith", "title": "Go on pilgrimage", "icon": "🥾", "min_age": 16, "cost": 25, "cooldown": 6,
+     "outcomes": [
+       {"p": 0.12, "text": "Bandits rob you on the road. You arrive at the shrine with nothing but your faith and one sock.", "effects": {"piety": 8, "gold": -30, "health": -5}},
+       {"text": "You walk to the Shrine of the First Lantern. Your soul feels lighter and your feet much heavier.", "effects": {"piety": 10, "happiness": 4, "health": -2, "prestige": 1}}
+     ]},
+    {"id": "act_alms", "cat": "Faith", "title": "Give alms to the poor", "icon": "🪙", "min_age": 16, "rank_min": 2, "cost": 30,
+     "outcomes": [{"text": "The beggars at the church door bless your name.", "effects": {"piety": 4, "prestige": 2, "happiness": 2}}]},
+    {"id": "act_invest", "cat": "Wealth", "title": "Invest in a merchant voyage", "icon": "⛵", "min_age": 18, "rank_min": 2, "cost": 100, "cooldown": 2,
+     "outcomes": [
+       {"p": 0.5, "mod": {"wits": 0.006, "luck": 0.003}, "text": "The ship returns laden with spices and silk. Your coin comes back more than doubled.", "effects": {"gold": 240, "happiness": 4}},
+       {"text": "The ship sinks. Or the captain says it did, from his new villa.", "effects": {"happiness": -5}}
+     ]},
+    {"id": "act_bigvoyage", "cat": "Wealth", "title": "Fund a trading fleet", "icon": "🚢", "min_age": 18, "rank_min": 4, "cost": 1000, "cooldown": 3,
+     "outcomes": [
+       {"p": 0.5, "mod": {"wits": 0.006, "luck": 0.003}, "text": "Your fleet corners the pepper trade. Merchants curse your name with envy.", "effects": {"gold": 2400, "prestige": 3}},
+       {"text": "Storms scatter the fleet. Three ships lost and a fortune with them.", "effects": {"happiness": -6}}
+     ]},
+    {"id": "act_hunt", "cat": "Leisure", "title": "Ride out on a hunt", "icon": "🐗", "min_age": 14, "rank_min": 3,
+     "outcomes": [
+       {"p": 0.06, "text": "A boar charges from the brush and gores your leg.", "effects": {"health": -20, "strength": 1}},
+       {"p": 0.3, "text": "You bring down a great stag. The tale grows with every telling.", "effects": {"happiness": 6, "prestige": 2, "strength": 2}},
+       {"text": "A fine day in the saddle with hounds and horns.", "effects": {"happiness": 4, "strength": 1}}
+     ]},
+    {"id": "act_tourney", "cat": "Ambition", "title": "Ride in a tourney", "icon": "🏇", "min_age": 16, "max_age": 50, "rank_min": 3, "cost": 40,
+     "outcomes": [
+       {"p": 0.28, "mod": {"strength": 0.012, "luck": 0.002}, "text": "You unhorse every challenger and take the champion's purse. The crowd roars your name.", "effects": {"prestige": 10, "gold": 150, "happiness": 8, "strength": 1}},
+       {"p": 0.3, "text": "A lance takes you square in the chest. You wake up in the healer's tent.", "effects": {"health": -16, "prestige": 1}},
+       {"text": "You ride well but lose in the third round. No shame in it.", "effects": {"prestige": 2, "strength": 1}}
+     ]},
+    {"id": "act_library", "cat": "Mind & Body", "title": "Read in the library", "icon": "📚", "min_age": 10, "rank_min": 3,
+     "outcomes": [{"text": "You read treatises on law, war and the curious habits of eels.", "effects": {"wits": 3}}]},
+    {"id": "act_build", "cat": "Ambition", "title": "Expand your castle", "icon": "🏰", "min_age": 20, "rank_min": 4, "cost": 600, "cooldown": 5,
+     "outcomes": [
+       {"p": 0.15, "text": "The new tower leans. The masons say it gives character.", "effects": {"prestige": 4, "happiness": -2}},
+       {"text": "A new tower rises over your lands, visible for miles.", "effects": {"prestige": 14, "happiness": 4}}
+     ]},
+    {"id": "act_match", "cat": "Love & Family", "title": "Arrange a marriage for your child", "icon": "💍", "min_age": 30, "cooldown": 3,
+     "req": {"has_child": true, "child_min_age": 16},
+     "text": "{child} is of age. What kind of match will you seek?",
+     "choices": [
+       {"text": "A love match, if {child} wishes it", "result": "{child} weds their sweetheart. The wedding is joyful and the dowry is small.", "effects": {"happiness": 6, "child_happiness": 15}},
+       {"text": "An alliance with a wealthy family", "cost": 50,
+        "outcomes": [
+          {"p": 0.6, "mod": {"prestige": 0.004}, "text": "A strong match. The new in-laws are rich, if insufferable.", "effects": {"prestige": 8, "gold": 120, "child_happiness": -5}},
+          {"text": "The other family backs out at the altar. Humiliating.", "effects": {"prestige": -3, "happiness": -5}}
+        ]}
+     ]},
+    {"id": "act_plot", "cat": "Ambition", "title": "Scheme against your rivals", "icon": "🗡️", "min_age": 18, "rank_min": 3, "cooldown": 3,
+     "text": "{rival} has grown too bold. How will you move against them?",
+     "choices": [
+       {"text": "Spread scandalous rumours", "req": {"charm_min": 40},
+        "outcomes": [
+          {"p": 0.5, "mod": {"charm": 0.01}, "text": "Within a month the whole court believes their lord sleeps with a goat. Their standing collapses.", "effects": {"prestige": 10, "happiness": 4}},
+          {"text": "The rumour is traced back to you. Now people think YOU sleep with a goat.", "effects": {"prestige": -8, "charm": -3}}
+        ]},
+       {"text": "Hire a cutpurse to steal their tax ledgers", "cost": 60,
+        "outcomes": [
+          {"p": 0.5, "mod": {"wits": 0.01}, "text": "The ledgers prove they skimmed from the crown. They are fined into the dirt.", "effects": {"prestige": 12, "gold": 100}},
+          {"text": "Your cutpurse is caught and names you within an hour.", "effects": {"prestige": -10, "gold": -100, "flag": "rival_feud"}}
+        ]},
+       {"text": "Challenge their champion to a duel", "req": {"strength_min": 45},
+        "outcomes": [
+          {"p": 0.45, "mod": {"strength": 0.012}, "text": "You disarm their champion before the whole court.", "effects": {"prestige": 15, "happiness": 6}},
+          {"p": 0.15, "text": "Their champion's blade finds your heart.", "effects": {"death": "in a duel"}},
+          {"text": "You lose, badly, and limp home.", "effects": {"health": -20, "prestige": -5}}
+        ]}
+     ]},
+
+    {"id": "act_freedom", "cat": "Ambition", "title": "Buy your freedom", "icon": "🔓", "min_age": 16, "rank_max": 0, "cost": 40, "cooldown": 2,
+     "outcomes": [
+       {"p": 0.75, "text": "{lord} accepts your coin and signs the charter. You are a free peasant now, with your own strip of land!", "effects": {"rank": 1, "happiness": 15, "prestige": 2}},
+       {"text": "{lord} takes your coin, thanks you, and keeps you a serf. There is no one to complain to.", "effects": {"happiness": -12}}
+     ]},
+    {"id": "act_apprentice", "cat": "Ambition", "title": "Learn a trade", "icon": "🧰", "min_age": 14, "rank_min": 1, "rank_max": 1, "cost": 60, "cooldown": 2, "req": {"wits_min": 30},
+     "text": "A master craftsman in town will take you on. Which guild?",
+     "choices": [
+       {"text": "The blacksmiths", "outcomes": [
+         {"p": 0.7, "mod": {"strength": 0.01}, "text": "Years at the forge make you a master smith. You open your own workshop in town.", "effects": {"rank": 1, "strength": 4, "prestige": 2}},
+         {"text": "You burn your eyebrows off on day one and are sent home.", "effects": {"health": -4, "happiness": -5}}]},
+       {"text": "The weavers", "outcomes": [
+         {"p": 0.7, "mod": {"wits": 0.01}, "text": "Your cloth sells at every fair. You are a guild member and a free townsman.", "effects": {"rank": 1, "wits": 3, "prestige": 2}},
+         {"text": "You weave a scarf so ugly the master weeps. You are dismissed.", "effects": {"happiness": -5}}]},
+       {"text": "The brewers", "outcomes": [
+         {"p": 0.7, "mod": {"charm": 0.01}, "text": "Your ale is the talk of the market. You open a brewhouse of your own.", "effects": {"rank": 1, "charm": 3, "happiness": 4, "prestige": 2}},
+         {"text": "You drink more than you brew. The master shows you the door.", "effects": {"health": -3, "happiness": -3}}]}
+     ]},
+    {"id": "act_knighthood", "cat": "Ambition", "title": "Seek knighthood", "icon": "🛡️", "min_age": 16, "max_age": 45, "rank_min": 2, "rank_max": 2, "cost": 220, "cooldown": 2, "req": {"strength_min": 45},
+     "outcomes": [
+       {"p": 0.3, "mod": {"strength": 0.012, "prestige": 0.003, "luck": 0.002}, "text": "{lord} taps your shoulders with a sword and names you a knight. Your family weeps with pride.", "effects": {"rank": 1, "prestige": 6, "happiness": 15}},
+       {"text": "You buy armour, a horse, and a squire. The trial goes poorly: the horse refuses to participate.", "effects": {"happiness": -8, "strength": 1}}
+     ]},
+    {"id": "act_lordship", "cat": "Ambition", "title": "Petition for a lordship", "icon": "🏞️", "min_age": 20, "rank_min": 3, "rank_max": 3, "cost": 900, "cooldown": 3, "req": {"prestige_min": 45},
+     "outcomes": [
+       {"p": 0.3, "mod": {"charm": 0.008, "wits": 0.006, "prestige": 0.003}, "text": "The crown grants you a manor, three villages and a very angry bull. You are a Lord!", "effects": {"rank": 1, "prestige": 10, "happiness": 15}},
+       {"text": "Your petition is 'under review'. A clerk is seen using it to wrap fish.", "effects": {"happiness": -8}}
+     ]},
+    {"id": "act_county", "cat": "Ambition", "title": "Petition the crown for a county", "icon": "🗺️", "min_age": 22, "rank_min": 4, "rank_max": 4, "cost": 3500, "cooldown": 4, "req": {"prestige_min": 130},
+     "outcomes": [
+       {"p": 0.28, "mod": {"charm": 0.008, "wits": 0.006, "prestige": 0.003}, "text": "{monarch} names you Count. Lesser lords now bow when you pass.", "effects": {"rank": 1, "prestige": 15, "happiness": 15}},
+       {"text": "The county goes to a royal cousin who cannot spell his own name.", "effects": {"happiness": -10}}
+     ]},
+    {"id": "act_duchy", "cat": "Ambition", "title": "Seek a dukedom", "icon": "👑", "min_age": 22, "rank_min": 5, "rank_max": 5, "cost": 10000, "cooldown": 4, "req": {"prestige_min": 260},
+     "outcomes": [
+       {"p": 0.25, "mod": {"charm": 0.008, "wits": 0.006, "prestige": 0.003}, "text": "By royal decree you are raised to Duke, second only to the crown itself.", "effects": {"rank": 1, "prestige": 25, "happiness": 18}},
+       {"text": "The other dukes close ranks against you. Your gold buys only smiles.", "effects": {"happiness": -10, "prestige": -5}}
+     ]},
+    {"id": "act_throne", "cat": "Ambition", "title": "Claim the throne", "icon": "⚜️", "min_age": 20, "rank_min": 6, "rank_max": 6, "cooldown": 5, "req": {"prestige_min": 450},
+     "text": "{monarch} is weak and the realm is restless. Your banners are ready. How do you take the crown?",
+     "choices": [
+       {"text": "March on the capital", "cost": 16000,
+        "outcomes": [
+          {"p": 0.3, "mod": {"strength": 0.01, "prestige": 0.003, "luck": 0.003}, "text": "The gates open before your army. You are crowned in the great cathedral. LONG LIVE THE KING!", "effects": {"rank": 1, "prestige": 60, "happiness": 25, "epithet": "the Conqueror"}},
+          {"p": 0.4, "text": "Your army is crushed at the river. You are dragged to the block.", "effects": {"death": "by the headsman's axe"}},
+          {"text": "Your army breaks and you flee home in disgrace.", "effects": {"prestige": -40, "happiness": -15, "health": -10}}
+        ]},
+       {"text": "Buy the Royal Council", "cost": 20000, "req": {"wits_min": 55},
+        "outcomes": [
+          {"p": 0.35, "mod": {"wits": 0.01, "charm": 0.008}, "text": "The Council 'discovers' an old law that makes you the rightful heir. You are crowned!", "effects": {"rank": 1, "prestige": 50, "happiness": 25, "epithet": "the Cunning"}},
+          {"p": 0.3, "text": "A councillor betrays you. You are tried for treason.", "effects": {"death": "on the executioner's block"}},
+          {"text": "The councillors take your gold and do nothing. Politics.", "effects": {"happiness": -15}}
+        ]},
+       {"text": "Wait for a better moment", "result": "You sheathe your ambition. For now.", "effects": {}}
+     ]}
+  ]
+}

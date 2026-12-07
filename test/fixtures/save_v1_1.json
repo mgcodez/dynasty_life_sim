@@ -1,0 +1,827 @@
+{
+ "v": 1,
+ "rng": 789108589,
+ "house": "Fixture",
+ "rival": "House Vane",
+ "lord": "Lady Morwen",
+ "heraldry": {
+  "f": 4,
+  "c": 5,
+  "d": 1,
+  "s": 10
+ },
+ "prestige": 29,
+ "gold": 299,
+ "gen": 1,
+ "year": 1253,
+ "world": {
+  "kingdom": "Esterwyn",
+  "enemy": "Carrowmere",
+  "monarch": "King Magnus II",
+  "monarchAge": 30,
+  "war": 0,
+  "plague": 0,
+  "famine": 0
+ },
+ "current": {
+  "name": "Niles",
+  "sex": "m",
+  "age": 40,
+  "birthYear": 1213,
+  "stats": {
+   "health": 45,
+   "happiness": 100,
+   "wits": 85,
+   "charm": 74,
+   "strength": 81,
+   "piety": 85
+  },
+  "luck": 71,
+  "rank": 2,
+  "startRank": 1,
+  "alive": true,
+  "cause": null,
+  "spouse": {
+   "name": "Willa",
+   "sex": "f",
+   "age": 41,
+   "alive": true,
+   "stats": {
+    "health": 70,
+    "happiness": 33,
+    "wits": 84,
+    "charm": 55,
+    "strength": 56,
+    "piety": 84
+   }
+  },
+  "children": [
+   {
+    "name": "Sigrid",
+    "sex": "f",
+    "age": 10,
+    "alive": true,
+    "stats": {
+     "health": 79,
+     "happiness": 73,
+     "wits": 78,
+     "charm": 79,
+     "strength": 59,
+     "piety": 81
+    }
+   },
+   {
+    "name": "Benedek",
+    "sex": "m",
+    "age": 4,
+    "alive": true,
+    "stats": {
+     "health": 97,
+     "happiness": 54,
+     "wits": 67,
+     "charm": 65,
+     "strength": 63,
+     "piety": 74
+    }
+   }
+  ],
+  "father": "Quinlan",
+  "mother": "Joan",
+  "flags": [
+   "straw_king",
+   "poacher",
+   "troublemaker",
+   "mother_dead",
+   "outlaw"
+  ],
+  "cooldowns": {
+   "baby_walk": 1,
+   "baby_fever": 2,
+   "e2_baby_crown": 3,
+   "child_storm": 4,
+   "baby_lost_market": 5,
+   "child_wise_woman": 6,
+   "act_study": 36,
+   "child_apple_tree": 7,
+   "act_play": 10,
+   "child_horse_ride": 8,
+   "act_train": 38,
+   "child_sick_parent": 9,
+   "e2_child_hermit": 10,
+   "l2_eclipse": 11,
+   "child_wolf": 12,
+   "e2_child_flood": 12,
+   "act_fields": 32,
+   "comet": 13,
+   "act_physician": 32,
+   "child_found_coin": 14,
+   "youth_drink": 14,
+   "act_rest": 34,
+   "act_garden": 31,
+   "act_sermon": 40,
+   "youth_monastery": 15,
+   "act_tavern": 40,
+   "e2_youth_crush_rival": 16,
+   "pig_escape": 31,
+   "act_dice": 35,
+   "a2_lucky_find": 17,
+   "act_poach": 32,
+   "e2_youth_first_kiss": 18,
+   "lord_tax": 33,
+   "act_pray": 39,
+   "a2_gambling_debt": 19,
+   "act_apprentice": 34,
+   "a2_peasant_boundary": 34,
+   "war_village_raided": 20,
+   "drinking_contest": 21,
+   "youth_mysterious_map": 22,
+   "act_supper": 26,
+   "act_court": 25,
+   "miracle_rumour": 23,
+   "act_child": 39,
+   "act_spouse": 38,
+   "a2_serf_lord_wedding": 24,
+   "a2_spouse_family_feud": 36,
+   "youth_poetry_contest": 25,
+   "religious_doubt": 26,
+   "bandit_ambush": 38,
+   "l2_new_monarch_coronation": 29,
+   "youth_parent_death": 29,
+   "act_pilgrimage": 29,
+   "harvest_good": 30,
+   "child_sick": 30,
+   "spouse_argument": 32,
+   "spouse_affair": 32,
+   "found_relic": 33,
+   "a2_freeman_town_fire": 35,
+   "act_tutor": 40,
+   "act_chess": 36,
+   "act_invest": 38,
+   "a2_merchant_guild_offer": 37,
+   "act_trade": 37,
+   "a2_freeman_rich_order": 38,
+   "fire_workshop": 39,
+   "a2_spouse_secret_debt": 40
+  },
+  "fired": [
+   "baby_walk",
+   "e2_baby_crown",
+   "baby_lost_market",
+   "child_wise_woman",
+   "child_horse_ride",
+   "child_sick_parent",
+   "e2_child_hermit",
+   "l2_eclipse",
+   "child_wolf",
+   "comet",
+   "youth_drink",
+   "youth_monastery",
+   "e2_youth_crush_rival",
+   "e2_youth_first_kiss",
+   "a2_gambling_debt",
+   "youth_mysterious_map",
+   "miracle_rumour",
+   "religious_doubt",
+   "youth_parent_death",
+   "spouse_affair",
+   "found_relic",
+   "a2_merchant_guild_offer",
+   "a2_spouse_secret_debt"
+  ],
+  "hints": [],
+  "log": [
+   {
+    "a": 0,
+    "t": "You are born a son of House Fixture, to Quinlan and Joan, peasants in the kingdom of Esterwyn.",
+    "m": true
+   },
+   {
+    "a": 1,
+    "t": "War! Esterwyn and Carrowmere take up arms.",
+    "m": true
+   },
+   {
+    "a": 1,
+    "t": "You walk straight into the hearth dog, who forgives you."
+   },
+   {
+    "a": 2,
+    "t": "The fever breaks at dawn. You survive."
+   },
+   {
+    "a": 3,
+    "t": "The cows do not object. It is a peaceful reign."
+   },
+   {
+    "a": 4,
+    "t": "Your family's roof holds. You help the neighbours rebuild theirs."
+   },
+   {
+    "a": 5,
+    "t": "A kindly cheesemonger returns you to your frantic parents, along with a free wedge of cheese."
+   },
+   {
+    "a": 6,
+    "t": "The war with Carrowmere ends with an uneasy peace."
+   },
+   {
+    "a": 6,
+    "t": "Everyone knows she turns children into toads. Probably."
+   },
+   {
+    "a": 6,
+    "t": "You puzzle through a page of scripture and only cry once."
+   },
+   {
+    "a": 7,
+    "t": "Virtue is its own reward, apparently."
+   },
+   {
+    "a": 7,
+    "t": "You skim stones, catch a frog, and name it Sir Ribbington."
+   },
+   {
+    "a": 8,
+    "t": "You and the horse understand each other at once. You are a natural."
+   },
+   {
+    "a": 8,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 9,
+    "t": "He recovers, and tells everyone you saved his life."
+   },
+   {
+    "a": 9,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 10,
+    "t": "Your mother says you did right. The hermit looks disappointed."
+   },
+   {
+    "a": 10,
+    "t": "You fall in. A heron watches you flounder with open contempt."
+   },
+   {
+    "a": 11,
+    "t": "A ring of fire in a black sky. You will never forget it."
+   },
+   {
+    "a": 11,
+    "t": "You puzzle through a page of scripture and only cry once."
+   },
+   {
+    "a": 12,
+    "t": "The wolf yelps and flees. You tell everyone you wrestled it."
+   },
+   {
+    "a": 12,
+    "t": "All seven chickens rescued. They show no gratitude whatsoever."
+   },
+   {
+    "a": 12,
+    "t": "Long days behind the plough earn you a few extra coins."
+   },
+   {
+    "a": 13,
+    "t": "War! Esterwyn and Carrowmere take up arms.",
+    "m": true
+   },
+   {
+    "a": 13,
+    "t": "You sleep badly. Nothing happens. Probably."
+   },
+   {
+    "a": 13,
+    "t": "He prescribes rest, broth and an alarming number of leeches. Somehow it works."
+   },
+   {
+    "a": 14,
+    "t": "Finders keepers. You hide it under your straw mattress."
+   },
+   {
+    "a": 14,
+    "t": "Your friends call you a nun. You are a well-rested nun."
+   },
+   {
+    "a": 14,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 14,
+    "t": "Quiet hours among sage and rosemary. Your mind clears."
+   },
+   {
+    "a": 14,
+    "t": "You fall asleep and snore loudly during the most solemn part."
+   },
+   {
+    "a": 15,
+    "t": "The Abbot sighs and blesses you anyway."
+   },
+   {
+    "a": 15,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 15,
+    "t": "Quiet hours among sage and rosemary. Your mind clears."
+   },
+   {
+    "a": 15,
+    "t": "Good ale, bad jokes, fine company."
+   },
+   {
+    "a": 16,
+    "t": "The war with Carrowmere ends with an uneasy peace."
+   },
+   {
+    "a": 16,
+    "t": "You win their heart. Your friendship survives, barely."
+   },
+   {
+    "a": 16,
+    "t": "Duchess is now Lady Morwen's pig. She seems happier."
+   },
+   {
+    "a": 16,
+    "t": "Quiet hours among sage and rosemary. Your mind clears."
+   },
+   {
+    "a": 16,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 16,
+    "t": "The dice hate you personally. Your stake vanishes."
+   },
+   {
+    "a": 17,
+    "t": "A pot of old coins from some forgotten age! You are suddenly rich."
+   },
+   {
+    "a": 17,
+    "t": "Three hours on the virtue of patience. You feel tested, and virtuous."
+   },
+   {
+    "a": 17,
+    "t": "The gamekeeper catches you. You are flogged in the square."
+   },
+   {
+    "a": 17,
+    "t": "The dice hate you personally. Your stake vanishes."
+   },
+   {
+    "a": 18,
+    "t": "The harvest fails. Famine grips the land.",
+    "m": true
+   },
+   {
+    "a": 18,
+    "t": "A detailed discussion of rain. They leave. You stay. With the hay."
+   },
+   {
+    "a": 18,
+    "t": "The village stands with you. Then Lady Morwen's soldiers arrive, and the village sits down."
+   },
+   {
+    "a": 18,
+    "t": "You kneel before the Lantern altar until your knees go numb."
+   },
+   {
+    "a": 18,
+    "t": "Long days behind the plough earn you a few extra coins."
+   },
+   {
+    "a": 18,
+    "t": "Quiet hours among sage and rosemary. Your mind clears."
+   },
+   {
+    "a": 19,
+    "t": "You are fined and humiliated, but alive."
+   },
+   {
+    "a": 19,
+    "t": "You win it all back and walk away. Never again. Probably."
+   },
+   {
+    "a": 19,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 19,
+    "t": "He prescribes rest, broth and an alarming number of leeches. Somehow it works."
+   },
+   {
+    "a": 19,
+    "t": "You burn your eyebrows off on day one and are sent home."
+   },
+   {
+    "a": 20,
+    "t": "War! Esterwyn and Carrowmere take up arms.",
+    "m": true
+   },
+   {
+    "a": 20,
+    "t": "The neighbour is waiting for you. A fistfight in the moonlight."
+   },
+   {
+    "a": 20,
+    "t": "The villagers rally around you and drive the raiders off!"
+   },
+   {
+    "a": 20,
+    "t": "He prescribes rest, broth and an alarming number of leeches. Somehow it works."
+   },
+   {
+    "a": 20,
+    "t": "You kneel before the Lantern altar until your knees go numb."
+   },
+   {
+    "a": 20,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 21,
+    "t": "You remember nothing past the fourth tankard. You wake up wearing a bucket."
+   },
+   {
+    "a": 21,
+    "t": "You puzzle through a page of scripture and only cry once."
+   },
+   {
+    "a": 21,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 21,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 22,
+    "t": "You dig for three days and find a very old boot."
+   },
+   {
+    "a": 22,
+    "t": "Neighbours fill your home with laughter and gossip. People speak well of you."
+   },
+   {
+    "a": 22,
+    "t": "Against all odds, they accept! The whole county talks of the match.",
+    "m": true
+   },
+   {
+    "a": 22,
+    "t": "You kneel before the Lantern altar until your knees go numb."
+   },
+   {
+    "a": 23,
+    "t": "The war with Carrowmere ends with an uneasy peace."
+   },
+   {
+    "a": 23,
+    "t": "The roof leaks. You fix it. The miracle ends. Nobody thanks you."
+   },
+   {
+    "a": 23,
+    "t": "No child comes this year. You and Elowen try not to worry."
+   },
+   {
+    "a": 23,
+    "t": "You kneel before the Lantern altar until your knees go numb."
+   },
+   {
+    "a": 23,
+    "t": "A quiet walk with Elowen at sunset. Life feels good."
+   },
+   {
+    "a": 24,
+    "t": "Nobody notices. Chickens are chickens."
+   },
+   {
+    "a": 24,
+    "t": "Long months of in-laws. You grow very patient, or very good at hiding."
+   },
+   {
+    "a": 24,
+    "t": "You fall asleep on the book. It smells of goat now."
+   },
+   {
+    "a": 24,
+    "t": "Long days behind the plough earn you a few extra coins."
+   },
+   {
+    "a": 24,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 25,
+    "t": "Your wife Elowen dies. You grieve.",
+    "m": true
+   },
+   {
+    "a": 25,
+    "t": "The hall roars with laughter. The steward does not."
+   },
+   {
+    "a": 25,
+    "t": "A simple wedding under the oak tree. You are very happy.",
+    "m": true
+   },
+   {
+    "a": 25,
+    "t": "A fat hare and a brace of pheasants. Your family eats like lords tonight."
+   },
+   {
+    "a": 25,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 26,
+    "t": "His words trouble you. Faith is less simple now."
+   },
+   {
+    "a": 26,
+    "t": "Good ale, bad jokes, fine company."
+   },
+   {
+    "a": 26,
+    "t": "The stew is a disaster. People are polite about it, which is worse."
+   },
+   {
+    "a": 26,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 27,
+    "t": "The steward searches, finds nothing, and leaves cursing."
+   },
+   {
+    "a": 27,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 27,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 27,
+    "t": "He prescribes rest, broth and an alarming number of leeches. Somehow it works."
+   },
+   {
+    "a": 28,
+    "t": "Queen Mathilde the Younger is dead. Long live King Magnus II!"
+   },
+   {
+    "a": 28,
+    "t": "By the end, the bandits are offering YOU coin. You are that charming."
+   },
+   {
+    "a": 28,
+    "t": "Long days behind the plough earn you a few extra coins."
+   },
+   {
+    "a": 28,
+    "t": "Three hours on the virtue of patience. You feel tested, and virtuous."
+   },
+   {
+    "a": 28,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 29,
+    "t": "Trumpets, banners and a glimpse of the crown glinting in the sun. Unforgettable."
+   },
+   {
+    "a": 29,
+    "t": "Joan dies with your hand in hers. Her last words are a reminder to eat properly."
+   },
+   {
+    "a": 29,
+    "t": "You swing hard and hit yourself. The training dummy remains undefeated."
+   },
+   {
+    "a": 29,
+    "t": "You walk to the Shrine of the First Lantern. Your soul feels lighter and your feet much heavier."
+   },
+   {
+    "a": 29,
+    "t": "A fat hare and a brace of pheasants. Your family eats like lords tonight."
+   },
+   {
+    "a": 30,
+    "t": "A daughter, Sigrid, is born to you and Willa.",
+    "m": true
+   },
+   {
+    "a": 30,
+    "t": "Your barns are full and your family well fed."
+   },
+   {
+    "a": 30,
+    "t": "Sigrid recovers. Praise the Lanterns."
+   },
+   {
+    "a": 30,
+    "t": "No child comes this year. You and Willa try not to worry."
+   },
+   {
+    "a": 30,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 30,
+    "t": "You fall asleep and snore loudly during the most solemn part."
+   },
+   {
+    "a": 31,
+    "t": "Lady Morwen watches the whole thing from a window. You are fined for each rose."
+   },
+   {
+    "a": 31,
+    "t": "Three hours on the virtue of patience. You feel tested, and virtuous."
+   },
+   {
+    "a": 31,
+    "t": "A fat hare and a brace of pheasants. Your family eats like lords tonight."
+   },
+   {
+    "a": 31,
+    "t": "Quiet hours among sage and rosemary. Your mind clears."
+   },
+   {
+    "a": 32,
+    "t": "A silver brooch smooths things over."
+   },
+   {
+    "a": 32,
+    "t": "Your letters are so dreadful the lover flees the county."
+   },
+   {
+    "a": 32,
+    "t": "You put your back out lifting a sack of turnips. A turnip has bested you."
+   },
+   {
+    "a": 32,
+    "t": "He prescribes rest, broth and an alarming number of leeches. Somehow it works."
+   },
+   {
+    "a": 32,
+    "t": "A fat hare and a brace of pheasants. Your family eats like lords tonight."
+   },
+   {
+    "a": 33,
+    "t": "Strangely, things do seem to go better. Or is it in your head?"
+   },
+   {
+    "a": 33,
+    "t": "The village stands with you. Then Lady Morwen's soldiers arrive, and the village sits down."
+   },
+   {
+    "a": 33,
+    "t": "You kneel before the Lantern altar until your knees go numb."
+   },
+   {
+    "a": 33,
+    "t": "A quiet walk with Willa at sunset. Life feels good."
+   },
+   {
+    "a": 33,
+    "t": "Good ale, bad jokes, fine company."
+   },
+   {
+    "a": 34,
+    "t": "You live as an outlaw for a season, hunted and hungry, until the matter is forgotten."
+   },
+   {
+    "a": 34,
+    "t": "The court rules for you. The neighbour must pay and the stone is set in mortar."
+   },
+   {
+    "a": 34,
+    "t": "You sleep late, eat well and refuse to speak to anyone before noon."
+   },
+   {
+    "a": 34,
+    "t": "Years at the forge make you a master smith. You open your own workshop in town.",
+    "m": true
+   },
+   {
+    "a": 34,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 35,
+    "t": "The fire is stopped two doors from yours. The town remembers who stood in the line."
+   },
+   {
+    "a": 35,
+    "t": "Sixes! The table groans as you scoop up the winnings."
+   },
+   {
+    "a": 35,
+    "t": "Good ale, bad jokes, fine company."
+   },
+   {
+    "a": 35,
+    "t": "Sigrid whacks you on the shin. A natural."
+   },
+   {
+    "a": 36,
+    "t": "A son, Benedek, is born to you and Willa.",
+    "m": true
+   },
+   {
+    "a": 36,
+    "t": "They flee. Willa knows exactly what you did."
+   },
+   {
+    "a": 36,
+    "t": "You puzzle through a page of scripture and only cry once."
+   },
+   {
+    "a": 36,
+    "t": "Checkmate in twelve moves. Your opponent demands a rematch, then leaves in a sulk."
+   },
+   {
+    "a": 36,
+    "t": "The ship returns laden with spices and silk. Your coin comes back more than doubled."
+   },
+   {
+    "a": 37,
+    "t": "Lost at sea. At least you didn't bet the house."
+   },
+   {
+    "a": 37,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 37,
+    "t": "Steady customers, honest work and a full purse."
+   },
+   {
+    "a": 37,
+    "t": "Sigrid learns to bow without falling over. Progress."
+   },
+   {
+    "a": 38,
+    "t": "Delivered on time. She pays, and tells all her friends."
+   },
+   {
+    "a": 38,
+    "t": "By the end, the bandits are offering YOU coin. You are that charming."
+   },
+   {
+    "a": 38,
+    "t": "A quiet walk with Willa at sunset. Life feels good."
+   },
+   {
+    "a": 38,
+    "t": "The ship returns laden with spices and silk. Your coin comes back more than doubled."
+   },
+   {
+    "a": 38,
+    "t": "Hours of drills with a wooden sword. Your arms ache in a good way."
+   },
+   {
+    "a": 39,
+    "t": "Everyone gets out alive. Everything else burns."
+   },
+   {
+    "a": 39,
+    "t": "No child comes this year. You and Willa try not to worry."
+   },
+   {
+    "a": 39,
+    "t": "Good ale, bad jokes, fine company."
+   },
+   {
+    "a": 39,
+    "t": "You kneel before the Lantern altar until your knees go numb."
+   },
+   {
+    "a": 40,
+    "t": "The truth comes out: they were paying for a surprise for you. You feel terrible."
+   },
+   {
+    "a": 40,
+    "t": "You fall asleep and snore loudly during the most solemn part."
+   },
+   {
+    "a": 40,
+    "t": "Benedek learns to count to a hundred, then insists on doing it out loud."
+   },
+   {
+    "a": 40,
+    "t": "Good ale, bad jokes, fine company."
+   }
+  ]
+ },
+ "ancestors": [],
+ "actions": 0,
+ "followups": [],
+ "over": false,
+ "foundingRank": 1
+}

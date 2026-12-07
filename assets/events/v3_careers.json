@@ -1,0 +1,129 @@
+{
+  "events": [
+    {"id": "c3_farm_bumper", "min_age": 14, "weight": 7, "cooldown": 6, "req": {"track": "farm", "world": "peace"},
+     "text": "Your ploughing is so straight the reeve brings the other farmhands to admire it.",
+     "outcomes": [{"text": "Praise, a warm meal and a reputation for good furrows.", "effects": {"job_perf": 10, "happiness": 3}}]},
+    {"id": "c3_farm_lazy_partner", "min_age": 14, "weight": 6, "cooldown": 6, "req": {"track": "farm"},
+     "text": "The farmhand you work beside spends every afternoon asleep in the hedge. The steward blames you both.",
+     "choices": [
+       {"text": "Cover for him", "result": "He owes you a favour now. The steward is none the wiser.", "effects": {"job_perf": -4, "charm": 2}},
+       {"text": "Report him", "result": "He's moved to muck out the pigs. The steward thanks you.", "effects": {"job_perf": 8, "charm": -2}},
+       {"text": "Throw a bucket of water on him", "result": "He wakes, furious and damp. The other farmhands applaud.", "effects": {"happiness": 4, "job_perf": 2}}
+     ]},
+    {"id": "c3_craft_order", "min_age": 16, "weight": 7, "cooldown": 5, "req": {"track": "craft"},
+     "text": "A nobleman demands a masterpiece in a week. It would take a month to do properly.",
+     "choices": [
+       {"text": "Work day and night", "outcomes": [
+         {"p": 0.6, "mod": {"wits": 0.008}, "text": "It's finished on time and it's magnificent. Orders pour in.", "effects": {"job_perf": 14, "gold": 40, "health": -6}},
+         {"text": "You finish it, but a crack appears the day after delivery.", "effects": {"job_perf": -8, "health": -6}}]},
+       {"text": "Tell him the truth: a month", "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.01}, "text": "He respects your honesty and waits. The piece is perfect.", "effects": {"job_perf": 8, "gold": 30}},
+         {"text": "He takes his business elsewhere, muttering about lazy townsfolk.", "effects": {"job_perf": -4}}]}
+     ]},
+    {"id": "c3_guild_corruption", "min_age": 20, "weight": 5, "once": true, "req": {"track": "craft"},
+     "text": "You discover the guild master has been fixing prices with the guild in the next town.",
+     "choices": [
+       {"text": "Expose him at the guild meeting", "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.01}, "text": "He is thrown out of the guild. Many members look at you differently now, with respect.", "effects": {"job_perf": 12, "prestige": 4, "charm": 2}},
+         {"text": "Nobody believes you. The master makes your life miserable.", "effects": {"job_perf": -15, "happiness": -6}}]},
+       {"text": "Demand a share", "result": "Silver in your pocket every month. Your conscience is lighter, unfortunately.", "effects": {"gold": 60, "piety": -6}},
+       {"text": "Say nothing", "result": "Not your fight. Not yet.", "effects": {}}
+     ]},
+    {"id": "c3_trade_bad_deal", "min_age": 16, "weight": 6, "cooldown": 5, "req": {"track": "trade"},
+     "text": "A foreign merchant offers a cart of 'fine southern silk' at a suspiciously good price.",
+     "choices": [
+       {"text": "Buy it all", "cost": 40, "outcomes": [
+         {"p": 0.45, "mod": {"wits": 0.01}, "text": "It really is fine silk! You sell it at triple the price.", "effects": {"gold": 120, "job_perf": 10}},
+         {"text": "It is dyed sackcloth. You become the market's favourite joke for a month.", "effects": {"job_perf": -10, "happiness": -4}}]},
+       {"text": "Inspect it closely first", "req": {"wits_min": 45}, "result": "You spot the dyed sackcloth instantly and send him packing. Other merchants thank you.", "effects": {"job_perf": 6, "wits": 2}},
+       {"text": "Pass", "result": "Caution is a merchant's best friend.", "effects": {}}
+     ]},
+    {"id": "c3_trade_pirates", "min_age": 20, "weight": 4, "cooldown": 8, "req": {"track": "trade", "rank_min": 2},
+     "text": "Pirates seize one of the ships carrying your goods.",
+     "choices": [
+       {"text": "Pay the ransom", "outcomes": [
+         {"p": 0.8, "text": "The pirates keep their word. The cargo returns, lighter.", "effects": {"gold_pct": -0.15}},
+         {"text": "The pirates take the ransom and the cargo. Pirates.", "effects": {"gold_pct": -0.25, "happiness": -6}}]},
+       {"text": "Write it off", "result": "A painful lesson in the risks of the sea.", "effects": {"gold_pct": -0.1, "job_perf": -6}}
+     ]},
+    {"id": "c3_church_sermon", "min_age": 18, "weight": 7, "cooldown": 5, "req": {"track": "church"},
+     "text": "You are asked to preach the great sermon at the Feast of Lanterns.",
+     "choices": [
+       {"text": "Preach fire and judgement", "outcomes": [
+         {"p": 0.5, "mod": {"piety": 0.008}, "text": "The congregation trembles and the bishop nods approvingly.", "effects": {"job_perf": 12, "piety": 3}},
+         {"text": "A child bursts into tears and is not the only one. Too much fire.", "effects": {"job_perf": -5, "charm": -2}}]},
+       {"text": "Preach kindness and mercy", "outcomes": [
+         {"p": 0.6, "mod": {"charm": 0.008}, "text": "Old feuds are forgiven on the church steps. A good day's work.", "effects": {"job_perf": 10, "charm": 3}},
+         {"text": "Pleasant, forgettable. Someone snores.", "effects": {"job_perf": 2}}]}
+     ]},
+    {"id": "c3_church_politics", "min_age": 25, "weight": 5, "once": true, "req": {"track": "church", "credential": "ordained"},
+     "text": "An ambitious rival priest is spreading rumours that you secretly doubt the Lanterns.",
+     "choices": [
+       {"text": "Answer with a public act of devotion", "result": "You fast for forty days. The rumours die before you do, barely.", "effects": {"piety": 6, "health": -8, "job_perf": 8}},
+       {"text": "Spread worse rumours about him", "outcomes": [
+         {"p": 0.5, "text": "He is sent to a remote island monastery. Good riddance.", "effects": {"job_perf": 10, "piety": -6}},
+         {"text": "The bishop sees through both of you and disciplines you both.", "effects": {"job_perf": -12, "prestige": -3}}]}
+     ]},
+    {"id": "c3_letters_forgery", "min_age": 18, "weight": 5, "once": true, "req": {"track": "letters"},
+     "text": "A lord offers you a fortune to forge a will in his favour.",
+     "choices": [
+       {"text": "Forge it", "outcomes": [
+         {"p": 0.6, "mod": {"wits": 0.008}, "text": "A perfect forgery. The lord pays handsomely, and you never sleep quite as well again.", "effects": {"gold": 200, "piety": -8, "flag": "forger"}},
+         {"text": "The forgery is discovered. You are dismissed and fined.", "effects": {"lose_job": true, "gold": -50, "prestige": -6}}]},
+       {"text": "Refuse and report him", "result": "The lord is fined. Your name is spoken with respect by the magistrates.", "effects": {"job_perf": 10, "prestige": 3}},
+       {"text": "Refuse quietly", "result": "He leaves, annoyed. Integrity is cheaper than lawyers.", "effects": {"piety": 2}}
+     ]},
+    {"id": "c3_physician_patient", "min_age": 25, "weight": 7, "cooldown": 4, "req": {"has_job": true, "credential": "scholar"},
+     "text": "A great lady falls dangerously ill. All eyes turn to the most learned person in the household: you.",
+     "choices": [
+       {"text": "Bleed her, as the old texts say", "outcomes": [
+         {"p": 0.4, "text": "She recovers. Possibly despite your treatment, but nobody says so.", "effects": {"job_perf": 8, "prestige": 3}},
+         {"text": "She grows weaker. You are quietly asked to leave her bedside.", "effects": {"job_perf": -10}}]},
+       {"text": "Try your own careful methods", "outcomes": [
+         {"p": 0.65, "mod": {"wits": 0.01}, "text": "Clean water, rest and willow bark. She recovers fully. Your fame spreads.", "effects": {"job_perf": 14, "prestige": 6, "wits": 2}},
+         {"text": "Your methods fail. The old physicians sneer.", "effects": {"job_perf": -6}}]}
+     ]},
+    {"id": "c3_arms_drill", "min_age": 16, "weight": 7, "cooldown": 5, "req": {"track": "arms"},
+     "text": "The captain holds a surprise inspection of the garrison at dawn.",
+     "outcomes": [
+       {"p": 0.55, "mod": {"strength": 0.01}, "text": "Your kit gleams and your drill is perfect. The captain nods once. High praise.", "effects": {"job_perf": 10, "strength": 1}},
+       {"text": "You arrive with your helmet on backwards. You will hear about this for years.", "effects": {"job_perf": -8, "happiness": -2}}
+     ]},
+    {"id": "c3_arms_war_glory", "min_age": 16, "weight": 9, "cooldown": 3, "req": {"track": "arms", "world": "war"},
+     "text": "Your company is ordered to hold the bridge against {enemy}.",
+     "choices": [
+       {"text": "Hold the line", "outcomes": [
+         {"p": 0.5, "mod": {"strength": 0.01}, "text": "The bridge holds! Your name is read out before the whole army.", "effects": {"job_perf": 18, "prestige": 6, "health": -8}},
+         {"p": 0.85, "text": "You hold, at terrible cost. You will carry the scars.", "effects": {"job_perf": 8, "health": -20}},
+         {"text": "You fall defending the bridge.", "effects": {"death": "holding a bridge against {enemy}"}}]},
+       {"text": "Fall back", "result": "The bridge is lost. Some call it wisdom. Your captain calls it something else.", "effects": {"job_perf": -15}}
+     ]},
+    {"id": "c3_court_intrigue", "min_age": 20, "weight": 7, "cooldown": 5, "req": {"track": "court"},
+     "text": "Two factions at court each demand your support on the new tax on wool.",
+     "choices": [
+       {"text": "Back the merchants", "result": "The merchants send gifts. The barons send glares.", "effects": {"gold": 120, "job_perf": -2}},
+       {"text": "Back the barons", "result": "The barons toast your name. Merchants raise their prices on you.", "effects": {"prestige": 4, "job_perf": 4}},
+       {"text": "Propose a clever compromise", "req": {"wits_min": 55}, "result": "Both sides grumble, both sides accept. The monarch is impressed.", "effects": {"job_perf": 14, "prestige": 5}}
+     ]},
+    {"id": "c3_court_scandal", "min_age": 25, "weight": 4, "once": true, "req": {"track": "court"},
+     "text": "Letters surface suggesting you took bribes. They are forgeries, mostly.",
+     "choices": [
+       {"text": "Demand a public inquiry", "outcomes": [
+         {"p": 0.55, "mod": {"charm": 0.008, "wits": 0.006}, "text": "The inquiry clears your name and exposes the forger.", "effects": {"job_perf": 12, "prestige": 6}},
+         {"text": "The inquiry finds the 'mostly' part. You are dismissed in disgrace.", "effects": {"lose_job": true, "prestige": -12}}]},
+       {"text": "Quietly pay off the accuser", "cost": 300, "result": "The letters disappear. So does a good deal of your gold.", "effects": {"job_perf": 2}}
+     ]},
+    {"id": "c3_unemployed_offer", "min_age": 18, "max_age": 50, "weight": 5, "cooldown": 6, "req": {"has_job": false},
+     "text": "Without steady work, the days are long. A neighbour mentions that the mill needs a hand.",
+     "choices": [
+       {"text": "Take the work for a season", "result": "Hard, honest labour and a few coins in your purse.", "effects": {"gold": 10, "strength": 2, "happiness": 2}},
+       {"text": "Hold out for something better", "result": "You spend the season looking. Something better does not turn up.", "effects": {"happiness": -3}}
+     ]},
+    {"id": "c3_school_exam", "min_age": 7, "max_age": 35, "weight": 8, "cooldown": 3, "req": {"flag": "studying"},
+     "text": "Your teachers set a terrifying examination.",
+     "outcomes": [
+       {"p": 0.6, "mod": {"wits": 0.01}, "text": "You pass with honours. Your master permits himself a small smile.", "effects": {"wits": 3, "happiness": 4}},
+       {"text": "You blank on every question and are made to copy the whole book by hand.", "effects": {"wits": 1, "happiness": -4}}
+     ]}
+  ]
+}

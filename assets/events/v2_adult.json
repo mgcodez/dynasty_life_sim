@@ -1,0 +1,339 @@
+{
+  "events": [
+    {"id": "a2_serf_runaway", "min_age": 16, "max_age": 40, "rank_max": 0, "weight": 8, "cooldown": 8,
+     "text": "They say any serf who lives a year and a day in a free town becomes free. The town of Wexmouth is three days' walk away.",
+     "choices": [
+       {"text": "Run for it", "outcomes": [
+         {"p": 0.45, "mod": {"wits": 0.008, "luck": 0.004}, "text": "A year and a day of hiding in Wexmouth's tanneries. You emerge a free person.", "effects": {"rank": 1, "happiness": 12, "health": -6}},
+         {"p": 0.6, "text": "{lord}'s men catch you on the road. You are dragged back and flogged.", "effects": {"health": -15, "happiness": -10}},
+         {"text": "You lose your way in the marshes and come home half-drowned. Nobody even noticed you'd gone.", "effects": {"health": -8, "wits": 2}}]},
+       {"text": "Stay. Freedom is a gamble.", "result": "You stay. The furrows are long and the years are longer.", "effects": {"happiness": -2}}
+     ]},
+    {"id": "a2_serf_lord_wedding", "min_age": 16, "rank_max": 1, "weight": 6, "cooldown": 10,
+     "text": "{lord}'s heir is getting married. Every household must provide a chicken for the feast.",
+     "choices": [
+       {"text": "Give your best chicken", "result": "Your chicken is served at the high table. You eat bread. At least it was a good chicken.", "effects": {"gold": -3, "piety": 1, "flag": "lord_noticed"}},
+       {"text": "Give your worst chicken", "outcomes": [
+         {"p": 0.7, "text": "Nobody notices. Chickens are chickens.", "effects": {"wits": 1}},
+         {"text": "The steward notices. It was a very bad chicken. You are fined a better one.", "effects": {"gold": -6}}]},
+       {"text": "Give a chicken that 'escaped' from the neighbour's coop", "result": "The neighbour suspects. The neighbour cannot prove it.", "effects": {"piety": -3, "charm": -1}}
+     ]},
+    {"id": "a2_lord_favour_reward", "min_age": 18, "rank_max": 2, "once": true, "req": {"flag": "lord_noticed"},
+     "text": "{lord} remembers your face and needs a trustworthy servant to carry a sealed letter to the capital.",
+     "choices": [
+       {"text": "Carry the letter", "outcomes": [
+         {"p": 0.65, "text": "You deliver it safely. {lord} rewards you with a purse and a word in the right ear.", "effects": {"gold": 30, "prestige": 3, "charm": 2}},
+         {"text": "Bandits take the letter. {lord} is furious, but you're alive.", "effects": {"health": -6, "happiness": -5, "unflag": "lord_noticed"}}]},
+       {"text": "Read the letter first", "outcomes": [
+         {"p": 0.5, "mod": {"wits": 0.01}, "text": "It's a love letter to a duchess. You reseal it perfectly and keep the secret, profitably.", "effects": {"gold": 50, "wits": 2}},
+         {"text": "You break the seal clumsily. {lord} has you thrown out of service.", "effects": {"prestige": -3, "unflag": "lord_noticed"}}]}
+     ]},
+    {"id": "a2_peasant_boundary", "min_age": 20, "rank_min": 1, "rank_max": 2, "weight": 7, "cooldown": 8,
+     "text": "Your neighbour has moved the boundary stone between your fields. Again. By about three feet.",
+     "choices": [
+       {"text": "Move it back at night", "outcomes": [
+         {"p": 0.6, "text": "The stone dance continues. You are winning, for now.", "effects": {"strength": 1, "happiness": 2}},
+         {"text": "The neighbour is waiting for you. A fistfight in the moonlight.", "effects": {"health": -6, "strength": 1}}]},
+       {"text": "Take it to the manor court", "cost": 5, "outcomes": [
+         {"p": 0.6, "mod": {"wits": 0.01}, "text": "The court rules for you. The neighbour must pay and the stone is set in mortar.", "effects": {"gold": 10, "happiness": 4}},
+         {"text": "The court rules for the neighbour, whose cousin is the bailiff.", "effects": {"happiness": -5}}]},
+       {"text": "Invite the neighbour for ale and settle it", "req": {"charm_min": 40}, "result": "Three tankards later you've agreed to share the strip and both hate the bailiff instead.", "effects": {"charm": 2, "happiness": 4}}
+     ]},
+    {"id": "a2_peasant_ox_dies", "min_age": 18, "rank_min": 1, "rank_max": 1, "weight": 5, "cooldown": 10,
+     "text": "Your ox, Bartholomew, has died. Without him, the ploughing will be slow.",
+     "choices": [
+       {"text": "Buy a new ox", "cost": 20, "result": "Bartholomew II is younger, stronger and twice as stubborn.", "effects": {"happiness": 2}},
+       {"text": "Pull the plough yourself", "result": "A brutal season. Your back will never fully forgive you.", "effects": {"strength": 4, "health": -10}},
+       {"text": "Share an ox with the neighbours", "result": "It works, mostly, except on the days everyone needs it.", "effects": {"charm": 2, "gold": -5}}
+     ]},
+    {"id": "a2_freeman_rich_order", "min_age": 18, "rank_min": 2, "rank_max": 2, "weight": 7, "cooldown": 5,
+     "text": "A wealthy lady orders an enormous commission from your workshop, payment on delivery.",
+     "choices": [
+       {"text": "Take the job", "outcomes": [
+         {"p": 0.7, "text": "Delivered on time. She pays, and tells all her friends.", "effects": {"gold": 80, "prestige": 2}},
+         {"text": "She refuses to pay, claiming the colour is 'wrong'. It is exactly what she ordered.", "effects": {"gold": -30, "happiness": -6}}]},
+       {"text": "Demand half up front", "outcomes": [
+         {"p": 0.6, "mod": {"charm": 0.01}, "text": "She agrees, grumbling. You are paid either way.", "effects": {"gold": 60}},
+         {"text": "She takes her business elsewhere.", "effects": {"happiness": -2}}]}
+     ]},
+    {"id": "a2_freeman_guild_master", "min_age": 30, "rank_min": 2, "rank_max": 2, "once": true, "req": {"wits_min": 45},
+     "text": "The guild masters are electing a new warden. Your name has been mentioned.",
+     "choices": [
+       {"text": "Campaign for the post", "cost": 40, "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.01, "wits": 0.006}, "text": "You are elected Guild Warden. Merchants bow to you in the street.", "effects": {"prestige": 10, "gold": 60, "happiness": 8, "epithet": "the Warden"}},
+         {"text": "You lose to a man whose only qualification is a very loud voice.", "effects": {"happiness": -6}}]},
+       {"text": "Decline", "result": "Too many meetings. You prefer your workbench.", "effects": {"happiness": 2}}
+     ]},
+    {"id": "a2_freeman_town_fire", "min_age": 18, "rank_min": 2, "rank_max": 2, "weight": 4, "cooldown": 15,
+     "text": "A great fire sweeps through the town's market quarter. Your neighbours' shops are burning.",
+     "choices": [
+       {"text": "Join the bucket line", "outcomes": [
+         {"p": 0.75, "text": "The fire is stopped two doors from yours. The town remembers who stood in the line.", "effects": {"charm": 3, "prestige": 3, "health": -4}},
+         {"text": "A falling beam catches your arm.", "effects": {"health": -15, "prestige": 3}}]},
+       {"text": "Protect your own shop", "result": "Your shop survives. Your neighbours notice that you didn't help.", "effects": {"charm": -3}},
+       {"text": "Buy the burned plots cheaply afterwards", "cost": 50, "result": "Grim, but profitable. In ten years you own half the street.", "effects": {"gold": 150, "charm": -2, "piety": -2}}
+     ]},
+    {"id": "a2_knight_quest", "min_age": 18, "max_age": 50, "rank_min": 3, "rank_max": 4, "weight": 6, "cooldown": 8,
+     "text": "A desperate village begs a knight to deal with the 'monster' that has been killing their sheep.",
+     "choices": [
+       {"text": "Hunt the monster", "outcomes": [
+         {"p": 0.5, "mod": {"strength": 0.01}, "text": "The monster is a very large wolf. You slay it, and the bards slightly exaggerate.", "effects": {"prestige": 8, "strength": 2, "epithet": "the Wolfslayer"}},
+         {"p": 0.6, "text": "The 'monster' is a bear. It does not read the bards' scripts.", "effects": {"health": -22, "prestige": 3}},
+         {"text": "The 'monster' is the miller, stealing sheep. You expose him to great applause.", "effects": {"prestige": 5, "wits": 2}}]},
+       {"text": "Charge them for the service", "result": "They pay, reluctantly. A knight must eat.", "effects": {"gold": 30, "prestige": -1}},
+       {"text": "Decline", "result": "Not every sheep is your problem.", "effects": {"prestige": -2}}
+     ]},
+    {"id": "a2_knight_cursed_sword", "min_age": 18, "rank_min": 3, "once": true,
+     "text": "A pedlar sells you a magnificent old sword for almost nothing. He seems very eager to be rid of it.",
+     "choices": [
+       {"text": "Buy it", "cost": 10, "result": "It is the finest blade you have ever held. Since you bought it, the dogs won't come near you.", "effects": {"strength": 3, "flag": "cursed_sword"}},
+       {"text": "Decline", "result": "The pedlar's face falls. He shuffles off down the road, the sword clanking.", "effects": {}}
+     ]},
+    {"id": "a2_cursed_sword_omen", "min_age": 20, "once": true, "req": {"flag": "cursed_sword"}, "weight": 12,
+     "text": "Strange things follow the old sword: milk sours, candles gutter and your dreams are full of a burning castle.",
+     "choices": [
+       {"text": "Take it to the priest", "outcomes": [
+         {"p": 0.6, "mod": {"piety": 0.008}, "text": "The priest prays over it for three nights. The dreams stop. The blade remains sharp.", "effects": {"piety": 4, "unflag": "cursed_sword", "flag": "blessed_sword"}},
+         {"text": "The priest refuses to touch it and asks you to leave.", "effects": {"happiness": -4}}]},
+       {"text": "Throw it in the river", "result": "It sinks without a ripple. The dogs come back. You sleep well.", "effects": {"unflag": "cursed_sword", "happiness": 4}},
+       {"text": "Keep it. It's a good sword.", "result": "Power has a price. You think you can afford it.", "effects": {"strength": 2, "luck": -8, "epithet": "the Cursed"}}
+     ]},
+    {"id": "a2_blessed_sword_battle", "min_age": 20, "once": true, "req": {"flag": "blessed_sword", "world": "war"},
+     "text": "In the thick of battle, your old blessed sword seems to move by itself.",
+     "outcomes": [{"text": "You carve through the enemy line. Men say the Lanterns themselves guide your hand.", "effects": {"prestige": 15, "piety": 4, "epithet": "the Blessed Blade"}}]},
+    {"id": "a2_knight_ransom", "min_age": 18, "max_age": 55, "rank_min": 3, "weight": 8, "cooldown": 6, "req": {"world": "war"},
+     "text": "In a skirmish you capture an enemy knight from {enemy}. His family is rich.",
+     "choices": [
+       {"text": "Ransom him", "outcomes": [
+         {"p": 0.75, "text": "His family pays handsomely. Chivalry is very profitable.", "effects": {"gold": 250, "prestige": 3}},
+         {"text": "His family refuses to pay. They prefer his younger brother anyway.", "effects": {"gold": -20, "happiness": -2}}]},
+       {"text": "Release him with honour", "result": "He swears that if you are ever captured, he will repay the kindness.", "effects": {"prestige": 6, "piety": 3, "flag": "enemy_friend"}},
+       {"text": "Hand him over to the crown", "result": "{monarch} is pleased with the gift.", "effects": {"prestige": 8}}
+     ]},
+    {"id": "a2_enemy_friend_saves", "min_age": 20, "once": true, "req": {"flag": "enemy_friend", "world": "war"}, "weight": 12,
+     "text": "Ambushed and captured behind enemy lines, you are brought before... the very knight you once released.",
+     "outcomes": [{"text": "He keeps his word and smuggles you home. Old-fashioned chivalry saves your life.", "effects": {"prestige": 8, "happiness": 10, "unflag": "enemy_friend"}}]},
+    {"id": "a2_lord_poacher_trial", "min_age": 20, "rank_min": 4, "weight": 7, "cooldown": 5,
+     "text": "As lord, you must judge a starving peasant caught poaching your deer.",
+     "choices": [
+       {"text": "Show mercy", "result": "He weeps with gratitude. Your gamekeeper sighs.", "effects": {"piety": 4, "charm": 2, "prestige": 1}},
+       {"text": "Hang him as the law demands", "result": "The law is satisfied. The village is very quiet when you ride past.", "effects": {"piety": -6, "prestige": 2, "charm": -4}},
+       {"text": "Make him your gamekeeper's assistant", "req": {"wits_min": 40}, "result": "Who better to catch poachers than a poacher? He's the best gamekeeper you've ever had.", "effects": {"wits": 2, "prestige": 3, "gold": 20}}
+     ]},
+    {"id": "a2_lord_bridge", "min_age": 20, "rank_min": 4, "weight": 6, "cooldown": 10,
+     "text": "The old bridge on your lands has collapsed. Merchants are taking the long road around, and their tolls with them.",
+     "choices": [
+       {"text": "Build a stone bridge", "cost": 400, "result": "A fine bridge bearing your arms. Tolls flow again, and travellers praise your name.", "effects": {"prestige": 10, "gold": 300}},
+       {"text": "Build a cheap wooden one", "cost": 80, "outcomes": [
+         {"p": 0.7, "text": "It works. Mostly. Nobody looks too closely.", "effects": {"gold": 80}},
+         {"text": "It collapses under a hay cart within a year. The jokes write themselves.", "effects": {"prestige": -5}}]},
+       {"text": "Make the villagers build it", "result": "Free labour, a grumbling peasantry, and a bridge built mostly of resentment.", "effects": {"charm": -3, "gold": 40}}
+     ]},
+    {"id": "a2_lord_tournament_host", "min_age": 25, "rank_min": 4, "weight": 5, "cooldown": 8,
+     "text": "The county expects you to host a grand tournament this year.",
+     "choices": [
+       {"text": "Host a lavish tournament", "cost": 500, "outcomes": [
+         {"p": 0.8, "text": "Knights come from three kingdoms. Your name is on every tongue.", "effects": {"prestige": 18, "happiness": 6}},
+         {"text": "Rain for nine days. The lists become a swamp. People mostly remember the mud.", "effects": {"prestige": 4, "happiness": -6}}]},
+       {"text": "Host a modest one", "cost": 150, "result": "A pleasant enough affair. Nobody will remember it, but nobody will complain either.", "effects": {"prestige": 5}},
+       {"text": "Make excuses", "result": "Your peers notice, and they talk.", "effects": {"prestige": -6}}
+     ]},
+    {"id": "a2_lord_heretic_preacher", "min_age": 20, "rank_min": 4, "once": true,
+     "text": "A heretic preacher is drawing crowds on your lands, teaching that the Lanterns need no bishops.",
+     "choices": [
+       {"text": "Arrest him", "result": "The bishop thanks you. The crowds disperse, but some go into the woods with him.", "effects": {"piety": 4, "prestige": 3, "flag": "heretics_hidden"}},
+       {"text": "Protect him", "result": "The peasants love you for it. The bishop writes an angry letter to the crown.", "effects": {"charm": 4, "piety": -4, "flag": "heretic_protector"}},
+       {"text": "Ignore it", "result": "Let the churchmen sort out their own quarrels.", "effects": {}}
+     ]},
+    {"id": "a2_heretic_protector_bishop", "min_age": 22, "once": true, "req": {"flag": "heretic_protector"}, "weight": 12,
+     "text": "The bishop arrives in person, demanding you hand over the preacher you sheltered or face excommunication.",
+     "choices": [
+       {"text": "Hand him over", "result": "The preacher is taken away in chains. The peasants never look at you the same way again.", "effects": {"charm": -5, "piety": 2, "unflag": "heretic_protector"}},
+       {"text": "Defy the bishop", "outcomes": [
+         {"p": 0.4, "mod": {"charm": 0.01, "prestige": 0.003}, "text": "The bishop backs down, fearing a popular uprising. You become a hero to the common folk.", "effects": {"prestige": 10, "charm": 4, "epithet": "the Defiant"}},
+         {"text": "You are excommunicated. No priest will marry, bless or bury your family.", "effects": {"piety": -15, "prestige": -10, "happiness": -10, "flag": "excommunicated"}}]}
+     ]},
+    {"id": "a2_excommunicated_penance", "min_age": 22, "once": true, "req": {"flag": "excommunicated"}, "weight": 10,
+     "text": "Life outside the Church is cold. A friendly abbot suggests a penance: walk barefoot to the High Shrine.",
+     "choices": [
+       {"text": "Make the barefoot pilgrimage", "result": "Bleeding feet, a humbled heart, and the Church's forgiveness.", "effects": {"health": -12, "piety": 15, "unflag": "excommunicated", "prestige": 3}},
+       {"text": "Pay a large donation instead", "cost": 300, "result": "Forgiveness, it turns out, has a price list.", "effects": {"piety": 5, "unflag": "excommunicated"}},
+       {"text": "Refuse", "result": "You will live and die outside the Church. So be it.", "effects": {"epithet": "the Damned"}}
+     ]},
+    {"id": "a2_count_border_dispute", "min_age": 25, "rank_min": 5, "weight": 7, "cooldown": 6,
+     "text": "A neighbouring count claims a valley on your border is his by ancient right.",
+     "choices": [
+       {"text": "Produce older documents", "req": {"wits_min": 50}, "outcomes": [
+         {"p": 0.65, "text": "Your scribes find a charter two hundred years older than his. Case closed.", "effects": {"prestige": 8, "wits": 2}},
+         {"text": "Your documents are suspiciously fresh. Everyone notices.", "effects": {"prestige": -6}}]},
+       {"text": "Send your knights", "outcomes": [
+         {"p": 0.55, "mod": {"strength": 0.008}, "text": "A short, sharp skirmish. The valley is yours.", "effects": {"prestige": 10, "gold": 300}},
+         {"text": "A long, expensive stalemate. The valley is mostly sheep anyway.", "effects": {"gold": -400, "prestige": -4}}]},
+       {"text": "Propose a marriage to settle it", "req": {"has_child": true}, "result": "Your heir will marry his. The valley becomes a wedding gift. Everyone wins.", "effects": {"prestige": 8, "happiness": 3}}
+     ]},
+    {"id": "a2_count_spy", "min_age": 25, "rank_min": 5, "weight": 6, "cooldown": 8,
+     "text": "Your steward discovers a spy from {rival} among your servants.",
+     "choices": [
+       {"text": "Feed the spy false information", "req": {"wits_min": 45}, "outcomes": [
+         {"p": 0.7, "text": "{rival} makes a series of baffling decisions based on your lies. Delicious.", "effects": {"prestige": 8, "wits": 3}},
+         {"text": "The spy realises and flees in the night.", "effects": {"prestige": -1}}]},
+       {"text": "Execute the spy", "result": "A clear message. A grim one.", "effects": {"prestige": 4, "piety": -4, "flag": "rival_feud"}},
+       {"text": "Bribe the spy to work for you", "cost": 150, "result": "Now you have a spy in {rival}'s household. It's spies all the way down.", "effects": {"wits": 2, "prestige": 3}}
+     ]},
+    {"id": "a2_duke_kingmaker", "min_age": 30, "rank_min": 6, "rank_max": 6, "weight": 7, "cooldown": 10, "req": {"not_king": true},
+     "text": "{monarch} is ailing. The great lords whisper about the succession and look to you.",
+     "choices": [
+       {"text": "Back the rightful heir", "result": "When the time comes, the new monarch remembers who stood by them.", "effects": {"prestige": 15, "piety": 2}},
+       {"text": "Quietly gather support for yourself", "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.008, "wits": 0.006}, "text": "Lords pledge you their swords in secret. The crown is within reach.", "effects": {"prestige": 30, "flag": "throne_support"}},
+         {"text": "Word leaks to the court. You are watched closely from now on.", "effects": {"prestige": -15, "flag": "watched"}}]},
+       {"text": "Stay neutral", "result": "Neutral lords survive successions. Usually.", "effects": {"wits": 1}}
+     ]},
+    {"id": "a2_watched_arrest", "min_age": 30, "rank_min": 5, "once": true, "req": {"flag": "watched"}, "weight": 9,
+     "text": "Royal guards arrive at your castle with a warrant. Your earlier scheming has been discovered.",
+     "choices": [
+       {"text": "Surrender and plead", "outcomes": [
+         {"p": 0.6, "mod": {"charm": 0.01}, "text": "Months in the tower, a crushing fine, then release.", "effects": {"gold_pct": -0.4, "prestige": -15, "health": -10, "unflag": "watched"}},
+         {"text": "The trial is short. The verdict is shorter.", "effects": {"death": "by the headsman's axe"}}]},
+       {"text": "Flee abroad", "result": "You escape to {enemy} with what you can carry. Your lands are seized.", "effects": {"gold_pct": -0.6, "rank": -1, "prestige": -20, "unflag": "watched", "epithet": "the Exile"}}
+     ]},
+    {"id": "a2_king_famine_tax", "min_age": 18, "rank_min": 7, "weight": 8, "cooldown": 6, "req": {"world": "famine"},
+     "text": "Famine in the realm. Your treasurer suggests raising taxes to buy grain abroad.",
+     "choices": [
+       {"text": "Open the royal granaries freely", "result": "The people bless their monarch. The treasury weeps.", "effects": {"gold_pct": -0.2, "prestige": 15, "piety": 5, "epithet": "the Generous"}},
+       {"text": "Raise taxes", "outcomes": [
+         {"p": 0.6, "text": "Grain arrives. The people grumble but eat.", "effects": {"prestige": 3}},
+         {"text": "Riots in the capital. The palace windows are broken.", "effects": {"prestige": -15, "gold_pct": -0.1}}]}
+     ]},
+    {"id": "a2_king_foreign_bride", "min_age": 18, "max_age": 50, "rank_min": 6, "weight": 7, "once": true, "req": {"married": false},
+     "text": "The ruler of {enemy} offers their heir in marriage to end generations of rivalry.",
+     "choices": [
+       {"text": "Accept the match", "result": "A grand wedding unites two realms in uneasy peace.", "effects": {"marry": true, "prestige": 25, "world": "peace", "gold": 2000}},
+       {"text": "Refuse: {kingdom} bows to no one", "result": "Your nobles cheer. Your treasurer sighs.", "effects": {"prestige": 5, "world": "war"}}
+     ]},
+    {"id": "a2_king_jester_truth", "min_age": 20, "rank_min": 7, "weight": 5, "cooldown": 10,
+     "text": "Your court jester makes a joke about your rule that is a little too true. The court falls silent.",
+     "choices": [
+       {"text": "Laugh loudly", "result": "The court laughs with relief. Your jester bows a little deeper than usual.", "effects": {"charm": 4, "happiness": 4}},
+       {"text": "Banish the jester", "result": "Your feasts are much quieter now. And much duller.", "effects": {"happiness": -5, "charm": -2}},
+       {"text": "Make the jester your advisor", "req": {"wits_min": 50}, "result": "Honest advice at last. Your policies improve markedly.", "effects": {"wits": 4, "prestige": 6}}
+     ]},
+    {"id": "a2_spouse_secret_debt", "min_age": 20, "weight": 5, "once": true, "req": {"married": true},
+     "text": "You discover {spouse} has secretly run up debts with a moneylender.",
+     "choices": [
+       {"text": "Pay the debt quietly", "result": "You pay. {spouse} is ashamed and grateful.", "effects": {"gold_pct": -0.2, "happiness": -2}},
+       {"text": "Confront them", "outcomes": [
+         {"p": 0.6, "text": "The truth comes out: they were paying for a surprise for you. You feel terrible.", "effects": {"happiness": 3, "gold_pct": -0.1}},
+         {"text": "A furious row. Things are said that can't be unsaid.", "effects": {"happiness": -8}}]},
+       {"text": "Threaten the moneylender", "req": {"strength_min": 45}, "result": "The moneylender suddenly remembers the debt was already paid. How odd.", "effects": {"piety": -3, "happiness": 2}}
+     ]},
+    {"id": "a2_spouse_talent", "min_age": 20, "weight": 6, "cooldown": 10, "req": {"married": true},
+     "text": "{spouse} turns out to have a remarkable head for business.",
+     "choices": [
+       {"text": "Let them manage the household accounts", "result": "Within a year, your coffers are fuller than ever.", "effects": {"gold": 60, "happiness": 4}},
+       {"text": "Insist on doing it yourself", "result": "Pride is expensive. Very expensive, according to your accounts.", "effects": {"gold": -10, "wits": 1}}
+     ]},
+    {"id": "a2_spouse_pilgrimage", "min_age": 25, "weight": 4, "once": true, "req": {"married": true},
+     "text": "{spouse} wants to go on pilgrimage to the Shrine of the First Lantern. Together.",
+     "choices": [
+       {"text": "Go together", "cost": 20, "result": "Long roads, shared blisters, and a closeness you had forgotten.", "effects": {"happiness": 10, "piety": 6, "health": -2}},
+       {"text": "Let them go alone", "result": "They return calmer. A little distant, perhaps.", "effects": {"happiness": -2}}
+     ]},
+    {"id": "a2_spouse_family_feud", "min_age": 20, "weight": 5, "cooldown": 10, "req": {"married": true},
+     "text": "Your {spouse_word}'s family arrives for a visit. They intend to stay for the whole winter.",
+     "choices": [
+       {"text": "Welcome them warmly", "result": "Long months of in-laws. You grow very patient, or very good at hiding.", "effects": {"gold": -20, "charm": 2, "happiness": -3}},
+       {"text": "Claim there's plague in the house", "outcomes": [
+         {"p": 0.6, "text": "They flee. {spouse} knows exactly what you did.", "effects": {"wits": 2, "happiness": 2}},
+         {"text": "They see through it and are mortally offended.", "effects": {"happiness": -6, "charm": -2}}]}
+     ]},
+    {"id": "a2_twins", "min_age": 18, "max_age": 44, "weight": 3, "once": true, "req": {"married": true, "fertile": true},
+     "text": "The midwife comes out of the birthing room looking startled. 'There's... another one.'",
+     "outcomes": [{"text": "Twins! The house is twice as loud and twice as blessed.", "effects": {"birth": true, "followup": "a2_twin_second", "happiness": 6}}]},
+    {"id": "a2_twin_second", "weight": 0,
+     "text": "The second twin arrives into the world, red-faced and furious about the delay.",
+     "outcomes": [{"text": "Two cradles by the fire now.", "effects": {"birth": true}}]},
+    {"id": "a2_child_first_steps", "min_age": 18, "weight": 5, "req": {"child_max_age": 2, "child_min_age": 1},
+     "text": "Your {child_son} {child} takes their first wobbling steps across the floor towards you.",
+     "outcomes": [{"text": "Three steps, a stumble and a triumphant shriek. You will remember this forever.", "effects": {"happiness": 8}}]},
+    {"id": "a2_child_runaway", "min_age": 28, "weight": 4, "cooldown": 12, "req": {"child_min_age": 12, "child_max_age": 16},
+     "text": "{child} has run away to join a band of travelling players!",
+     "choices": [
+       {"text": "Ride after them", "outcomes": [
+         {"p": 0.7, "text": "You find {child} three villages away, performing badly as a tree in a play. You bring them home.", "effects": {"happiness": 2, "child_charm": 3}},
+         {"text": "You can't find the troupe. A month later {child} comes home, thin and wiser.", "effects": {"happiness": -6, "child_wits": 4}}]},
+       {"text": "Let them go. They'll come back.", "result": "They do, a season later, with stories and a lute. And lice.", "effects": {"child_charm": 5, "child_happiness": 8, "happiness": -3}}
+     ]},
+    {"id": "a2_child_marriage_love", "min_age": 32, "weight": 5, "cooldown": 6, "req": {"child_min_age": 16, "child_max_age": 26},
+     "text": "{child} wants to marry a penniless minstrel.",
+     "choices": [
+       {"text": "Bless the match", "result": "A joyful wedding full of terrible music. {child} has never been happier.", "effects": {"happiness": 5, "child_happiness": 15, "prestige": -2}},
+       {"text": "Forbid it", "outcomes": [
+         {"p": 0.5, "text": "{child} obeys, heartbroken, and never quite forgives you.", "effects": {"child_happiness": -15, "happiness": -3}},
+         {"text": "{child} elopes anyway. The minstrel writes a song about you. It isn't flattering.", "effects": {"prestige": -4, "happiness": -6}}]},
+       {"text": "Pay the minstrel to leave", "cost": 30, "result": "He takes the money and the next ship. {child} is devastated, then relieved.", "effects": {"child_happiness": -8}}
+     ]},
+    {"id": "a2_child_scholar", "min_age": 30, "weight": 4, "once": true, "req": {"child_min_age": 14, "child_max_age": 20}, "rank_min": 2,
+     "text": "{child} has been offered a place at the university in Esterwyn.",
+     "choices": [
+       {"text": "Pay for the education", "cost": 60, "result": "{child} returns years later speaking four languages and arguing about everything.", "effects": {"child_wits": 15, "prestige": 3}},
+       {"text": "Keep them home to help", "result": "{child} stays. They are useful. They are also resentful.", "effects": {"gold": 20, "child_happiness": -8}}
+     ]},
+    {"id": "a2_child_heir_dispute", "min_age": 40, "weight": 4, "once": true, "rank_min": 3, "req": {"child_min_age": 16},
+     "text": "Your children are already quarrelling about who will inherit. {child} demands to be named heir.",
+     "choices": [
+       {"text": "Name {child} your heir publicly", "result": "{child} is triumphant. The others sulk at every feast.", "effects": {"child_happiness": 10, "happiness": -2}},
+       {"text": "Tell them all to wait until you're dead", "result": "Grim, but effective. The quarrelling continues, more quietly.", "effects": {"wits": 1}}
+     ]},
+    {"id": "a2_drought", "min_age": 18, "rank_max": 2, "weight": 5, "cooldown": 8, "req": {"world": "peace"},
+     "text": "No rain for three months. The wells are low and the crops are wilting.",
+     "choices": [
+       {"text": "Carry water from the river every day", "result": "Exhausting, but you save half the harvest.", "effects": {"strength": 3, "health": -4, "gold": 5}},
+       {"text": "Pray for rain", "outcomes": [
+         {"p": 0.4, "mod": {"piety": 0.006}, "text": "It rains the next morning! The village is convinced you have the Lanterns' ear.", "effects": {"piety": 5, "charm": 3, "gold": 10}},
+         {"text": "The sky stays clear. The harvest withers.", "effects": {"gold": -10, "happiness": -4}}]},
+       {"text": "Hire a rainmaker", "cost": 8, "result": "He dances, chants and leaves with your money. It rains a week later. He takes the credit.", "effects": {"happiness": 1}}
+     ]},
+    {"id": "a2_lucky_find", "min_age": 16, "weight": 3, "cooldown": 15,
+     "text": "While digging a new well, you strike something hard and metallic.",
+     "outcomes": [
+       {"p": 0.4, "mod": {"luck": 0.005}, "text": "A pot of old coins from some forgotten age! You are suddenly rich.", "effects": {"gold": 150, "happiness": 10}},
+       {"text": "An old iron helmet. You put it on the mantelpiece. It is, at least, a conversation piece.", "effects": {"happiness": 2}}
+     ]},
+    {"id": "a2_gambling_debt", "min_age": 18, "max_age": 50, "weight": 4, "once": true,
+     "text": "A night of dice goes catastrophically wrong. You owe a dangerous man a great deal of money.",
+     "choices": [
+       {"text": "Pay up", "result": "It hurts, but you pay every coin.", "effects": {"gold_pct": -0.3, "happiness": -4}},
+       {"text": "Double or nothing", "outcomes": [
+         {"p": 0.45, "mod": {"luck": 0.005}, "text": "You win it all back and walk away. Never again. Probably.", "effects": {"happiness": 8}},
+         {"text": "You lose again. Now you owe twice as much.", "effects": {"gold_pct": -0.5, "happiness": -10}}]},
+       {"text": "Skip town for a while", "result": "Months on the road until things cool down.", "effects": {"health": -5, "gold": -10, "wits": 2}}
+     ]},
+    {"id": "a2_portrait", "min_age": 25, "rank_min": 3, "weight": 4, "once": true,
+     "text": "A famous painter from the south offers to paint your portrait.",
+     "choices": [
+       {"text": "A noble, dignified pose", "cost": 80, "result": "The portrait is magnificent and makes you look twenty years younger. It hangs in the great hall for centuries.", "effects": {"prestige": 6, "happiness": 4}},
+       {"text": "Riding a rearing horse", "cost": 120, "result": "The horse looks magnificent. You look like you're about to fall off.", "effects": {"prestige": 4, "happiness": 6}},
+       {"text": "Refuse: vanity is a sin", "result": "The priest approves. Your descendants will wonder what you looked like.", "effects": {"piety": 3}}
+     ]},
+    {"id": "a2_tavern_brawl_famous", "min_age": 18, "max_age": 45, "weight": 4, "cooldown": 10,
+     "text": "A famous mercenary in the tavern insults {house}.",
+     "choices": [
+       {"text": "Throw the first punch", "outcomes": [
+         {"p": 0.3, "mod": {"strength": 0.012}, "text": "You knock the mercenary out cold. The tavern erupts. Drinks are free for a month.", "effects": {"prestige": 4, "strength": 2, "happiness": 8}},
+         {"text": "The mercenary is very good at his job. You wake up outside.", "effects": {"health": -14, "happiness": -4}}]},
+       {"text": "Buy him a drink instead", "result": "Turns out he was drunk and is very sorry. You become friends.", "effects": {"charm": 3, "gold": -2}}
+     ]},
+    {"id": "a2_merchant_guild_offer", "min_age": 25, "rank_min": 2, "rank_max": 3, "weight": 5, "once": true, "req": {"gold_min": 200},
+     "text": "A consortium of merchants invites you to buy a share in the new trading company sailing for the spice islands.",
+     "choices": [
+       {"text": "Buy a large share", "cost": 200, "outcomes": [
+         {"p": 0.5, "mod": {"wits": 0.006, "luck": 0.004}, "text": "The ships return heavy with pepper and cloves. You are rich beyond your dreams.", "effects": {"gold": 700, "prestige": 5, "epithet": "the Merchant Prince"}},
+         {"text": "The fleet is lost to storms and pirates. So is your money.", "effects": {"happiness": -10}}]},
+       {"text": "Buy a small share", "cost": 50, "outcomes": [
+         {"p": 0.5, "text": "A modest but welcome return.", "effects": {"gold": 150}},
+         {"text": "Lost at sea. At least you didn't bet the house.", "effects": {"happiness": -2}}]},
+       {"text": "Decline", "result": "Ships sink. Fields don't. Usually.", "effects": {}}
+     ]}
+  ]
+}

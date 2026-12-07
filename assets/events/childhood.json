@@ -1,0 +1,185 @@
+{
+  "events": [
+    {"id": "baby_first_word", "min_age": 1, "max_age": 2, "once": true,
+     "text": "You speak your first word.",
+     "choices": [
+       {"text": "\"Mama\"", "result": "Your mother cries with joy. Your father pretends not to mind.", "effects": {"happiness": 3, "charm": 2}},
+       {"text": "\"Gold\"", "result": "The family is not sure whether to be proud or worried.", "effects": {"wits": 3}},
+       {"text": "A word you heard the blacksmith say", "result": "The priest is called. Twice.", "effects": {"charm": -1, "happiness": 4}}
+     ]},
+    {"id": "baby_fever", "min_age": 1, "max_age": 4, "weight": 8,
+     "text": "You burn with a fever for three days. Your mother does not sleep.",
+     "outcomes": [
+       {"p": 0.7, "mod": {"health": 0.006}, "text": "The fever breaks at dawn. You survive.", "effects": {"health": -5}},
+       {"text": "You recover, but the sickness leaves you frail.", "effects": {"health": -15}}
+     ]},
+    {"id": "baby_goose", "min_age": 2, "max_age": 5, "once": true,
+     "text": "A goose escapes its pen and chases you across the yard.",
+     "choices": [
+       {"text": "Stand your ground", "outcomes": [
+         {"p": 0.4, "text": "The goose, astonished, retreats. A legend is born.", "effects": {"strength": 3, "happiness": 5}},
+         {"text": "The goose does not retreat. You will fear geese forever.", "effects": {"health": -3, "happiness": -4}}]},
+       {"text": "Run screaming", "result": "Very sensible. Geese are terrible.", "effects": {"happiness": -1}},
+       {"text": "Offer it bread", "result": "You and the goose become firm friends. It follows you everywhere.", "effects": {"charm": 2, "happiness": 4}}
+     ]},
+    {"id": "baby_walk", "min_age": 1, "max_age": 2, "once": true,
+     "text": "You take your first wobbling steps across the rushes.",
+     "outcomes": [{"text": "You walk straight into the hearth dog, who forgives you.", "effects": {"strength": 2, "happiness": 3}}]},
+    {"id": "baby_lost_market", "min_age": 3, "max_age": 6, "once": true,
+     "text": "You wander off at the market and are lost among the stalls.",
+     "outcomes": [
+       {"p": 0.6, "text": "A kindly cheesemonger returns you to your frantic parents, along with a free wedge of cheese.", "effects": {"happiness": 3}},
+       {"text": "You are found hours later asleep in a basket of turnips.", "effects": {"wits": 1, "happiness": -2}}
+     ]},
+    {"id": "baby_sibling_born", "min_age": 2, "max_age": 7, "once": true,
+     "text": "Your mother gives birth to a squalling baby sibling.",
+     "choices": [
+       {"text": "Love them at once", "result": "You appoint yourself their protector.", "effects": {"happiness": 4, "charm": 2}},
+       {"text": "Demand it be returned", "result": "Your parents explain that babies cannot be returned. You remain unconvinced.", "effects": {"happiness": -3, "wits": 1}}
+     ]},
+    {"id": "child_wolf", "min_age": 5, "max_age": 12, "once": true, "rank_max": 2,
+     "text": "While gathering firewood at dusk, you see a wolf watching you from the trees.",
+     "choices": [
+       {"text": "Back away slowly", "outcomes": [
+         {"p": 0.8, "mod": {"wits": 0.005}, "text": "The wolf loses interest. You run the last mile home.", "effects": {"wits": 2}},
+         {"text": "It follows. You scramble up a tree and wait until morning.", "effects": {"health": -6, "strength": 2}}]},
+       {"text": "Throw a stick at it", "outcomes": [
+         {"p": 0.5, "text": "The wolf yelps and flees. You tell everyone you wrestled it.", "effects": {"strength": 3, "happiness": 5, "charm": 1}},
+         {"text": "The wolf is not impressed. You escape with a bitten arm.", "effects": {"health": -14, "strength": 2}}]},
+       {"text": "Howl back at it", "result": "The wolf tilts its head, deeply confused, and trots off.", "effects": {"happiness": 3}}
+     ]},
+    {"id": "child_priest_school", "min_age": 6, "max_age": 10, "once": true,
+     "text": "Brother Anselm offers to teach the village children their letters.",
+     "choices": [
+       {"text": "Attend eagerly", "result": "You learn to read. Brother Anselm says you have 'a mind like a sharp quill'.", "effects": {"wits": 6, "piety": 3}},
+       {"text": "Skip lessons to play", "result": "You become the best stone-skimmer in three villages. It's something.", "effects": {"happiness": 5, "strength": 2}},
+       {"text": "Attend and ask difficult questions", "outcomes": [
+         {"p": 0.5, "text": "Brother Anselm is delighted and lends you his books.", "effects": {"wits": 8}},
+         {"text": "Brother Anselm is not delighted. You are made to scrub the chapel floor.", "effects": {"wits": 3, "piety": -2}}]}
+     ]},
+    {"id": "child_bully", "min_age": 7, "max_age": 13, "weight": 8,
+     "text": "The reeve's son keeps stealing your bread and calling you a turnip.",
+     "choices": [
+       {"text": "Punch him", "outcomes": [
+         {"p": 0.45, "mod": {"strength": 0.012}, "text": "One punch. He cries. He never calls you a turnip again.", "effects": {"strength": 2, "happiness": 6, "charm": 1}},
+         {"text": "He punches back harder. You are now a bruised turnip.", "effects": {"health": -7, "happiness": -4}}]},
+       {"text": "Outwit him", "outcomes": [
+         {"p": 0.55, "mod": {"wits": 0.012}, "text": "You trick him into sitting on a beehive. Justice is served.", "effects": {"wits": 3, "happiness": 6}},
+         {"text": "Your clever plan collapses. You end up in the beehive.", "effects": {"health": -5}}]},
+       {"text": "Share your bread with him", "result": "Confused by kindness, he becomes your loyal friend.", "effects": {"charm": 4, "piety": 2}}
+     ]},
+    {"id": "child_fair", "min_age": 5, "max_age": 13, "weight": 8,
+     "text": "The midsummer fair comes to town, with jugglers, a dancing bear and a man who eats fire.",
+     "choices": [
+       {"text": "Watch the fire-eater", "result": "You try it at home later with a candle. You no longer have eyebrows.", "effects": {"happiness": 4, "health": -2}},
+       {"text": "Spend your coin on honey cakes", "result": "Glorious. Sticky. Worth it.", "effects": {"happiness": 6, "gold": -1}},
+       {"text": "Help the juggler pack up", "result": "He teaches you to juggle three apples. The ladies of the village are charmed.", "effects": {"charm": 4, "gold": 2}}
+     ]},
+    {"id": "child_sick_parent", "min_age": 6, "max_age": 14, "once": true, "weight": 6, "req": {"not_flag": "father_dead"},
+     "text": "Your father, {father}, falls ill with a wet cough that will not leave.",
+     "choices": [
+       {"text": "Nurse him day and night", "outcomes": [
+         {"p": 0.6, "text": "He recovers, and tells everyone you saved his life.", "effects": {"happiness": 5, "piety": 2, "charm": 2}},
+         {"text": "Despite your care, {father} dies. You are older, after that.", "effects": {"happiness": -15, "wits": 3, "flag": "father_dead"}}]},
+       {"text": "Pray for him", "outcomes": [
+         {"p": 0.5, "text": "He recovers. You are certain the prayers worked.", "effects": {"piety": 6}},
+         {"text": "{father} dies on the feast of St. Mora. The house is very quiet.", "effects": {"happiness": -15, "piety": 3, "flag": "father_dead"}}]}
+     ]},
+    {"id": "child_found_coin", "min_age": 5, "max_age": 14, "weight": 6,
+     "text": "You find a silver coin glinting in the mud of the road.",
+     "choices": [
+       {"text": "Keep it", "result": "Finders keepers. You hide it under your straw mattress.", "effects": {"gold": 3, "happiness": 3}},
+       {"text": "Give it to the church", "result": "The priest pats your head. You feel saintly and slightly poorer.", "effects": {"piety": 4}},
+       {"text": "Give it to your mother", "result": "She buys salt and a ribbon for your hair. Everyone is happy.", "effects": {"happiness": 4, "charm": 1}}
+     ]},
+    {"id": "child_dog", "min_age": 4, "max_age": 12, "once": true,
+     "text": "A scruffy stray dog follows you home and refuses to leave.",
+     "choices": [
+       {"text": "Keep him and call him Biscuit", "result": "Biscuit becomes the best and worst dog in the village.", "effects": {"happiness": 10, "flag": "has_dog"}},
+       {"text": "Shoo him away", "result": "He watches you sadly from the road for a week. Then he is gone.", "effects": {"happiness": -3}}
+     ]},
+    {"id": "child_dog_hero", "min_age": 8, "max_age": 20, "once": true, "req": {"flag": "has_dog"},
+     "text": "Biscuit barks all night. In the morning you discover he scared off thieves trying to steal your family's pig.",
+     "outcomes": [{"text": "Biscuit is given an extra bone and the title 'Lord of the Pigsty'.", "effects": {"happiness": 6, "gold": 5}}]},
+    {"id": "child_dog_dies", "min_age": 14, "max_age": 30, "once": true, "req": {"flag": "has_dog"},
+     "text": "Old Biscuit lies down by the hearth one winter evening and does not get up.",
+     "outcomes": [{"text": "You bury him under the apple tree. Best dog. Worst dog. Best dog.", "effects": {"happiness": -10, "unflag": "has_dog"}}]},
+    {"id": "child_noble_kid", "min_age": 7, "max_age": 13, "rank_max": 2, "once": true,
+     "text": "A noble child rides through the village and their horse splashes you with mud. They laugh.",
+     "choices": [
+       {"text": "Throw mud back", "outcomes": [
+         {"p": 0.5, "text": "Direct hit! The guards chase you, but you know the alleys better.", "effects": {"happiness": 7, "strength": 1}},
+         {"text": "Direct hit! The guards catch you. Your father must pay a fine.", "effects": {"gold": -5, "happiness": -3, "health": -3}}]},
+       {"text": "Bow politely", "result": "The noble child looks surprised, then tosses you a coin.", "effects": {"gold": 2, "charm": 2}},
+       {"text": "Vow revenge", "result": "You swear one day to ride a bigger horse. You do not forget.", "effects": {"wits": 1, "flag": "noble_grudge"}}
+     ]},
+    {"id": "child_tutor", "min_age": 7, "max_age": 14, "rank_min": 3, "once": true,
+     "text": "Your parents hire a stern tutor named Master Quill to make you into a proper noble.",
+     "choices": [
+       {"text": "Study diligently", "result": "Latin, law and the proper way to hold a fork. Master Quill almost smiles.", "effects": {"wits": 7, "charm": 2}},
+       {"text": "Put a frog in his hat", "result": "Master Quill does not find it funny. The frog does.", "effects": {"happiness": 5, "wits": 2}}
+     ]},
+    {"id": "child_page", "min_age": 8, "max_age": 13, "rank_min": 2, "rank_max": 4, "once": true,
+     "text": "{lord} offers to take you into their household as a page.",
+     "choices": [
+       {"text": "Go and serve", "result": "You polish armour, carry messages and learn how nobles really behave.", "effects": {"charm": 4, "strength": 2, "prestige": 2}},
+       {"text": "Stay at home", "result": "You miss your chance, but your mother is relieved.", "effects": {"happiness": 3}}
+     ]},
+    {"id": "child_storm", "min_age": 4, "max_age": 12, "weight": 5,
+     "text": "A great storm tears the roof off half the village.",
+     "outcomes": [
+       {"p": 0.6, "text": "Your family's roof holds. You help the neighbours rebuild theirs.", "effects": {"strength": 2, "charm": 2}},
+       {"text": "Your roof is gone. You spend a cold month sleeping in the church.", "effects": {"health": -6, "piety": 2, "happiness": -4}}
+     ]},
+    {"id": "child_carving", "min_age": 6, "max_age": 13, "once": true,
+     "text": "An old woodcarver offers to show you his craft.",
+     "choices": [
+       {"text": "Learn to carve", "result": "Your first carving is of a horse. Everyone agrees it is a very good potato.", "effects": {"wits": 3, "happiness": 3}},
+       {"text": "Steal his knife", "result": "He catches you and makes you whittle spoons for a month.", "effects": {"wits": 1, "piety": -2}}
+     ]},
+    {"id": "child_apple_tree", "min_age": 5, "max_age": 12, "weight": 6,
+     "text": "The best apples in the village hang from a tree in the miller's garden.",
+     "choices": [
+       {"text": "Climb the wall and take some", "outcomes": [
+         {"p": 0.6, "text": "Sweetest apples you ever tasted. Stolen apples always are.", "effects": {"happiness": 5}},
+         {"text": "The miller's dog catches your trousers. You escape without them.", "effects": {"happiness": -4, "charm": -1}}]},
+       {"text": "Ask the miller politely", "result": "The miller gives you three apples and a lecture.", "effects": {"charm": 2, "happiness": 2}},
+       {"text": "Leave them be", "result": "Virtue is its own reward, apparently.", "effects": {"piety": 2}}
+     ]},
+    {"id": "child_play_knight", "min_age": 5, "max_age": 11, "weight": 6,
+     "text": "The village children play 'knights and dragons'. Who will you be?",
+     "choices": [
+       {"text": "The brave knight", "result": "You slay the dragon (the baker's boy) with great ceremony.", "effects": {"strength": 2, "happiness": 4}},
+       {"text": "The dragon", "result": "You roar so convincingly a passing nun drops her eggs.", "effects": {"charm": 2, "happiness": 5}},
+       {"text": "The king who sends others to fight", "result": "Even at this age, you have a certain talent.", "effects": {"wits": 3}}
+     ]},
+    {"id": "child_church_choir", "min_age": 7, "max_age": 13, "once": true,
+     "text": "The chapel needs voices for the Feast of Lanterns choir.",
+     "choices": [
+       {"text": "Sing your heart out", "outcomes": [
+         {"p": 0.5, "text": "Your voice soars to the rafters. Old women weep.", "effects": {"charm": 4, "piety": 4}},
+         {"text": "You sing loudly and wrongly. The choirmaster moves you to the back. Then outside.", "effects": {"happiness": -2, "piety": 2}}]},
+       {"text": "Mumble along", "result": "Nobody notices you, which is the point.", "effects": {"piety": 1}}
+     ]},
+    {"id": "child_horse_ride", "min_age": 8, "max_age": 14, "once": true,
+     "text": "You get your first chance to ride a horse.",
+     "outcomes": [
+       {"p": 0.6, "mod": {"strength": 0.008}, "text": "You and the horse understand each other at once. You are a natural.", "effects": {"strength": 3, "happiness": 5}},
+       {"text": "The horse understands you at once, and throws you into a hedge.", "effects": {"health": -5, "happiness": -2}}
+     ]},
+    {"id": "child_wise_woman", "min_age": 6, "max_age": 14, "once": true,
+     "text": "The wise woman who lives at the edge of the woods offers to read your fortune.",
+     "choices": [
+       {"text": "Let her", "outcomes": [
+         {"p": 0.5, "text": "\"You will wear a crown, or a noose. Possibly both.\" Helpful.", "effects": {"wits": 2, "flag": "fortune_crown"}},
+         {"text": "\"You will marry well and die old in your bed.\" Disappointingly sensible.", "effects": {"happiness": 3}}]},
+       {"text": "Run away", "result": "Everyone knows she turns children into toads. Probably.", "effects": {"piety": 1}}
+     ]},
+    {"id": "child_hard_winter", "min_age": 3, "max_age": 14, "rank_max": 1, "weight": 6, "cooldown": 6,
+     "text": "A brutal winter. The stores run low and the wolves come close.",
+     "outcomes": [
+       {"p": 0.5, "mod": {"health": 0.005}, "text": "You are hungry and cold, but you make it to spring.", "effects": {"health": -4, "strength": 1}},
+       {"text": "The cold sinks into your chest. You cough until the thaw.", "effects": {"health": -12}}
+     ]}
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "events": [
+    {"id": "war_conscription", "min_age": 16, "max_age": 45, "rank_max": 2, "weight": 14, "cooldown": 4, "req": {"world": "war"},
+     "text": "The war with {enemy} goes badly. {lord}'s sergeants come to your village, pressing able bodies into service.",
+     "choices": [
+       {"text": "Go and fight", "outcomes": [
+         {"p": 0.35, "mod": {"strength": 0.01}, "text": "You come home with a scar, a sack of plunder and stories you'll never tell your mother.", "effects": {"gold": 30, "strength": 4, "prestige": 2, "health": -8}},
+         {"p": 0.75, "text": "Months of mud, hunger and terror. You survive. That's all.", "effects": {"health": -15, "happiness": -8, "strength": 2}},
+         {"text": "You fall at the battle of the Grey Ford.", "effects": {"death": "in battle against {enemy}"}}]},
+       {"text": "Hide in the hayloft", "outcomes": [
+         {"p": 0.6, "text": "The sergeants stab the hay but miss you. You don't sneeze for an hour. A miracle.", "effects": {"happiness": -2}},
+         {"text": "They find you and drag you off anyway, with an extra beating for your trouble.", "effects": {"health": -20, "happiness": -10}}]},
+       {"text": "Pay someone to go in your place", "cost": 25, "result": "A desperate young man takes your coin and your place. You try not to think about him.", "effects": {"piety": -2}}
+     ]},
+    {"id": "war_knight_campaign", "min_age": 16, "max_age": 55, "rank_min": 3, "rank_max": 6, "weight": 14, "cooldown": 3, "req": {"world": "war"},
+     "text": "{monarch} calls the banners. The army marches against {enemy}.",
+     "choices": [
+       {"text": "Ride in the vanguard", "outcomes": [
+         {"p": 0.35, "mod": {"strength": 0.01, "luck": 0.003}, "text": "You lead the charge that breaks the enemy line. {monarch} names you a hero of the realm!", "effects": {"prestige": 20, "gold": 300, "happiness": 10, "epithet": "the Bold"}},
+         {"p": 0.7, "text": "A hard campaign. You come home wounded but with your honour intact.", "effects": {"health": -18, "prestige": 6}},
+         {"text": "You die at the head of your knights, banner in hand.", "effects": {"death": "in battle against {enemy}"}}]},
+       {"text": "Command from the rear", "outcomes": [
+         {"p": 0.7, "mod": {"wits": 0.008}, "text": "Your careful tactics save many lives. Quiet praise follows.", "effects": {"prestige": 6, "wits": 2}},
+         {"text": "Your caution is called cowardice behind your back.", "effects": {"prestige": -5}}]},
+       {"text": "Pay scutage instead of fighting", "cost": 200, "result": "You pay the crown to excuse yourself. Practical, if not glorious.", "effects": {"prestige": -2}}
+     ]},
+    {"id": "war_king_battle", "min_age": 16, "rank_min": 7, "weight": 14, "cooldown": 3, "req": {"world": "war"},
+     "text": "The armies of {enemy} gather at your border. Your generals await your command.",
+     "choices": [
+       {"text": "Lead the army yourself", "outcomes": [
+         {"p": 0.45, "mod": {"strength": 0.01, "luck": 0.003}, "text": "A crushing victory! {enemy} sues for peace and pays tribute.", "effects": {"prestige": 30, "gold": 3000, "world": "peace", "epithet": "the Victorious"}},
+         {"p": 0.75, "text": "The battle is a bloody draw. Both sides retreat to lick their wounds.", "effects": {"health": -12, "prestige": -5}},
+         {"text": "You fall on the field, crown and all.", "effects": {"death": "in battle against {enemy}"}}]},
+       {"text": "Sue for peace", "cost": 4000, "result": "Gold ends the war. Some call it wisdom, others weakness.", "effects": {"world": "peace", "prestige": -8}},
+       {"text": "Let your generals handle it", "outcomes": [
+         {"p": 0.5, "text": "Your generals win a modest victory.", "effects": {"prestige": 8}},
+         {"text": "Your generals lose a modest battle.", "effects": {"prestige": -8, "gold_pct": -0.1}}]}
+     ]},
+    {"id": "war_village_raided", "min_age": 10, "rank_max": 2, "weight": 9, "cooldown": 4, "req": {"world": "war"},
+     "text": "Soldiers from {enemy} raid the village, burning barns and seizing livestock.",
+     "choices": [
+       {"text": "Hide your family in the woods", "result": "You lose your animals but everyone lives.", "effects": {"gold_pct": -0.3, "happiness": -5}},
+       {"text": "Fight back with a pitchfork", "outcomes": [
+         {"p": 0.4, "mod": {"strength": 0.01}, "text": "The villagers rally around you and drive the raiders off!", "effects": {"strength": 3, "prestige": 3, "happiness": 6}},
+         {"text": "A raider's club knocks you senseless.", "effects": {"health": -20, "gold_pct": -0.3}}]}
+     ]},
+    {"id": "war_profiteer", "min_age": 18, "rank_min": 2, "rank_max": 4, "weight": 8, "cooldown": 5, "req": {"world": "war"},
+     "text": "The army needs grain, boots and arrows. A quartermaster offers you a supply contract.",
+     "choices": [
+       {"text": "Supply honest goods", "result": "Fair profit, clean conscience.", "effects": {"gold": 120, "prestige": 2}},
+       {"text": "Supply rotten goods at full price", "outcomes": [
+         {"p": 0.6, "text": "Enormous profit. Somewhere, soldiers eat mouldy bread.", "effects": {"gold": 300, "piety": -6}},
+         {"text": "You are caught and publicly flogged as a profiteer.", "effects": {"gold": -50, "health": -15, "prestige": -10}}]},
+       {"text": "Refuse to profit from war", "result": "Principled. Poorer.", "effects": {"piety": 3}}
+     ]},
+    {"id": "plague_village", "min_age": 3, "weight": 14, "cooldown": 3, "req": {"world": "plague"},
+     "text": "The plague reaches your door. Neighbours mark their houses with red crosses.",
+     "choices": [
+       {"text": "Flee to the countryside", "outcomes": [
+         {"p": 0.75, "text": "You spend a miserable season in a shepherd's hut, but the sickness never finds you.", "effects": {"happiness": -6, "gold": -10}},
+         {"text": "The sickness travels with you.", "effects": {"health": -30}}]},
+       {"text": "Stay and tend the sick", "outcomes": [
+         {"p": 0.55, "mod": {"health": 0.006, "luck": 0.003}, "text": "You nurse dozens through the worst. The town will never forget your courage.", "effects": {"piety": 8, "prestige": 6, "charm": 3}},
+         {"text": "You catch the plague yourself. The buboes swell.", "effects": {"health": -40}}]},
+       {"text": "Lock your doors and pray", "outcomes": [
+         {"p": 0.7, "text": "You wait it out in fearful silence.", "effects": {"piety": 3, "happiness": -5}},
+         {"text": "The plague slips in anyway.", "effects": {"health": -30}}]}
+     ]},
+    {"id": "plague_doctor", "min_age": 16, "weight": 8, "cooldown": 4, "req": {"world": "plague"},
+     "text": "A plague doctor in a beaked mask offers you a 'certain cure': a pomander of herbs and a vial of mercury.",
+     "choices": [
+       {"text": "Buy the herbs only", "cost": 8, "result": "They smell nice. That is about all they do.", "effects": {"happiness": 2}},
+       {"text": "Buy the mercury too", "cost": 15, "result": "You drink it. Your teeth feel loose. You do not get the plague, but that might be coincidence.", "effects": {"health": -8, "luck": 3}},
+       {"text": "Send him away", "result": "Probably the healthiest choice of all.", "effects": {"wits": 1}}
+     ]},
+    {"id": "plague_flagellants", "min_age": 12, "weight": 6, "once": true, "req": {"world": "plague"},
+     "text": "A procession of flagellants passes through town, whipping themselves and calling on all to repent.",
+     "choices": [
+       {"text": "Join them", "result": "Your back is raw but your soul feels cleaner. Or maybe that's the blood loss.", "effects": {"piety": 10, "health": -10}},
+       {"text": "Watch in horror", "result": "You go home and hug your family.", "effects": {"happiness": -2}},
+       {"text": "Sell them bandages", "result": "Business is booming.", "effects": {"gold": 15, "piety": -3}}
+     ]},
+    {"id": "famine_hunger", "min_age": 3, "rank_max": 2, "weight": 12, "cooldown": 3, "req": {"world": "famine"},
+     "text": "Famine. The bread is made with sawdust now, and there isn't much of it.",
+     "choices": [
+       {"text": "Share what little you have", "result": "Everyone goes hungry together. The village does not forget.", "effects": {"health": -8, "piety": 4, "charm": 2}},
+       {"text": "Hoard for your family", "result": "Your family eats. Your neighbours watch.", "effects": {"health": -3, "charm": -3}},
+       {"text": "Steal from {lord}'s granary", "outcomes": [
+         {"p": 0.5, "mod": {"wits": 0.01}, "text": "You and three neighbours steal enough to last until spring.", "effects": {"health": 2, "happiness": 4}},
+         {"text": "Caught! You are put in the stocks for a week and pelted with rotten (precious) food.", "effects": {"health": -12, "happiness": -8, "flag": "poacher"}}]}
+     ]},
+    {"id": "famine_noble", "min_age": 18, "rank_min": 3, "weight": 10, "cooldown": 3, "req": {"world": "famine"},
+     "text": "Famine. Starving peasants gather at your gates begging for grain.",
+     "choices": [
+       {"text": "Open your granaries", "result": "Hundreds live who would have died. They call you blessed.", "effects": {"gold_pct": -0.15, "piety": 6, "prestige": 6}},
+       {"text": "Sell your grain at famine prices", "result": "Your treasury swells. Your name is cursed in the villages.", "effects": {"gold_pct": 0.25, "piety": -6, "prestige": -4}},
+       {"text": "Close the gates", "result": "The crowd disperses eventually. Some don't get up.", "effects": {"piety": -4, "happiness": -4}}
+     ]},
+    {"id": "comet", "min_age": 5, "weight": 3, "once": true,
+     "text": "A comet with a long fiery tail hangs in the sky for a week. Everyone says it is an omen.",
+     "choices": [
+       {"text": "It means good fortune", "result": "You are cheerful all week, which annoys everyone.", "effects": {"happiness": 5, "luck": 5}},
+       {"text": "It means doom", "result": "You sleep badly. Nothing happens. Probably.", "effects": {"piety": 3, "happiness": -3}},
+       {"text": "It's just a rock in the sky", "result": "The priest gives you a very long look.", "effects": {"wits": 3, "piety": -2}}
+     ]},
+    {"id": "new_monarch_oath", "min_age": 18, "rank_min": 3, "rank_max": 6, "weight": 4, "cooldown": 15,
+     "text": "All lords and knights must swear fealty to {monarch} at the great hall.",
+     "choices": [
+       {"text": "Swear loudly and proudly", "result": "{monarch} notices your enthusiasm.", "effects": {"prestige": 4}},
+       {"text": "Swear, with fingers crossed", "result": "Nobody notices. You feel very rebellious.", "effects": {"happiness": 3, "flag": "secret_rebel"}}
+     ]},
+    {"id": "elder_aches", "min_age": 55, "weight": 9,
+     "text": "Your knees creak like an old door and your back has opinions about every chair.",
+     "choices": [
+       {"text": "Take the hot springs", "cost": 10, "result": "Bliss. You emerge a new person, or at least a less creaky one.", "effects": {"health": 5, "happiness": 3}},
+       {"text": "Keep working through it", "result": "Stubbornness is its own medicine. Mostly.", "effects": {"health": -3, "strength": 1}},
+       {"text": "Complain loudly to everyone", "result": "Everyone now knows about your knees.", "effects": {"happiness": 2, "charm": -1}}
+     ]},
+    {"id": "elder_wisdom", "min_age": 55, "weight": 7,
+     "text": "Young folk come to you for advice these days.",
+     "choices": [
+       {"text": "Give honest advice", "result": "Some of them actually listen.", "effects": {"charm": 2, "happiness": 3, "prestige": 1}},
+       {"text": "Tell outrageous tales of your youth", "result": "In your stories you once wrestled a bear. In reality, it was a large dog.", "effects": {"happiness": 6}}
+     ]},
+    {"id": "elder_memory", "min_age": 62, "weight": 6,
+     "text": "You call your grandchildren by the wrong names, and once by the dog's name.",
+     "outcomes": [
+       {"p": 0.5, "text": "They find it endearing. Mostly.", "effects": {"wits": -2, "happiness": 2}},
+       {"text": "It's getting harder to remember things.", "effects": {"wits": -4}}
+     ]},
+    {"id": "elder_will", "min_age": 55, "weight": 6, "once": true, "req": {"has_child": true},
+     "text": "It is time to write your will. Your children circle like polite vultures.",
+     "choices": [
+       {"text": "Leave everything to {heir}", "result": "A clear succession. The others grumble but accept it.", "effects": {"prestige": 2}},
+       {"text": "Divide it equally", "result": "Fair, kind, and a recipe for future squabbles.", "effects": {"happiness": 4}},
+       {"text": "Leave it all to the Church", "result": "Your soul is secure. Your children are appalled.", "effects": {"piety": 12, "happiness": -4}}
+     ]},
+    {"id": "elder_fall", "min_age": 65, "weight": 6, "cooldown": 5,
+     "text": "You slip on the icy steps of the chapel.",
+     "outcomes": [
+       {"p": 0.6, "mod": {"health": 0.006}, "text": "Bruised, but nothing broken. You blame the priest.", "effects": {"health": -5}},
+       {"text": "You break your hip. Recovery is slow and painful.", "effects": {"health": -18, "happiness": -6}}
+     ]},
+    {"id": "elder_legacy", "min_age": 60, "rank_min": 2, "weight": 5, "once": true,
+     "text": "You think about how you will be remembered.",
+     "choices": [
+       {"text": "Fund a chapel in your name", "cost": 100, "result": "The House of {name} chapel will stand for centuries.", "effects": {"piety": 6, "prestige": 10}},
+       {"text": "Commission a grand portrait", "cost": 60, "result": "The painter makes you look twenty years younger. Worth every coin.", "effects": {"prestige": 5, "happiness": 6}},
+       {"text": "Spend it on a final great feast", "cost": 50, "result": "The whole county eats and drinks your health. A good night.", "effects": {"happiness": 10, "charm": 3}}
+     ]},
+    {"id": "elder_grandchild", "min_age": 50, "weight": 6, "req": {"child_min_age": 18},
+     "text": "{child} brings a newborn grandchild to meet you.",
+     "outcomes": [{"text": "The baby grabs your finger and won't let go. Your heart melts like wax.", "effects": {"happiness": 10}}]},
+    {"id": "elder_remarry", "min_age": 50, "max_age": 75, "weight": 4, "once": true, "req": {"married": false},
+     "text": "A widow and a widower are seated together at the harvest feast. You and they get along famously.",
+     "choices": [
+       {"text": "Propose", "outcomes": [
+         {"p": 0.6, "mod": {"charm": 0.008}, "text": "A late-life wedding! The whole village dances.", "effects": {"marry": true, "happiness": 15}},
+         {"text": "They prefer their independence. You remain friends.", "effects": {"happiness": -2}}]},
+       {"text": "Enjoy the friendship", "result": "Long chats by the fire. Not everything needs to be a marriage.", "effects": {"happiness": 5}}
+     ]}
+  ]
+}

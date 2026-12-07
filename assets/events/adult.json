@@ -1,0 +1,313 @@
+{
+  "events": [
+    {"id": "lord_tax", "min_age": 18, "rank_max": 1, "weight": 10, "cooldown": 5, "req": {"gold_min": 15},
+     "text": "{lord}'s steward arrives demanding an extra tax 'for the new chapel roof'. The chapel roof is fine.",
+     "choices": [
+       {"text": "Pay up", "result": "You pay. The steward's new cloak looks expensive.", "effects": {"gold": -15}},
+       {"text": "Hide your coin under the floor", "outcomes": [
+         {"p": 0.6, "mod": {"wits": 0.01}, "text": "The steward searches, finds nothing, and leaves cursing.", "effects": {"wits": 1, "happiness": 3}},
+         {"text": "He finds it. He takes it all, plus a 'search fee'.", "effects": {"gold_pct": -0.6, "happiness": -6}}]},
+       {"text": "Rally the villagers to refuse", "req": {"charm_min": 55}, "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.01}, "text": "The whole village stands with you. The steward backs down. You are a local hero.", "effects": {"prestige": 4, "charm": 3, "happiness": 6}},
+         {"text": "The village stands with you. Then {lord}'s soldiers arrive, and the village sits down.", "effects": {"health": -10, "gold": -15, "flag": "troublemaker", "followup": "revolt_aftermath"}}]}
+     ]},
+    {"id": "revolt_aftermath", "weight": 0,
+     "text": "{lord} remembers the trouble you caused last year. Soldiers come to your door.",
+     "choices": [
+       {"text": "Beg for mercy", "result": "You are fined and humiliated, but alive.", "effects": {"gold_pct": -0.5, "happiness": -8}},
+       {"text": "Flee to the forest", "result": "You live as an outlaw for a season, hunted and hungry, until the matter is forgotten.", "effects": {"health": -10, "strength": 3, "flag": "outlaw"}}
+     ]},
+    {"id": "harvest_good", "min_age": 16, "rank_max": 2, "weight": 7, "req": {"world": "peace"},
+     "text": "The summer is long and golden. The harvest is the best in years.",
+     "outcomes": [{"text": "Your barns are full and your family well fed.", "effects": {"gold": 12, "health": 3, "happiness": 5}}]},
+    {"id": "pig_escape", "min_age": 16, "rank_max": 2, "weight": 6,
+     "text": "Your prize pig, Duchess, escapes and runs into {lord}'s rose garden.",
+     "choices": [
+       {"text": "Chase her", "outcomes": [
+         {"p": 0.5, "mod": {"strength": 0.01}, "text": "You tackle Duchess in the roses. Both of you are bleeding. Nobody saw.", "effects": {"health": -3, "happiness": 3}},
+         {"text": "{lord} watches the whole thing from a window. You are fined for each rose.", "effects": {"gold": -10, "happiness": -4}}]},
+       {"text": "Pretend she isn't yours", "result": "Duchess is now {lord}'s pig. She seems happier.", "effects": {"gold": -8, "wits": 1}}
+     ]},
+    {"id": "witch_accusation", "min_age": 20, "max_age": 70, "rank_max": 2, "weight": 4, "once": true,
+     "text": "A neighbour accuses you of witchcraft after their cow stops giving milk.",
+     "choices": [
+       {"text": "Prove your innocence before the priest", "outcomes": [
+         {"p": 0.6, "mod": {"piety": 0.01, "charm": 0.006}, "text": "The priest declares you blameless. The cow, it turns out, was just old.", "effects": {"piety": 2, "happiness": 3}},
+         {"text": "The trial goes badly. You are fined and the village whispers behind your back.", "effects": {"gold": -20, "charm": -5, "happiness": -10}}]},
+       {"text": "Threaten to curse their other cow", "result": "Everyone keeps their distance from you now. Peaceful, in a way.", "effects": {"charm": -4, "piety": -3, "epithet": "the Witch"}}
+     ]},
+    {"id": "market_merchant", "min_age": 18, "rank_min": 1, "rank_max": 3, "weight": 7, "req": {"gold_min": 30},
+     "text": "A merchant from the east offers you a share in a cart of 'genuine unicorn horns'.",
+     "choices": [
+       {"text": "Invest", "cost": 30, "outcomes": [
+         {"p": 0.3, "text": "They are goat horns. But the nobles buy them anyway. You triple your money.", "effects": {"gold": 90, "wits": 1}},
+         {"text": "The merchant and the horns vanish overnight.", "effects": {"happiness": -5, "wits": 2}}]},
+       {"text": "Laugh in his face", "result": "He moves on to the next mark. You feel very clever.", "effects": {"wits": 2}}
+     ]},
+    {"id": "guild_dispute", "min_age": 18, "rank_min": 2, "rank_max": 2, "weight": 8,
+     "text": "The guild masters accuse you of selling below the guild price.",
+     "choices": [
+       {"text": "Pay the guild fine", "result": "You pay. The guild is satisfied, for now.", "effects": {"gold": -25}},
+       {"text": "Argue your case", "outcomes": [
+         {"p": 0.5, "mod": {"wits": 0.01, "charm": 0.006}, "text": "You win them over and are offered a seat on the guild council.", "effects": {"prestige": 4, "gold": 20}},
+         {"text": "You are fined double for wasting their afternoon.", "effects": {"gold": -50}}]},
+       {"text": "Leave the guild and trade alone", "result": "Free, but your customers dwindle.", "effects": {"gold": -10, "happiness": 2}}
+     ]},
+    {"id": "fire_workshop", "min_age": 18, "rank_min": 1, "rank_max": 2, "weight": 4,
+     "text": "Fire! Your home and workshop catch light in the night.",
+     "choices": [
+       {"text": "Save your goods", "outcomes": [
+         {"p": 0.6, "text": "You drag out most of your goods, coughing, before the roof falls.", "effects": {"health": -8, "gold": -20}},
+         {"text": "A beam falls on you. Neighbours drag you out.", "effects": {"health": -25, "gold": -40}}]},
+       {"text": "Save your family", "result": "Everyone gets out alive. Everything else burns.", "effects": {"gold_pct": -0.5, "happiness": 3}}
+     ]},
+    {"id": "knight_summons", "min_age": 18, "max_age": 55, "rank_min": 3, "rank_max": 3, "weight": 6, "req": {"world": "peace"},
+     "text": "{lord} summons you to hunt down a band of brigands harassing the roads.",
+     "choices": [
+       {"text": "Lead the charge", "outcomes": [
+         {"p": 0.55, "mod": {"strength": 0.01}, "text": "You scatter the brigands and recover a chest of stolen silver.", "effects": {"prestige": 6, "gold": 60, "strength": 1}},
+         {"p": 0.8, "text": "An arrow takes you in the shoulder. You win, but it hurts.", "effects": {"health": -18, "prestige": 3}},
+         {"text": "The brigands ambush you in the woods. You do not ride home.", "effects": {"death": "by a brigand's arrow"}}]},
+       {"text": "Send your men and stay back", "result": "The job is done. {lord} notes your absence.", "effects": {"prestige": -2}},
+       {"text": "Negotiate with the brigands", "req": {"charm_min": 50}, "result": "You convince them to join your retinue. Unorthodox, but effective.", "effects": {"prestige": 4, "charm": 2}}
+     ]},
+    {"id": "knight_damsel", "min_age": 18, "max_age": 50, "rank_min": 3, "rank_max": 4, "weight": 5, "once": true,
+     "text": "A noble traveller's carriage is stuck in a ditch on your road.",
+     "choices": [
+       {"text": "Help heave it out", "result": "They thank you warmly. Weeks later, a gift of fine wine arrives.", "effects": {"strength": 1, "prestige": 3, "happiness": 3}},
+       {"text": "Charge a toll", "result": "Profitable. Your reputation for chivalry takes a dent.", "effects": {"gold": 30, "prestige": -2}}
+     ]},
+    {"id": "noble_court_intrigue", "min_age": 20, "rank_min": 4, "weight": 8,
+     "text": "At court, a duchess whispers that the Lord Chancellor is embezzling from the treasury.",
+     "choices": [
+       {"text": "Tell the monarch", "outcomes": [
+         {"p": 0.5, "mod": {"charm": 0.008}, "text": "The Chancellor is arrested. {monarch} remembers your loyalty.", "effects": {"prestige": 10, "happiness": 4}},
+         {"text": "It was a test of loyalty. The Chancellor is innocent and now your enemy.", "effects": {"prestige": -6, "flag": "chancellor_enemy"}}]},
+       {"text": "Blackmail the Chancellor", "req": {"wits_min": 50}, "outcomes": [
+         {"p": 0.6, "text": "He pays handsomely for your silence.", "effects": {"gold": 400, "piety": -3}},
+         {"text": "He has you followed. Your secrets are worse than his.", "effects": {"prestige": -10}}]},
+       {"text": "Stay out of it", "result": "Court survival rule one: hear nothing, see nothing.", "effects": {"wits": 1}}
+     ]},
+    {"id": "noble_peasant_petition", "min_age": 20, "rank_min": 4, "weight": 8,
+     "text": "Your peasants petition you: the harvest was poor and they cannot pay this year's rents.",
+     "choices": [
+       {"text": "Forgive the rents", "result": "They bless your name in every cottage. Your treasury feels it.", "effects": {"gold": -150, "piety": 4, "prestige": 3, "happiness": 3}},
+       {"text": "Demand payment", "outcomes": [
+         {"p": 0.7, "text": "They pay, somehow. Your stewards report sullen faces.", "effects": {"gold": 100}},
+         {"text": "They riot and burn a granary. Your soldiers restore order, at a cost.", "effects": {"gold": -200, "prestige": -5}}]},
+       {"text": "Halve the rents", "result": "A fair compromise. Nobody is fully happy, which is politics.", "effects": {"gold": -60, "prestige": 1}}
+     ]},
+    {"id": "noble_marriage_offer", "min_age": 18, "max_age": 45, "rank_min": 3, "weight": 6, "req": {"married": false},
+     "text": "{rival} proposes a marriage alliance between your two houses.",
+     "choices": [
+       {"text": "Accept the match", "result": "You marry into your rivals' family. Dinners are tense, but the feud cools.", "effects": {"marry": true, "prestige": 6, "gold": 150, "unflag": "rival_feud"}},
+       {"text": "Refuse with contempt", "result": "{rival} takes the insult very personally.", "effects": {"prestige": 2, "flag": "rival_feud"}},
+       {"text": "Refuse politely", "result": "No harm done. Perhaps another time.", "effects": {}}
+     ]},
+    {"id": "rival_feud_raid", "min_age": 18, "rank_min": 3, "weight": 9, "req": {"flag": "rival_feud"},
+     "text": "{rival} raids your lands, burning a mill and stealing cattle.",
+     "choices": [
+       {"text": "Raid them back", "outcomes": [
+         {"p": 0.5, "mod": {"strength": 0.01}, "text": "You burn TWO of their mills. Take that.", "effects": {"prestige": 8, "gold": 80}},
+         {"text": "Your raid fails and your men flee.", "effects": {"prestige": -6, "health": -10}}]},
+       {"text": "Take it to the royal court", "outcomes": [
+         {"p": 0.5, "mod": {"wits": 0.01}, "text": "The court orders {rival} to pay you damages. Sweet, legal revenge.", "effects": {"gold": 200, "prestige": 4, "unflag": "rival_feud"}},
+         {"text": "The court is bribed. You lose the case and pay costs.", "effects": {"gold": -100}}]},
+       {"text": "Offer peace", "result": "They accept, smugly. The feud ends.", "effects": {"prestige": -3, "unflag": "rival_feud"}}
+     ]},
+    {"id": "rival_insult", "min_age": 18, "rank_min": 3, "weight": 6, "req": {"not_flag": "rival_feud"},
+     "text": "At a feast, the heir of {rival} loudly says your family 'smells of the pigsty'.",
+     "choices": [
+       {"text": "Challenge them to a duel", "outcomes": [
+         {"p": 0.5, "mod": {"strength": 0.012}, "text": "You win the duel and the room's respect.", "effects": {"prestige": 8, "happiness": 5, "flag": "rival_feud"}},
+         {"text": "You lose. Your pride and your nose are broken.", "effects": {"health": -12, "prestige": -4, "flag": "rival_feud"}}]},
+       {"text": "Laugh it off with a better joke", "req": {"wits_min": 40}, "result": "Your comeback is repeated in every hall in the kingdom.", "effects": {"prestige": 5, "charm": 3}},
+       {"text": "Ignore it", "result": "Dignified silence. Some call it cowardice.", "effects": {"prestige": -1}}
+     ]},
+    {"id": "royal_summons", "min_age": 20, "rank_min": 5, "rank_max": 6, "weight": 7,
+     "text": "{monarch} invites you to sit on the Royal Council.",
+     "choices": [
+       {"text": "Accept", "result": "Endless meetings, but real power. Your house rises.", "effects": {"prestige": 12, "happiness": -2, "wits": 2}},
+       {"text": "Decline", "result": "{monarch} is offended. The court notices.", "effects": {"prestige": -5}}
+     ]},
+    {"id": "royal_favour_gold", "min_age": 20, "rank_min": 4, "rank_max": 6, "weight": 5, "req": {"world": "war"},
+     "text": "{monarch} demands a 'war loan' from all great houses.",
+     "choices": [
+       {"text": "Pay generously", "result": "{monarch} is grateful. Royal gratitude is worth more than gold. Mostly.", "effects": {"gold_pct": -0.25, "prestige": 12}},
+       {"text": "Pay the minimum", "result": "Duty done, nothing more.", "effects": {"gold_pct": -0.1}},
+       {"text": "Plead poverty", "outcomes": [
+         {"p": 0.5, "text": "They believe you. Your gold is safe.", "effects": {"wits": 1}},
+         {"text": "Royal auditors visit. They find your gold. And then some.", "effects": {"gold_pct": -0.4, "prestige": -8}}]}
+     ]},
+    {"id": "king_plot_against", "min_age": 20, "rank_min": 7, "weight": 8,
+     "text": "Your spymaster reports that a cabal of dukes is plotting to depose you.",
+     "choices": [
+       {"text": "Arrest them all", "outcomes": [
+         {"p": 0.65, "mod": {"wits": 0.008}, "text": "The plotters are seized in their beds. Your throne is secure.", "effects": {"prestige": 10, "piety": -2}},
+         {"text": "One escapes and raises an army against you. Civil war!", "effects": {"world": "war", "prestige": -10}}]},
+       {"text": "Win them over with gifts", "cost": 3000, "result": "Gold has a way of turning traitors into loyal friends.", "effects": {"prestige": 4}},
+       {"text": "Do nothing", "outcomes": [
+         {"p": 0.6, "text": "The plot fizzles out. Your spymaster sulks.", "effects": {}},
+         {"text": "Assassins come in the night.", "effects": {"death": "by an assassin's blade"}}]}
+     ]},
+    {"id": "king_petitioner", "min_age": 16, "rank_min": 7, "weight": 8,
+     "text": "A barefoot peasant woman pushes into the throne room. Her lord has stolen her land.",
+     "choices": [
+       {"text": "Restore her land", "result": "The tale of your justice spreads to every village.", "effects": {"prestige": 6, "piety": 3, "happiness": 3}},
+       {"text": "Have her removed", "result": "The lords approve. The common folk do not forget.", "effects": {"prestige": 2, "charm": -2}}
+     ]},
+    {"id": "king_heir_question", "min_age": 40, "rank_min": 7, "weight": 6, "once": true, "req": {"has_child": false},
+     "text": "The court whispers. Who will rule after you? You have no child.",
+     "choices": [
+       {"text": "Marry again and pray for an heir", "result": "The search for a fertile match begins in earnest.", "effects": {"happiness": -2, "piety": 2}},
+       {"text": "Ignore them", "result": "You are the monarch. Let them whisper.", "effects": {"prestige": -3}}
+     ]},
+    {"id": "spouse_argument", "min_age": 18, "weight": 6, "req": {"married": true},
+     "text": "{spouse} is furious that you forgot the anniversary of your wedding.",
+     "choices": [
+       {"text": "Apologise and buy a gift", "cost": 10, "result": "A silver brooch smooths things over.", "effects": {"happiness": 3}},
+       {"text": "Write a heartfelt poem", "outcomes": [
+         {"p": 0.6, "mod": {"wits": 0.008}, "text": "{spouse} cries happy tears and keeps the poem forever.", "effects": {"happiness": 6, "charm": 1}},
+         {"text": "The poem rhymes 'love' with 'glove'. {spouse} is not moved.", "effects": {"happiness": -4}}]},
+       {"text": "Insist it was a different day", "result": "It was not. You sleep in the barn.", "effects": {"happiness": -6}}
+     ]},
+    {"id": "spouse_ill", "min_age": 18, "weight": 4, "req": {"married": true},
+     "text": "{spouse} falls gravely ill with a fever.",
+     "choices": [
+       {"text": "Pay for the best physician", "cost": 30, "outcomes": [
+         {"p": 0.8, "text": "{spouse} recovers. You hold each other a little tighter after that.", "effects": {"happiness": 5}},
+         {"text": "Despite everything, {spouse} slips away in the night.", "effects": {"spouse_dies": true, "happiness": -20}}]},
+       {"text": "Pray at their bedside", "outcomes": [
+         {"p": 0.55, "mod": {"piety": 0.006}, "text": "The fever breaks at dawn.", "effects": {"piety": 3, "happiness": 4}},
+         {"text": "{spouse} dies before the dawn.", "effects": {"spouse_dies": true, "happiness": -20, "piety": 2}}]}
+     ]},
+    {"id": "spouse_affair", "min_age": 20, "max_age": 60, "weight": 3, "once": true, "req": {"married": true},
+     "text": "You discover love letters to {spouse} from someone else.",
+     "choices": [
+       {"text": "Confront them", "outcomes": [
+         {"p": 0.5, "text": "{spouse} weeps and swears it is over. You decide to believe it.", "effects": {"happiness": -8}},
+         {"text": "{spouse} packs a bag and leaves with the letter-writer.", "effects": {"spouse_leaves": true, "happiness": -15}}]},
+       {"text": "Burn the letters and say nothing", "result": "Some things are better not known.", "effects": {"happiness": -5, "wits": 2}},
+       {"text": "Write back to the lover, pretending to be {spouse}", "result": "Your letters are so dreadful the lover flees the county.", "effects": {"wits": 3, "happiness": 4}}
+     ]},
+    {"id": "spouse_gift", "min_age": 18, "weight": 5, "req": {"married": true},
+     "text": "{spouse} surprises you with a gift: a hand-stitched cloak in the colours of {house}.",
+     "outcomes": [{"text": "You wear it everywhere. People notice.", "effects": {"happiness": 6, "charm": 1}}]},
+    {"id": "child_trouble", "min_age": 25, "weight": 7, "req": {"child_min_age": 8, "child_max_age": 17},
+     "text": "Your {child_son} {child} has been caught stealing pies from the bakery.",
+     "choices": [
+       {"text": "Punish them harshly", "result": "{child} learns their lesson, and resents you a little.", "effects": {"child_piety": 5, "child_happiness": -10}},
+       {"text": "Pay the baker and laugh", "cost": 5, "result": "{child} adores you. The baker less so.", "effects": {"child_happiness": 8, "happiness": 2}},
+       {"text": "Ask {child} to share next time", "result": "You both eat pie. Parenting is complicated.", "effects": {"happiness": 4}}
+     ]},
+    {"id": "child_talent", "min_age": 22, "weight": 7, "req": {"child_min_age": 5, "child_max_age": 15},
+     "text": "{child} shows a surprising talent.",
+     "choices": [
+       {"text": "Encourage their swordplay", "result": "{child} is soon beating children twice their size.", "effects": {"child_strength": 8, "happiness": 3}},
+       {"text": "Encourage their reading", "result": "{child} reads everything in the house, including the cookbook, twice.", "effects": {"child_wits": 8, "happiness": 3}},
+       {"text": "Encourage their singing", "result": "{child} sings at every opportunity. Every. Opportunity.", "effects": {"child_charm": 8, "happiness": 2}}
+     ]},
+    {"id": "child_sick", "min_age": 18, "weight": 5, "req": {"child_max_age": 12},
+     "text": "Your {child_son} {child} is burning with fever.",
+     "choices": [
+       {"text": "Fetch the healer", "cost": 10, "outcomes": [
+         {"p": 0.85, "text": "The healer's herbs work. {child} is soon running about again.", "effects": {"happiness": 4}},
+         {"text": "Nothing can be done. {child} dies in your arms.", "effects": {"child_dies": true, "happiness": -25}}]},
+       {"text": "Pray", "outcomes": [
+         {"p": 0.7, "text": "{child} recovers. Praise the Lanterns.", "effects": {"piety": 3, "happiness": 4}},
+         {"text": "{child} is buried under the yew tree.", "effects": {"child_dies": true, "happiness": -25}}]}
+     ]},
+    {"id": "child_leaves", "min_age": 32, "weight": 4, "once": true, "req": {"child_min_age": 16},
+     "text": "{child} announces they want to leave home to seek their fortune across the sea.",
+     "choices": [
+       {"text": "Give your blessing and some gold", "cost": 20, "result": "{child} sails away. Letters arrive, full of wonders.", "effects": {"happiness": 2, "child_happiness": 15, "child_wits": 5}},
+       {"text": "Forbid it", "result": "{child} stays, sulking, and blames you for decades.", "effects": {"child_happiness": -15}}
+     ]},
+    {"id": "child_heroic", "min_age": 35, "weight": 4, "req": {"child_min_age": 16}, "rank_min": 3,
+     "text": "Your {child_son} {child} wins renown at a great tourney!",
+     "outcomes": [{"text": "The family name rings out across the lists.", "effects": {"prestige": 6, "happiness": 6, "child_strength": 3}}]},
+    {"id": "child_disgrace", "min_age": 35, "weight": 3, "req": {"child_min_age": 16},
+     "text": "{child} has run up huge gambling debts and the creditors are at your door.",
+     "choices": [
+       {"text": "Pay their debts", "result": "Paid, with a lecture {child} will never forget. Probably.", "effects": {"gold_pct": -0.2, "child_wits": 3}},
+       {"text": "Let them face the consequences", "result": "{child} spends a month in debtors' prison and comes out humbler.", "effects": {"prestige": -3, "child_piety": 5}}
+     ]},
+    {"id": "stranger_claims_kin", "min_age": 25, "weight": 3, "once": true, "rank_min": 3,
+     "text": "A stranger arrives claiming to be your long-lost cousin and asks for a place at your table.",
+     "choices": [
+       {"text": "Welcome them", "outcomes": [
+         {"p": 0.5, "text": "They really are your cousin and a capable steward. Your fortunes grow.", "effects": {"gold": 100, "happiness": 4}},
+         {"text": "They vanish after a month along with the family silver.", "effects": {"gold_pct": -0.15, "wits": 2}}]},
+       {"text": "Turn them away", "result": "They leave, muttering about family loyalty.", "effects": {}}
+     ]},
+    {"id": "found_relic", "min_age": 16, "weight": 3, "once": true,
+     "text": "Ploughing a field, you unearth a jewelled box containing what looks like a saint's finger bone.",
+     "choices": [
+       {"text": "Give it to the church", "result": "The Abbey enshrines it. Pilgrims come. You are blessed in every sermon.", "effects": {"piety": 8, "prestige": 6}},
+       {"text": "Sell it", "result": "A relic merchant pays handsomely and asks no questions.", "effects": {"gold": 80, "piety": -5}},
+       {"text": "Keep it for luck", "result": "Strangely, things do seem to go better. Or is it in your head?", "effects": {"luck": 15, "happiness": 3}}
+     ]},
+    {"id": "bandit_ambush", "min_age": 16, "max_age": 70, "weight": 5, "cooldown": 8,
+     "text": "Bandits leap from the trees on a lonely road. 'Your purse or your life!'",
+     "choices": [
+       {"text": "Hand over your purse", "result": "They take everything and wish you a pleasant journey.", "effects": {"gold_pct": -0.15, "happiness": -4}},
+       {"text": "Fight", "outcomes": [
+         {"p": 0.5, "mod": {"strength": 0.012}, "text": "You send them running. One drops a pouch of coin as he flees.", "effects": {"gold": 15, "strength": 2, "happiness": 5}},
+         {"p": 0.85, "text": "You fight them off, but not without a nasty wound.", "effects": {"health": -18}},
+         {"text": "You fight bravely and die on the road.", "effects": {"death": "at the hands of bandits"}}]},
+       {"text": "Talk your way out", "req": {"charm_min": 45}, "outcomes": [
+         {"p": 0.6, "mod": {"charm": 0.01}, "text": "By the end, the bandits are offering YOU coin. You are that charming.", "effects": {"gold": 5, "charm": 2}},
+         {"text": "They are not charmed. They take your purse and your boots.", "effects": {"gold_pct": -0.2, "health": -3}}]}
+     ]},
+    {"id": "jester_offer", "min_age": 20, "rank_min": 4, "weight": 4, "once": true,
+     "text": "A travelling jester begs a place in your household. His audition involves three chickens.",
+     "choices": [
+       {"text": "Hire him", "result": "Your feasts are now legendary, and slightly chaotic.", "effects": {"happiness": 8, "prestige": 2, "gold": -40}},
+       {"text": "Send him away", "result": "He leaves, juggling sadly.", "effects": {}}
+     ]},
+    {"id": "drinking_contest", "min_age": 18, "max_age": 60, "weight": 4,
+     "text": "A giant of a man challenges anyone in the tavern to a drinking contest.",
+     "choices": [
+       {"text": "Accept", "outcomes": [
+         {"p": 0.35, "mod": {"strength": 0.008, "health": 0.004}, "text": "He slides under the table at the ninth tankard. You are carried out a champion.", "effects": {"happiness": 8, "charm": 3, "health": -3, "gold": 10}},
+         {"text": "You remember nothing past the fourth tankard. You wake up wearing a bucket.", "effects": {"health": -6, "happiness": -2}}]},
+       {"text": "Decline", "result": "The wise choice. Your liver thanks you.", "effects": {"health": 1}}
+     ]},
+    {"id": "religious_doubt", "min_age": 20, "weight": 4, "once": true,
+     "text": "A wandering preacher claims the Lantern Church has grown fat and corrupt.",
+     "choices": [
+       {"text": "Listen to him", "result": "His words trouble you. Faith is less simple now.", "effects": {"piety": -5, "wits": 3}},
+       {"text": "Report him to the bishop", "result": "He is driven from the town. The bishop is grateful.", "effects": {"piety": 3, "prestige": 2}},
+       {"text": "Give him bread and send him on his way", "result": "Whatever his message, he was hungry.", "effects": {"piety": 2, "charm": 1}}
+     ]},
+    {"id": "miracle_rumour", "min_age": 16, "weight": 3, "once": true,
+     "text": "People say a statue in the chapel weeps real tears.",
+     "choices": [
+       {"text": "Go and see", "result": "It does seem damp. Possibly the roof leaks. Possibly not.", "effects": {"piety": 5}},
+       {"text": "Investigate the roof", "result": "The roof leaks. You fix it. The miracle ends. Nobody thanks you.", "effects": {"wits": 3, "piety": -2}},
+       {"text": "Sell 'holy tears' in little bottles", "result": "Very profitable. Very sinful.", "effects": {"gold": 30, "piety": -6}}
+     ]},
+    {"id": "mid_life_doubt", "min_age": 38, "max_age": 50, "once": true,
+     "text": "You wake one morning and wonder what your life has amounted to.",
+     "choices": [
+       {"text": "Recommit to your family", "result": "You spend more time with the ones you love.", "effects": {"happiness": 8}},
+       {"text": "Recommit to ambition", "result": "Your eyes harden. There is still time to rise.", "effects": {"wits": 2, "strength": 2, "happiness": -2}},
+       {"text": "Buy a very fast horse", "cost": 30, "result": "It is a very fast horse. You feel twenty again, briefly.", "effects": {"happiness": 10, "health": -2}}
+     ]},
+    {"id": "inheritance_dispute", "weight": 0,
+     "text": "Your sibling contests your inheritance and claims half of everything.",
+     "choices": [
+       {"text": "Pay them off", "result": "They take a share of the treasury and leave you in peace.", "effects": {"gold_pct": -0.25}},
+       {"text": "Take it to court", "outcomes": [
+         {"p": 0.55, "mod": {"wits": 0.01, "prestige": 0.002}, "text": "The court confirms you as rightful heir.", "effects": {"prestige": 3}},
+         {"text": "The court splits the inheritance down the middle.", "effects": {"gold_pct": -0.4, "prestige": -5}}]},
+       {"text": "Have them quietly imprisoned", "req": {"rank_min": 4}, "result": "Your sibling spends the rest of their days in a comfortable tower. Whispers of 'kinslayer' follow you.", "effects": {"piety": -6, "prestige": -2, "flag": "kinslayer"}}
+     ]},
+    {"id": "regency", "weight": 0,
+     "text": "You are too young to rule. Your uncle Bertram is named regent until you come of age.",
+     "outcomes": [
+       {"p": 0.5, "text": "Bertram is honest and dull. The house is well kept.", "effects": {"gold": 10}},
+       {"text": "Bertram 'borrows' liberally from the treasury. Funny how that happens.", "effects": {"gold_pct": -0.25}}
+     ]}
+  ]
+}

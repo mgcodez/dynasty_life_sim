@@ -1,0 +1,200 @@
+{
+  "events": [
+    {"id": "l2_elder_teeth", "min_age": 55, "weight": 6, "once": true,
+     "text": "Your last good tooth gives up the fight during a particularly tough loaf.",
+     "choices": [
+       {"text": "Get wooden teeth carved", "cost": 10, "result": "They click when you talk and fall out when you sneeze. Still, you can eat apples again.", "effects": {"happiness": 3, "health": 2}},
+       {"text": "Live on porridge", "result": "Porridge for breakfast, porridge for dinner, porridge forever.", "effects": {"happiness": -4}}
+     ]},
+    {"id": "l2_elder_story", "min_age": 58, "weight": 7, "cooldown": 6,
+     "text": "The village children gather at your feet, begging for a story about the old days.",
+     "choices": [
+       {"text": "Tell the true story of your life", "result": "They listen wide-eyed. Some of it, they don't believe. All of it was true.", "effects": {"happiness": 6, "charm": 2}},
+       {"text": "Tell a tale of dragons", "result": "You add a dragon to every story now. Nobody minds.", "effects": {"happiness": 5, "wits": 1}},
+       {"text": "Shoo them away", "result": "Grumpy old age suits you. You enjoy it.", "effects": {"charm": -2, "happiness": 1}}
+     ]},
+    {"id": "l2_elder_rival_reconcile", "min_age": 55, "rank_min": 3, "once": true, "req": {"flag": "rival_feud"},
+     "text": "The old head of {rival} sends a messenger. He is dying, and wishes to make peace before the end.",
+     "choices": [
+       {"text": "Visit his deathbed", "result": "Two old enemies hold hands and laugh about wars neither remembers starting. The feud dies with him.", "effects": {"happiness": 8, "piety": 5, "unflag": "rival_feud", "prestige": 4}},
+       {"text": "Refuse", "result": "Let him die unforgiven. The feud will pass to your children.", "effects": {"piety": -4, "epithet": "the Unforgiving"}}
+     ]},
+    {"id": "l2_elder_last_tourney", "min_age": 55, "max_age": 70, "rank_min": 3, "once": true,
+     "text": "Old and stiff, you are invited to ride in one last tourney, for the glory of the old days.",
+     "choices": [
+       {"text": "Ride one last time", "outcomes": [
+         {"p": 0.3, "mod": {"strength": 0.012}, "text": "Against all odds, the old lion unhorses a young champion. The crowd weeps.", "effects": {"prestige": 15, "happiness": 12, "epithet": "the Old Lion"}},
+         {"p": 0.6, "text": "You are unhorsed, but rise to a standing ovation for your courage.", "effects": {"prestige": 4, "health": -10, "happiness": 4}},
+         {"text": "The lance takes you squarely. It was a magnificent way to go.", "effects": {"death": "in the lists of a tourney"}}]},
+       {"text": "Watch from the stands", "result": "You shout advice at every knight. None of them listen.", "effects": {"happiness": 4}}
+     ]},
+    {"id": "l2_elder_memoirs", "min_age": 60, "req": {"wits_min": 45}, "once": true,
+     "text": "You decide to write down the history of your life for future generations.",
+     "choices": [
+       {"text": "Write it honestly", "result": "A remarkable book. Your descendants will read it by the fire for centuries.", "effects": {"prestige": 8, "wits": 2, "happiness": 4}},
+       {"text": "Make yourself the hero of everything", "result": "In your version, you won every battle and invented the plough.", "effects": {"prestige": 5, "happiness": 6, "piety": -2}}
+     ]},
+    {"id": "l2_elder_forgetful", "min_age": 68, "weight": 6, "cooldown": 5,
+     "text": "You wander into the market and can't remember why you came, or where you left your shoes.",
+     "outcomes": [
+       {"p": 0.6, "text": "A kind neighbour walks you home. Your shoes were on the roof. Nobody knows how.", "effects": {"wits": -2, "happiness": 1}},
+       {"text": "You get lost for an afternoon and catch a chill.", "effects": {"wits": -3, "health": -5}}
+     ]},
+    {"id": "l2_elder_young_love", "min_age": 60, "once": true, "req": {"married": true},
+     "text": "You and {spouse} sit by the fire and laugh about the foolish young people you once were.",
+     "outcomes": [{"text": "Decades together. Still the best decision you ever made.", "effects": {"happiness": 10, "health": 2}}]},
+    {"id": "l2_elder_widowed_grief", "min_age": 55, "once": true, "req": {"married": false}, "weight": 5,
+     "text": "Some days the empty chair by the fire is the loudest thing in the house.",
+     "choices": [
+       {"text": "Spend time with the grandchildren", "result": "Small sticky hands and endless questions. It helps more than anything.", "effects": {"happiness": 8}},
+       {"text": "Throw yourself into prayer", "result": "The Lanterns give comfort, if not answers.", "effects": {"piety": 6, "happiness": 3}},
+       {"text": "Take up an absurd new hobby", "result": "You start breeding prize geese. They are terrible. You love them.", "effects": {"happiness": 6, "wits": 1}}
+     ]},
+    {"id": "l2_elder_heir_test", "min_age": 55, "rank_min": 2, "once": true, "req": {"has_child": true},
+     "text": "Before the end, you decide to test whether {heir} is truly ready to lead {house}.",
+     "choices": [
+       {"text": "Give them charge of the household for a year", "outcomes": [
+         {"p": 0.6, "text": "{heir} rises to the task brilliantly. You can rest easy.", "effects": {"happiness": 8, "gold": 50}},
+         {"text": "{heir} makes a mess of it, but learns a great deal.", "effects": {"gold": -40, "happiness": -2}}]},
+       {"text": "Tell them everything you've learned", "result": "A long night of stories, advice and old secrets. {heir} listens closely.", "effects": {"happiness": 6, "wits": 1}}
+     ]},
+    {"id": "l2_elder_deathbed_confession", "min_age": 65, "once": true, "weight": 5,
+     "text": "Lying awake one night, you consider confessing an old sin to the priest.",
+     "choices": [
+       {"text": "Confess everything", "result": "The priest's eyebrows rise higher and higher. But you are forgiven, and you sleep like a child.", "effects": {"piety": 10, "happiness": 6}},
+       {"text": "Take it to the grave", "result": "Some secrets are yours alone.", "effects": {"wits": 1}}
+     ]},
+    {"id": "l2_elder_gout", "min_age": 50, "rank_min": 4, "weight": 6, "cooldown": 6,
+     "text": "Years of rich food and fine wine have given you gout. Your big toe is the size of a turnip.",
+     "choices": [
+       {"text": "Give up wine and meat", "result": "Your toe recovers. Your joy does not.", "effects": {"health": 6, "happiness": -6}},
+       {"text": "Keep feasting", "result": "A short life, but a merry one. Pass the wine.", "effects": {"health": -6, "happiness": 4}}
+     ]},
+    {"id": "l2_elder_tomb", "min_age": 60, "rank_min": 3, "once": true,
+     "text": "Your steward asks how you wish to be buried.",
+     "choices": [
+       {"text": "A grand marble tomb with my effigy", "cost": 150, "result": "Masons begin carving. Your stone face looks wiser than the real one.", "effects": {"prestige": 8}},
+       {"text": "A simple grave in the village churchyard", "result": "The villagers are touched. The priest is impressed.", "effects": {"piety": 6, "charm": 2}},
+       {"text": "Burn me on a ship like the old kings", "result": "The bishop is horrified. The children are delighted.", "effects": {"happiness": 6, "piety": -4}}
+     ]},
+    {"id": "l2_elder_good_year", "min_age": 55, "weight": 5, "cooldown": 6,
+     "text": "A peaceful year. Sun on your face, bread on the table, family nearby.",
+     "outcomes": [{"text": "There are worse ways to grow old.", "effects": {"happiness": 6, "health": 2}}]},
+    {"id": "l2_elder_apprentice", "min_age": 55, "rank_min": 2, "rank_max": 2, "once": true,
+     "text": "A bright young orphan asks to learn your trade before your hands grow too shaky.",
+     "choices": [
+       {"text": "Take them on", "result": "Your craft will live on. They call you 'master' with real affection.", "effects": {"happiness": 8, "piety": 3, "prestige": 2}},
+       {"text": "Send them away", "result": "Your secrets will die with you.", "effects": {"happiness": -2}}
+     ]},
+    {"id": "l2_elder_feast_honour", "min_age": 70, "once": true,
+     "text": "The village holds a feast in your honour. You are the oldest person anyone has ever known.",
+     "outcomes": [{"text": "Toasts, songs and a cake shaped roughly like you. You cry a little.", "effects": {"happiness": 12, "charm": 3, "prestige": 2}}]},
+    {"id": "l2_elder_last_word", "min_age": 75, "once": true,
+     "text": "You feel the years in your bones. You call your family together.",
+     "choices": [
+       {"text": "Bless each of them", "result": "One by one they kneel. You give each a blessing and a piece of advice.", "effects": {"happiness": 8, "piety": 4}},
+       {"text": "Settle old scores", "result": "You say exactly what you think of everyone. It's very freeing.", "effects": {"happiness": 6, "charm": -4}}
+     ]},
+    {"id": "l2_throne_support_rising", "min_age": 25, "rank_min": 6, "rank_max": 6, "once": true, "req": {"flag": "throne_support"}, "weight": 14,
+     "text": "Your secret supporters among the great lords send word: the moment has come. The throne is yours if you dare.",
+     "choices": [
+       {"text": "Strike now", "cost": 6000, "outcomes": [
+         {"p": 0.45, "mod": {"prestige": 0.003, "charm": 0.006, "luck": 0.003}, "text": "The palace guard opens the gates. By dawn you are crowned before a stunned court.", "effects": {"rank": 1, "prestige": 50, "happiness": 25, "epithet": "the Usurper", "unflag": "throne_support"}},
+         {"p": 0.5, "text": "A lord betrays the plot at the last moment. You are seized in the throne room.", "effects": {"death": "on the executioner's block"}},
+         {"text": "The plot collapses before it begins. Your supporters scatter.", "effects": {"prestige": -20, "unflag": "throne_support"}}]},
+       {"text": "Wait for a better moment", "result": "Your supporters grumble. Some drift away.", "effects": {"prestige": -5, "unflag": "throne_support"}}
+     ]},
+    {"id": "l2_war_refugees", "min_age": 18, "weight": 8, "cooldown": 5, "req": {"world": "war"},
+     "text": "Refugees fleeing the fighting arrive at your door, cold and hungry.",
+     "choices": [
+       {"text": "Take them in", "result": "Your home is crowded but full of gratitude.", "effects": {"gold": -15, "piety": 5, "charm": 3}},
+       {"text": "Give them bread and send them on", "result": "A small kindness, but kindness all the same.", "effects": {"gold": -3, "piety": 2}},
+       {"text": "Bar the door", "result": "You hear them walk away in the night.", "effects": {"piety": -4}}
+     ]},
+    {"id": "l2_war_deserter", "min_age": 16, "rank_max": 2, "weight": 7, "cooldown": 5, "req": {"world": "war"},
+     "text": "A young deserter from {monarch}'s army begs you to hide him from the sergeants.",
+     "choices": [
+       {"text": "Hide him", "outcomes": [
+         {"p": 0.7, "text": "The sergeants pass by. He thanks you in tears and slips away by night.", "effects": {"piety": 4, "charm": 2}},
+         {"text": "The sergeants find him, and you. Hiding deserters is a crime.", "effects": {"health": -12, "gold": -15}}]},
+       {"text": "Turn him in", "result": "A small reward. You try not to think about what happens to him.", "effects": {"gold": 8, "piety": -5}}
+     ]},
+    {"id": "l2_war_victory_feast", "min_age": 10, "weight": 4, "cooldown": 8, "req": {"world": "war"},
+     "text": "News arrives of a great victory over {enemy}! The whole kingdom celebrates.",
+     "outcomes": [{"text": "Bonfires on every hill and free ale in every tavern.", "effects": {"happiness": 8}}]},
+    {"id": "l2_war_tax", "min_age": 18, "rank_min": 1, "rank_max": 3, "weight": 7, "cooldown": 4, "req": {"world": "war"},
+     "text": "{monarch} levies a new war tax on every household in {kingdom}.",
+     "choices": [
+       {"text": "Pay", "result": "Your coin goes to buy arrows. Hopefully the right ones.", "effects": {"gold_pct": -0.15}},
+       {"text": "Hide your savings", "outcomes": [
+         {"p": 0.6, "mod": {"wits": 0.01}, "text": "The tax collector finds an empty chest and a very convincing tale of woe.", "effects": {"wits": 1}},
+         {"text": "The tax collector finds the loose floorboard. You pay double.", "effects": {"gold_pct": -0.3}}]}
+     ]},
+    {"id": "l2_plague_cure_seller", "min_age": 18, "weight": 6, "cooldown": 5, "req": {"world": "plague"},
+     "text": "A neighbour swears that sleeping with a dead toad under your pillow protects against plague.",
+     "choices": [
+       {"text": "Try it", "result": "You don't get the plague. You also don't sleep, because of the toad.", "effects": {"health": -2, "luck": 2}},
+       {"text": "Scoff", "result": "You keep your pillow toad-free and your dignity intact.", "effects": {"wits": 1}}
+     ]},
+    {"id": "l2_plague_orphans", "min_age": 25, "weight": 5, "once": true, "req": {"world": "plague"},
+     "text": "The plague has left a pair of orphaned children wandering the lanes.",
+     "choices": [
+       {"text": "Take them into your household", "result": "Two more mouths, two more hearts. They grow up loyal to your house forever.", "effects": {"gold": -20, "piety": 8, "happiness": 4, "prestige": 2}},
+       {"text": "Take them to the abbey", "result": "The monks will care for them. You hope.", "effects": {"piety": 2}}
+     ]},
+    {"id": "l2_famine_bread_riot", "min_age": 16, "rank_max": 2, "weight": 6, "cooldown": 5, "req": {"world": "famine"},
+     "text": "Hungry townsfolk storm the baker's shop. The crowd is surging towards the granary.",
+     "choices": [
+       {"text": "Join the crowd", "outcomes": [
+         {"p": 0.6, "text": "You escape with a sack of flour. Your family eats for a month.", "effects": {"health": 4, "piety": -3}},
+         {"text": "Soldiers arrive. You're beaten and arrested.", "effects": {"health": -15, "gold": -10}}]},
+       {"text": "Stay home", "result": "You go hungry, but your conscience is clean.", "effects": {"health": -3, "piety": 2}}
+     ]},
+    {"id": "l2_new_monarch_coronation", "min_age": 8, "weight": 3, "cooldown": 20,
+     "text": "The whole kingdom is talking about the coronation of {monarch}. There are celebrations everywhere.",
+     "choices": [
+       {"text": "Travel to the capital to watch", "cost": 5, "result": "Trumpets, banners and a glimpse of the crown glinting in the sun. Unforgettable.", "effects": {"happiness": 8}},
+       {"text": "Celebrate at home", "result": "Local ale and local gossip. Just as good.", "effects": {"happiness": 4}}
+     ]},
+    {"id": "l2_eclipse", "min_age": 6, "once": true,
+     "text": "In the middle of the day the sun turns black. Animals howl and people scream that the world is ending.",
+     "choices": [
+       {"text": "Pray loudly", "result": "The sun returns. The priest takes all the credit.", "effects": {"piety": 4}},
+       {"text": "Watch with wonder", "result": "A ring of fire in a black sky. You will never forget it.", "effects": {"wits": 3, "happiness": 3}},
+       {"text": "Sell 'end of the world' insurance", "result": "The world does not end. You keep the money.", "effects": {"gold": 15, "piety": -4, "wits": 2}}
+     ]}
+  ],
+  "activities": [
+    {"id": "act_garden", "cat": "Mind & Body", "title": "Tend the herb garden", "icon": "🌿", "min_age": 10,
+     "outcomes": [
+       {"p": 0.15, "text": "You grow a herb that cures your aching joints. Possibly. It smells nice, anyway.", "effects": {"health": 5, "wits": 1}},
+       {"text": "Quiet hours among sage and rosemary. Your mind clears.", "effects": {"happiness": 3, "health": 1}}
+     ]},
+    {"id": "act_chess", "cat": "Mind & Body", "title": "Play chess", "icon": "♟️", "min_age": 10, "rank_min": 2,
+     "outcomes": [
+       {"p": 0.45, "mod": {"wits": 0.01}, "text": "Checkmate in twelve moves. Your opponent demands a rematch, then leaves in a sulk.", "effects": {"wits": 3, "happiness": 3}},
+       {"text": "You lose to a priest who plays like a general.", "effects": {"wits": 2}}
+     ]},
+    {"id": "act_charity_hospital", "cat": "Faith", "title": "Fund a hospital for the poor", "icon": "🏥", "min_age": 25, "rank_min": 4, "cost": 400, "cooldown": 10,
+     "outcomes": [{"text": "The Hospital of {house} opens its doors. The sick bless your name for generations.", "effects": {"piety": 12, "prestige": 12, "happiness": 5}}]},
+    {"id": "act_bard", "cat": "Leisure", "title": "Commission a song about yourself", "icon": "🎵", "min_age": 20, "rank_min": 3, "cost": 50, "cooldown": 4,
+     "outcomes": [
+       {"p": 0.25, "text": "The song is a hit! Every tavern in the kingdom is singing about you.", "effects": {"prestige": 12, "charm": 3, "happiness": 6}},
+       {"p": 0.2, "text": "The bard rhymes your name with 'goat'. The song is popular for all the wrong reasons.", "effects": {"prestige": -3, "happiness": -3}},
+       {"text": "A pleasant song. It's sung once at a feast and forgotten.", "effects": {"prestige": 3, "happiness": 2}}
+     ]},
+    {"id": "act_spar_heir", "cat": "Love & Family", "title": "Train your heir at arms", "icon": "🗡️", "min_age": 25, "req": {"has_child": true, "child_min_age": 8, "child_max_age": 20},
+     "text": "You take {child} to the training yard.",
+     "choices": [
+       {"text": "Go easy on them", "result": "{child} learns the basics and grows in confidence.", "effects": {"child_strength": 4, "child_happiness": 4, "happiness": 2}},
+       {"text": "Train them hard", "outcomes": [
+         {"p": 0.7, "text": "{child} is bruised, exhausted and noticeably better.", "effects": {"child_strength": 8, "child_happiness": -3}},
+         {"text": "{child} breaks an arm. The whole household is furious with you.", "effects": {"child_health": -15, "happiness": -5}}]}
+     ]},
+    {"id": "act_sermon", "cat": "Faith", "title": "Attend a long sermon", "icon": "⛪", "min_age": 8,
+     "outcomes": [
+       {"p": 0.3, "text": "You fall asleep and snore loudly during the most solemn part.", "effects": {"piety": 1, "charm": -1, "health": 1}},
+       {"text": "Three hours on the virtue of patience. You feel tested, and virtuous.", "effects": {"piety": 4, "happiness": -1}}
+     ]}
+  ]
+}

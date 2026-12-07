@@ -1,0 +1,43 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Icons for activities. Material icons render on every device, unlike newer emoji.
+const _icons = <String, IconData>{
+  'act_study': Icons.menu_book,
+  'act_play': Icons.water,
+  'act_train': Icons.sports_martial_arts,
+  'act_pray': Icons.church,
+  'act_rest': Icons.bed,
+  'act_fields': Icons.grass,
+  'act_trade': Icons.handyman,
+  'act_tavern': Icons.sports_bar,
+  'act_dice': Icons.casino,
+  'act_highdice': Icons.casino,
+  'act_poach': Icons.forest,
+  'act_physician': Icons.healing,
+  'act_court_physician': Icons.medical_services,
+  'act_supper': Icons.soup_kitchen,
+  'act_feast': Icons.restaurant,
+  'act_court': Icons.favorite_border,
+  'act_child': Icons.child_friendly,
+  'act_spouse': Icons.favorite,
+  'act_tutor': Icons.school,
+  'act_pilgrimage': Icons.hiking,
+  'act_alms': Icons.volunteer_activism,
+  'act_invest': Icons.sailing,
+  'act_bigvoyage': Icons.directions_boat,
+  'act_hunt': Icons.pets,
+  'act_tourney': Icons.emoji_events,
+  'act_library': Icons.local_library,
+  'act_build': Icons.castle,
+  'act_match': Icons.people,
+  'act_plot': Icons.visibility_off,
+  'act_freedom': Icons.lock_open,
+  'act_apprentice': Icons.construction,
+  'act_knighthood': Icons.shield,
+  'act_lordship': Icons.landscape,
+  'act_county': Icons.map,
+  'act_duchy': Icons.workspace_premium,
+  'act_throne': Icons.stars,
+};
+
+IconData activityIcon(String id) => _icons[id] ?? Icons.circle_outlined;

@@ -1,0 +1,129 @@
+{
+  "events": [
+    {"id": "youth_first_love", "min_age": 13, "max_age": 18, "once": true,
+     "text": "You can't stop thinking about a certain someone you see at the well every morning.",
+     "choices": [
+       {"text": "Write them a poem", "outcomes": [
+         {"p": 0.45, "mod": {"wits": 0.008, "charm": 0.006}, "text": "They read it, blush, and hold your hand at the harvest dance.", "effects": {"happiness": 10, "charm": 3}},
+         {"text": "They read it aloud to their friends. Everyone laughs. You wish to die.", "effects": {"happiness": -10, "wits": 2}}]},
+       {"text": "Carry their water bucket", "outcomes": [
+         {"p": 0.55, "mod": {"strength": 0.008}, "text": "A small kindness. A shy smile. Something begins.", "effects": {"happiness": 8, "charm": 2}},
+         {"text": "You trip and soak them. They are furious. And soaked.", "effects": {"happiness": -5}}]},
+       {"text": "Admire them from afar forever", "result": "Your love remains pure and entirely one-sided.", "effects": {"piety": 2, "happiness": -2}}
+     ]},
+    {"id": "youth_runaway", "min_age": 13, "max_age": 17, "once": true, "rank_max": 2,
+     "text": "A passing troupe of travelling players invites you to join them on the road.",
+     "choices": [
+       {"text": "Run away with them", "outcomes": [
+         {"p": 0.6, "text": "A wild year of plays, songs and sleeping under carts. You return home with stories and a lute.", "effects": {"charm": 7, "happiness": 8, "wits": 2}},
+         {"text": "They abandon you in a strange town without a penny. You walk home for a month.", "effects": {"health": -8, "happiness": -6, "strength": 3}}]},
+       {"text": "Stay with your family", "result": "You watch the wagons roll away and wonder.", "effects": {"piety": 2}}
+     ]},
+    {"id": "youth_squire", "min_age": 13, "max_age": 17, "rank_min": 2, "rank_max": 3, "once": true,
+     "text": "Sir Gerrit the Unbathed needs a squire. The smell is said to be survivable.",
+     "choices": [
+       {"text": "Become his squire", "result": "You learn the sword, the lance, and how to breathe through your mouth.", "effects": {"strength": 6, "prestige": 2, "flag": "was_squire"}},
+       {"text": "Decline politely", "result": "Sir Gerrit is offended and smells offended.", "effects": {"happiness": 1}}
+     ]},
+    {"id": "youth_drink", "min_age": 14, "max_age": 18, "once": true,
+     "text": "Your friends steal a cask of ale from the tavern and invite you to share it in the barn.",
+     "choices": [
+       {"text": "Drink with them", "outcomes": [
+         {"p": 0.6, "text": "A night of songs and terrible decisions. You wake up in a hayloft with a goat.", "effects": {"happiness": 6, "health": -2}},
+         {"text": "The tavern keeper finds you all. You are made to scrub his floors for a month.", "effects": {"happiness": -4, "gold": -3}}]},
+       {"text": "Refuse", "result": "Your friends call you a nun. You are a well-rested nun.", "effects": {"piety": 3, "health": 1}},
+       {"text": "Report them", "result": "The tavern keeper rewards you. Your friends do not.", "effects": {"gold": 5, "charm": -4}}
+     ]},
+    {"id": "youth_monastery", "min_age": 14, "max_age": 19, "once": true,
+     "text": "The Abbot of the Lantern Abbey visits. He says you have the makings of a fine monk or nun.",
+     "choices": [
+       {"text": "Spend a season at the abbey", "result": "Silence, scripture and very early mornings. You return wiser and calmer.", "effects": {"piety": 8, "wits": 4, "happiness": -2}},
+       {"text": "Politely refuse", "result": "The Abbot sighs and blesses you anyway.", "effects": {"piety": 1}},
+       {"text": "Ask if monks are allowed beer", "result": "They are. You are tempted. But no.", "effects": {"happiness": 2}}
+     ]},
+    {"id": "youth_tournament_watch", "min_age": 12, "max_age": 17, "weight": 6,
+     "text": "A great tourney comes to the county. Knights in painted armour fill the lists.",
+     "choices": [
+       {"text": "Sneak into the knights' tents", "outcomes": [
+         {"p": 0.5, "text": "A knight catches you and, laughing, lets you hold his sword.", "effects": {"strength": 2, "happiness": 7}},
+         {"text": "You are caught and thrown into a pile of horse manure.", "effects": {"happiness": -3, "charm": -1}}]},
+       {"text": "Bet on the underdog", "outcomes": [
+         {"p": 0.3, "text": "The underdog wins! You are rich, by your standards.", "effects": {"gold": 12, "happiness": 5}},
+         {"text": "The underdog loses spectacularly.", "effects": {"gold": -2}}]},
+       {"text": "Just watch and dream", "result": "One day, you think. One day.", "effects": {"happiness": 4}}
+     ]},
+    {"id": "youth_fight_brother", "min_age": 12, "max_age": 17, "weight": 5,
+     "text": "Your older cousin mocks you in front of the whole village feast.",
+     "choices": [
+       {"text": "Challenge him to wrestle", "outcomes": [
+         {"p": 0.4, "mod": {"strength": 0.012}, "text": "You pin him in the mud. The village cheers.", "effects": {"strength": 3, "happiness": 6, "charm": 2}},
+         {"text": "He pins you. In the mud. The village cheers anyway.", "effects": {"health": -4, "happiness": -5}}]},
+       {"text": "Answer with a better insult", "outcomes": [
+         {"p": 0.55, "mod": {"wits": 0.01}, "text": "Your insult is so good it becomes a local saying.", "effects": {"wits": 2, "charm": 3, "happiness": 5}},
+         {"text": "You stammer. He laughs harder.", "effects": {"happiness": -5}}]}
+     ]},
+    {"id": "youth_lord_notice", "min_age": 14, "max_age": 20, "rank_max": 2, "once": true,
+     "text": "{lord} rides through the village and notices you working.",
+     "choices": [
+       {"text": "Bow deeply", "result": "{lord} nods. Perhaps they will remember your face.", "effects": {"charm": 2, "flag": "lord_noticed"}},
+       {"text": "Keep working", "result": "{lord} does not notice you any further. Probably for the best.", "effects": {"strength": 1}},
+       {"text": "Ask for a job at the manor", "outcomes": [
+         {"p": 0.45, "mod": {"charm": 0.01}, "text": "{lord} laughs at your boldness and takes you on as a stable hand.", "effects": {"gold": 8, "charm": 2, "flag": "lord_noticed"}},
+         {"text": "{lord}'s steward has you whipped for insolence.", "effects": {"health": -6, "happiness": -5}}]}
+     ]},
+    {"id": "youth_secret", "min_age": 13, "max_age": 18, "once": true,
+     "text": "You overhear the reeve and the miller planning to cheat the village on grain weights.",
+     "choices": [
+       {"text": "Expose them at the village moot", "outcomes": [
+         {"p": 0.6, "mod": {"charm": 0.008}, "text": "The village believes you. The cheats are fined. You are a hero.", "effects": {"charm": 4, "prestige": 2, "happiness": 5}},
+         {"text": "Nobody believes a child. The reeve now hates you.", "effects": {"happiness": -5, "flag": "reeve_enemy"}}]},
+       {"text": "Blackmail them", "result": "They pay you a silver coin a month to keep quiet. Profitable, if not saintly.", "effects": {"gold": 12, "piety": -4, "wits": 2}},
+       {"text": "Keep quiet", "result": "Not your business. Not yet.", "effects": {}}
+     ]},
+    {"id": "youth_growth", "min_age": 13, "max_age": 16, "once": true,
+     "text": "You grow like a weed this year.",
+     "outcomes": [
+       {"p": 0.5, "text": "Taller, broader, stronger. Your old tunic doesn't fit at all.", "effects": {"strength": 5, "charm": 2}},
+       {"text": "Mostly in the nose, unfortunately. The rest will catch up.", "effects": {"strength": 2, "charm": -2}}
+     ]},
+    {"id": "youth_scholar", "min_age": 14, "max_age": 18, "req": {"wits_min": 55}, "once": true,
+     "text": "A travelling scholar is impressed by your quick mind and offers to take you to the university at Esterwyn.",
+     "choices": [
+       {"text": "Go", "cost": 20, "result": "Two years of lectures, debates and cheap wine. You return a learned person.", "effects": {"wits": 10, "charm": 2, "prestige": 2, "flag": "scholar"}},
+       {"text": "Stay home", "result": "Your family needs you. You wonder sometimes what might have been.", "effects": {"happiness": -2}}
+     ]},
+    {"id": "youth_dance", "min_age": 14, "max_age": 20, "weight": 6,
+     "text": "It is the night of the harvest dance.",
+     "choices": [
+       {"text": "Dance with everyone", "outcomes": [
+         {"p": 0.6, "mod": {"charm": 0.008}, "text": "You are the life of the dance. Three people ask after you the next day.", "effects": {"charm": 3, "happiness": 7}},
+         {"text": "You step on so many feet the fiddler stops playing.", "effects": {"charm": -2, "happiness": 2}}]},
+       {"text": "Stand by the wall looking mysterious", "result": "Someone thinks you look mysterious. Mostly you look cold.", "effects": {"charm": 1}},
+       {"text": "Eat all the pies", "result": "No regrets.", "effects": {"happiness": 5, "health": 1}}
+     ]},
+    {"id": "youth_parent_death", "min_age": 13, "max_age": 30, "once": true, "weight": 5, "req": {"not_flag": "mother_dead"},
+     "text": "Your mother, {mother}, takes to her bed and grows weaker each day.",
+     "outcomes": [
+       {"p": 0.5, "text": "She rallies by spring and is soon back to ordering everyone about.", "effects": {"happiness": 3}},
+       {"text": "{mother} dies with your hand in hers. Her last words are a reminder to eat properly.", "effects": {"happiness": -15, "piety": 2, "flag": "mother_dead"}}
+     ]},
+    {"id": "youth_mysterious_map", "min_age": 13, "max_age": 25, "once": true,
+     "text": "An old soldier dying in the tavern presses a crude map into your hand. 'Buried silver,' he whispers.",
+     "choices": [
+       {"text": "Dig for the treasure", "outcomes": [
+         {"p": 0.35, "mod": {"luck": 0.004}, "text": "Under the hanging oak, a rotted chest. Silver! The old soldier was telling the truth.", "effects": {"gold": 60, "happiness": 10}},
+         {"text": "You dig for three days and find a very old boot.", "effects": {"strength": 2, "happiness": -3}}]},
+       {"text": "Sell the map", "result": "A gullible merchant buys it for a few coins. Probably the smart play.", "effects": {"gold": 6, "wits": 1}}
+     ]},
+    {"id": "youth_poetry_contest", "min_age": 15, "max_age": 30, "req": {"wits_min": 40}, "weight": 5,
+     "text": "A poetry contest is held at the manor. The prize is a silver cup.",
+     "choices": [
+       {"text": "Enter with a love poem", "outcomes": [
+         {"p": 0.35, "mod": {"wits": 0.008, "charm": 0.006}, "text": "Your verses bring the hall to tears. The cup is yours.", "effects": {"gold": 20, "charm": 4, "prestige": 2}},
+         {"text": "You rhyme 'heart' with 'cart'. Twice.", "effects": {"charm": -1, "happiness": -2}}]},
+       {"text": "Enter with a rude poem about the steward", "outcomes": [
+         {"p": 0.5, "text": "The hall roars with laughter. The steward does not.", "effects": {"charm": 3, "happiness": 6}},
+         {"text": "The steward has you thrown out mid-verse.", "effects": {"happiness": -4}}]}
+     ]}
+  ]
+}
