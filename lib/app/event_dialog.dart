@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/i18n.dart';
 import '../game/engine.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -47,7 +48,7 @@ class _EventDialogState extends State<_EventDialog> {
   Widget build(BuildContext context) {
     final ev = widget.ev;
     final p = widget.store.state!.current;
-    final heading = widget.heading ?? (ev.def.activity ? Engine.fill(ev.def.title, ev.vars) : 'Age ${p.age}');
+    final heading = widget.heading ?? (ev.def.activity ? Engine.fill(ev.def.title, ev.vars) : tr('Age {n}', {'n': p.age}));
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -84,7 +85,7 @@ class _EventDialogState extends State<_EventDialog> {
 
   List<Widget> _choices(EventInstance ev) {
     if (ev.auto) {
-      return [FilledButton(onPressed: () => _choose(0), child: const Text('Continue'))];
+      return [FilledButton(onPressed: () => _choose(0), child: Text(tr('Continue')))];
     }
     return [
       for (final c in ev.choices)
@@ -98,10 +99,10 @@ class _EventDialogState extends State<_EventDialog> {
               children: [
                 Text(c.text, style: TextStyle(color: c.enabled ? Palette.ink : Palette.inkSoft.withValues(alpha: 0.6))),
                 if (!c.enabled && c.lockReason != null)
-                  Text('🔒 ${c.lockReason}',
+                  Text('🔒 ${c.lockReason}', // already translated by the engine
                       style: const TextStyle(fontSize: 13, color: Palette.crimson, fontStyle: FontStyle.italic)),
                 if (c.enabled && ev.def.choices[c.index].cost > 0)
-                  Text('Costs ${ev.def.choices[c.index].cost} gold',
+                  Text(tr('Costs {n} gold', {'n': ev.def.choices[c.index].cost}),
                       style: const TextStyle(fontSize: 13, color: Palette.gold, fontWeight: FontWeight.w600)),
               ],
             ),
@@ -141,12 +142,12 @@ class _EventDialogState extends State<_EventDialog> {
       ],
       if (died) ...[
         const SizedBox(height: 12),
-        const Text('☠  You have died.',
+        Text(tr('☠  You have died.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: displayFont, fontSize: 18, color: Palette.crimson, fontWeight: FontWeight.w700)),
       ],
       const SizedBox(height: 16),
-      FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Continue')),
+      FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(tr('Continue'))),
     ];
   }
 }
@@ -157,8 +158,11 @@ class _DeltaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final neg = text.startsWith('-') || text.endsWith('died') || text.endsWith('is gone');
-    final pos = text.startsWith('+') || text.startsWith('Rank') || text.startsWith('Married') || text.startsWith('Child');
+    // Chips are already translated; match the translated templates' fixed parts.
+    bool ends(String t) => text.endsWith(t.substring(t.indexOf('}') + 1));
+    bool starts(String t) => text.startsWith(t.substring(0, t.indexOf('{')));
+    final neg = text.startsWith('-') || ends(tr('{name} died')) || ends(tr('{name} is gone'));
+    final pos = text.startsWith('+') || starts(tr('Rank: {rank}')) || starts(tr('Married {name}')) || starts(tr('Child: {name}'));
     final color = neg ? Palette.crimson : (pos ? Palette.forest : Palette.inkSoft);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

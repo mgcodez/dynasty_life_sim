@@ -1,6 +1,7 @@
 import 'careers.dart';
 import 'content.dart';
 import 'estate.dart';
+import 'i18n.dart';
 import 'models.dart';
 import 'names.dart';
 import 'rng.dart';
@@ -106,16 +107,28 @@ class Engine {
       foundingRank: rank,
     );
     final e = Engine(content, state);
-    e._log('You are born ${person.sex == 'm' ? 'a son' : 'a daughter'} of House $house, '
-        'to ${person.fatherName} and ${person.motherName}, ${_rankArticle(rank)} in the kingdom of $kingdom.',
+    e._log(
+        tr(person.sex == 'm'
+                ? 'You are born a son of House {house}, to {father} and {mother}, {family} in the kingdom of {kingdom}.'
+                : 'You are born a daughter of House {house}, to {father} and {mother}, {family} in the kingdom of {kingdom}.',
+            {'house': house, 'father': person.fatherName, 'mother': person.motherName, 'family': tr(_rankArticle(rank)), 'kingdom': kingdom}),
         major: true);
     e._sync();
     return state;
   }
 
+  /// "...born to X and Y, {family} in the kingdom of Z" by starting rank.
+  static const rankFamilies = ['serfs', 'peasants', 'free townsfolk', 'a knightly family', 'lords', 'nobles', 'nobles', 'royalty'];
+
+  /// Natural death causes (stored in English; translated for display).
+  static const naturalCauses = [
+    'of old age', 'of illness', 'of the plague', 'of a failing heart', 'of a winter chill', 'of a childhood fever',
+    'of the coughing sickness', 'of a fever', 'of a festering wound', 'of the bloody flux', 'after a fall from a horse',
+    'of a bad oyster', 'of their wounds',
+  ];
+
   static String _rankArticle(int rank) {
-    const r = ['serfs', 'peasants', 'free townsfolk', 'a knightly family', 'lords', 'nobles', 'nobles', 'royalty'];
-    return r[rank];
+    return rankFamilies[rank];
   }
 
   static String _newMonarchName(Rng rng) => rng.chance(0.75)
@@ -197,26 +210,26 @@ class Engine {
     final w = s.world;
     if (w.war > 0) {
       w.war--;
-      if (w.war == 0) _log('The war with ${w.enemyKingdom} ends with an uneasy peace.');
+      if (w.war == 0) _log(tr('The war with {enemy} ends with an uneasy peace.', {'enemy': w.enemyKingdom}));
     } else if (rng.chance(Tuning.warStartChance)) {
       w.war = rng.range(2, 6);
-      _log('War! ${w.kingdom} and ${w.enemyKingdom} take up arms.', major: true);
+      _log(tr('War! {kingdom} and {enemy} take up arms.', {'kingdom': w.kingdom, 'enemy': w.enemyKingdom}), major: true);
     }
     if (w.plague > 0) {
       w.plague--;
-      if (w.plague == 0) _log('The plague finally burns itself out.');
+      if (w.plague == 0) _log(tr('The plague finally burns itself out.'));
     } else if (rng.chance(Tuning.plagueStartChance)) {
       w.plague = rng.range(1, 3);
-      _log('Plague sweeps through ${w.kingdom}. The bells toll day and night.', major: true);
+      _log(tr('Plague sweeps through {kingdom}. The bells toll day and night.', {'kingdom': w.kingdom}), major: true);
     }
     if (w.famine > 0) {
       w.famine--;
     } else if (rng.chance(Tuning.famineStartChance)) {
       w.famine = rng.range(1, 2);
-      _log('The harvest fails. Famine grips the land.', major: true);
+      _log(tr('The harvest fails. Famine grips the land.'), major: true);
     }
     if (p.rank == Tuning.rankKing) {
-      w.monarch = p.title;
+      w.monarch = p.titleEn;
       return;
     }
     w.monarchAge++;
@@ -224,7 +237,7 @@ class Engine {
       final old = w.monarch;
       w.monarch = _newMonarchName(rng);
       w.monarchAge = rng.range(16, 45);
-      _log('$old is dead. Long live ${w.monarch}!');
+      _log(fixRefs(tr('{old} is dead. Long live {monarch}!', {'old': trRef(old), 'monarch': trRef(w.monarch)})));
     }
   }
 
@@ -237,7 +250,12 @@ class Engine {
       if (rng.chance(risk)) {
         sp.alive = false;
         p.addStat('happiness', -20);
-        _log('Your ${sp.sex == 'm' ? 'husband' : 'wife'} ${sp.name} dies${s.world.plague > 0 ? ' of the plague' : ''}. You grieve.',
+        _log(
+            tr(
+                s.world.plague > 0
+                    ? (sp.sex == 'm' ? 'Your husband {name} dies of the plague. You grieve.' : 'Your wife {name} dies of the plague. You grieve.')
+                    : (sp.sex == 'm' ? 'Your husband {name} dies. You grieve.' : 'Your wife {name} dies. You grieve.'),
+                {'name': sp.name}),
             major: true);
       } else if (sp.age >= 45) {
         sp.stats['health'] = (sp.stats['health']! - Tuning.healthDecay(sp.age)).clamp(0, 100);
@@ -249,7 +267,12 @@ class Engine {
       if (rng.chance(risk * 0.8)) {
         c.alive = false;
         p.addStat('happiness', -18);
-        _log('Your ${c.sex == 'm' ? 'son' : 'daughter'} ${c.name} dies at ${c.age}${s.world.plague > 0 ? ' of the plague' : ' of a fever'}.',
+        _log(
+            tr(
+                s.world.plague > 0
+                    ? (c.sex == 'm' ? 'Your son {name} dies at {age} of the plague.' : 'Your daughter {name} dies at {age} of the plague.')
+                    : (c.sex == 'm' ? 'Your son {name} dies at {age} of a fever.' : 'Your daughter {name} dies at {age} of a fever.'),
+                {'name': c.name, 'age': c.age}),
             major: true);
       } else if (c.age < 18) {
         // Children grow into their potential.
@@ -350,7 +373,7 @@ class Engine {
     for (var i = 0; i < def.choices.length; i++) {
       final c = def.choices[i];
       var reason = lockReason(c.req);
-      if (reason == null && c.cost > s.gold) reason = 'Needs ${c.cost} gold';
+      if (reason == null && c.cost > s.gold) reason = tr('Needs {n} gold', {'n': c.cost});
       choices.add(ChoiceView(i, fill(c.text, vars), reason == null, reason));
     }
     return EventInstance(def, fill(def.text, vars), choices, vars, childIndex);
@@ -362,28 +385,29 @@ class Engine {
     return {
       'name': p.name,
       'title': p.title,
-      'house': 'House ${s.house}',
-      'rival': s.rivalHouse,
-      'lord': s.lordName,
-      'monarch': s.world.monarch,
+      'house': tr('House {name}', {'name': s.house}),
+      'rival': trTitled(s.rivalHouse),
+      'lord': trRef(s.lordName),
+      'monarch': trRef(s.world.monarch),
       'kingdom': s.world.kingdom,
       'enemy': s.world.enemyKingdom,
       'father': p.fatherName,
       'mother': p.motherName,
       'spouse': p.spouse?.name ?? '',
       'child': child?.name ?? '',
-      'child_son': child == null ? '' : (child.sex == 'm' ? 'son' : 'daughter'),
+      'child_son': child == null ? '' : tr(child.sex == 'm' ? 'son' : 'daughter'),
       'heir': heir?.name ?? '',
       'rank': p.rankName,
-      'spouse_word': p.spouse == null ? '' : (p.spouse!.sex == 'm' ? 'husband' : 'wife'),
+      'spouse_word': p.spouse == null ? '' : tr(p.spouse!.sex == 'm' ? 'husband' : 'wife'),
     };
   }
 
   /// An activity or decree title with its placeholders filled in.
   String titleOf(EventDef def) => fill(def.title, _vars(null));
 
+  /// Translates content text (English is the key) and fills its placeholders.
   static String fill(String text, Map<String, String> vars) =>
-      text.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => vars[m[1]] ?? m[0]!);
+      fixRefs(tr(text).replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => vars[m[1]] ?? m[0]!));
 
   /// Null when [req] is met, otherwise a short human-readable reason.
   String? lockReason(Map<String, dynamic> req) {
@@ -392,24 +416,24 @@ class Engine {
       final v = e.value;
       switch (k) {
         case 'gold_min':
-          if (s.gold < (v as num)) return 'Needs $v gold';
+          if (s.gold < (v as num)) return tr('Needs {n} gold', {'n': v});
         case 'gold_max':
-          if (s.gold > (v as num)) return 'Too wealthy';
+          if (s.gold > (v as num)) return tr('Too wealthy');
         case 'prestige_min':
-          if (s.prestige < (v as num)) return 'Needs $v prestige';
+          if (s.prestige < (v as num)) return tr('Needs {n} prestige', {'n': v});
         case 'married':
-          if (p.married != v) return v == true ? 'Must be married' : 'Must be unmarried';
+          if (p.married != v) return tr(v == true ? 'Must be married' : 'Must be unmarried');
         case 'has_child':
-          if (p.livingChildren.isNotEmpty != v) return v == true ? 'Needs a child' : 'Must be childless';
+          if (p.livingChildren.isNotEmpty != v) return tr(v == true ? 'Needs a child' : 'Must be childless');
         case 'fertile':
-          if (_fertile != v) return 'Not possible now';
+          if (_fertile != v) return tr('Not possible now');
         case 'flag':
           for (final f in (v is List ? v : [v])) {
-            if (!p.flags.contains(f)) return 'Not available';
+            if (!p.flags.contains(f)) return tr('Not available');
           }
         case 'not_flag':
           for (final f in (v is List ? v : [v])) {
-            if (p.flags.contains(f)) return 'Not available';
+            if (p.flags.contains(f)) return tr('Not available');
           }
         case 'world':
           final w = s.world;
@@ -422,49 +446,49 @@ class Engine {
           };
           if (!ok) {
             return switch (v) {
-              'war' => 'Only in time of war',
-              'plague' => 'Only during a plague',
-              'famine' => 'Only during a famine',
-              'peace' => 'Only in peacetime',
-              _ => 'Not now',
+              'war' => tr('Only in time of war'),
+              'plague' => tr('Only during a plague'),
+              'famine' => tr('Only during a famine'),
+              'peace' => tr('Only in peacetime'),
+              _ => tr('Not now'),
             };
           }
         case 'sex':
-          if (p.sex != v) return 'Not available';
+          if (p.sex != v) return tr('Not available');
         case 'rank_min':
-          if (p.rank < (v as num)) return 'Requires ${Tuning.ranks[v.toInt()]}';
+          if (p.rank < (v as num)) return tr('Requires {rank}', {'rank': tr(Tuning.ranks[v.toInt()])});
         case 'rank_max':
-          if (p.rank > (v as num)) return 'Beneath your station';
+          if (p.rank > (v as num)) return tr('Beneath your station');
         case 'age_min':
-          if (p.age < (v as num)) return 'Requires age $v';
+          if (p.age < (v as num)) return tr('Requires age {n}', {'n': v});
         case 'has_job':
-          if ((p.job != null) != v) return v == true ? 'Needs an occupation' : 'Must be without work';
+          if ((p.job != null) != v) return tr(v == true ? 'Needs an occupation' : 'Must be without work');
         case 'track':
-          if (p.job == null || jobById[p.job]?.track != v) return 'Not in your line of work';
+          if (p.job == null || jobById[p.job]?.track != v) return tr('Not in your line of work');
         case 'credential':
-          if (!p.credentials.contains(v)) return 'Requires ${credentialNames[v] ?? v}';
+          if (!p.credentials.contains(v)) return tr('Requires {rank}', {'rank': tr(credentialNames[v] ?? '$v')});
         case 'not_king':
-          if (p.rank == Tuning.rankKing) return 'Not for a monarch';
+          if (p.rank == Tuning.rankKing) return tr('Not for a monarch');
         case 'loyalty_min':
-          if (s.loyalty < (v as num)) return 'The lords will not stand for it';
+          if (s.loyalty < (v as num)) return tr('The lords will not stand for it');
         case 'loyalty_max':
-          if (s.loyalty > (v as num)) return 'Not now';
+          if (s.loyalty > (v as num)) return tr('Not now');
         case 'love_min':
-          if (s.love < (v as num)) return 'The people will not stand for it';
+          if (s.love < (v as num)) return tr('The people will not stand for it');
         case 'love_max':
-          if (s.love > (v as num)) return 'Not now';
+          if (s.love > (v as num)) return tr('Not now');
         case 'child_min_age':
         case 'child_max_age':
           final minA = (req['child_min_age'] as num?)?.toInt() ?? 0;
           final maxA = (req['child_max_age'] as num?)?.toInt() ?? 200;
-          if (!p.livingChildren.any((c) => c.age >= minA && c.age <= maxA)) return 'Needs a child of age';
+          if (!p.livingChildren.any((c) => c.age >= minA && c.age <= maxA)) return tr('Needs a child of age');
         default:
           if (k.endsWith('_min') || k.endsWith('_max')) {
             final stat = k.substring(0, k.length - 4);
             if (statKeys.contains(stat)) {
               final val = p.stats[stat]!;
-              if (k.endsWith('_min') && val < (v as num)) return 'Requires ${statLabels[stat]} $v';
-              if (k.endsWith('_max') && val > (v as num)) return 'Too much ${statLabels[stat]}';
+              if (k.endsWith('_min') && val < (v as num)) return tr('Requires {stat} {n}', {'stat': tr(statLabels[stat]!), 'n': v});
+              if (k.endsWith('_max') && val > (v as num)) return tr('Too much {stat}', {'stat': tr(statLabels[stat]!)});
             }
           }
       }
@@ -478,7 +502,7 @@ class Engine {
     // Gold may have changed since the event was shown; never go below zero.
     final paid = choice.cost > s.gold ? s.gold : choice.cost;
     s.gold -= paid;
-    final deltas = <String>[if (paid > 0) '-$paid Gold'];
+    final deltas = <String>[if (paid > 0) tr('{n} Gold', {'n': '-$paid'})];
     final outcome = _rollOutcome(choice.outcomes);
     final text = fill(outcome.text, ev.vars);
     final died = _apply(outcome.effects, ev, deltas);
@@ -523,7 +547,7 @@ class Engine {
         }
         p.addStat(k, gain);
         final d = p.stats[k]! - before;
-        if (d != 0) deltas.add('${sign(d)} ${statLabels[k]}');
+        if (d != 0) deltas.add('${sign(d)} ${tr(statLabels[k]!)}');
         continue;
       }
       if (k.startsWith('child_') && statKeys.contains(k.substring(6)) && ev?.childIndex != null) {
@@ -536,22 +560,22 @@ class Engine {
         case 'gold':
           final before = s.gold;
           s.gold = (s.gold + (v as num).toInt()).clamp(0, 1 << 40);
-          if (s.gold != before) deltas.add('${sign(s.gold - before)} Gold');
+          if (s.gold != before) deltas.add(tr('{n} Gold', {'n': sign(s.gold - before)}));
         case 'gold_pct':
           final d = (s.gold * (v as num)).round();
           s.gold = (s.gold + d).clamp(0, 1 << 40);
-          if (d != 0) deltas.add('${sign(d)} Gold');
+          if (d != 0) deltas.add(tr('{n} Gold', {'n': sign(d)}));
         case 'prestige':
           s.prestige = (s.prestige + (v as num).toInt()).clamp(0, 1 << 30);
-          deltas.add('${sign(v.toInt())} Prestige');
+          deltas.add(tr('{n} Prestige', {'n': sign(v.toInt())}));
         case 'rank':
           final before = p.rank;
           p.rank = (p.rank + (v as num).toInt()).clamp(0, Tuning.rankKing);
           if (p.rank != before) {
-            deltas.add('Rank: ${p.rankTitle}');
+            deltas.add(tr('Rank: {rank}', {'rank': trRank(p.rankTitle, p.sex)}));
             if (p.rank == Tuning.rankKing) {
               // A new reign: the realm takes the measure of its monarch.
-              s.world.monarch = p.title;
+              s.world.monarch = p.titleEn;
               s.loyalty = Tuning.reignStart;
               s.love = Tuning.reignStart;
             } else if (before == Tuning.rankKing) {
@@ -572,7 +596,7 @@ class Engine {
           final old = s.rivalHouse;
           final pool = Names.rivalHouses.map((h) => 'House $h').where((h) => h != old && h != 'House ${s.house}').toList();
           s.rivalHouse = rng.pick(pool);
-          deltas.add('New rival: ${s.rivalHouse}');
+          deltas.add(tr('New rival: {house}', {'house': trTitled(s.rivalHouse)}));
         case 'flag':
           for (final f in (v is List ? v : [v])) {
             p.flags.add(f as String);
@@ -583,27 +607,27 @@ class Engine {
           }
         case 'marry':
           if (!p.married) _marry();
-          deltas.add('Married ${p.spouse!.name}');
+          deltas.add(tr('Married {name}', {'name': p.spouse!.name}));
         case 'birth':
           if (_fertile) {
             final c = _birth();
-            deltas.add('Child: ${c.name}');
+            deltas.add(tr('Child: {name}', {'name': c.name}));
           }
         case 'spouse_dies':
           if (p.married) {
             p.spouse!.alive = false;
-            deltas.add('${p.spouse!.name} died');
+            deltas.add(tr('{name} died', {'name': p.spouse!.name}));
           }
         case 'spouse_leaves':
           if (p.married) {
-            deltas.add('${p.spouse!.name} is gone');
+            deltas.add(tr('{name} is gone', {'name': p.spouse!.name}));
             p.spouse = null;
           }
         case 'child_dies':
           if (ev?.childIndex != null) {
             final c = p.children[ev!.childIndex!];
             c.alive = false;
-            deltas.add('${c.name} died');
+            deltas.add(tr('{name} died', {'name': c.name}));
           }
         case 'epithet':
           p.epithetHints.add(v as String);
@@ -624,12 +648,12 @@ class Engine {
           }
         case 'lose_job':
           if (p.job != null) {
-            deltas.add('Lost job: ${jobById[p.job]?.title ?? p.job}');
+            deltas.add(tr('Lost job: {job}', {'job': tr(jobById[p.job]?.title ?? '${p.job}')}));
             p.job = null;
           }
         case 'credential':
           p.credentials.add(v as String);
-          deltas.add('Learned: ${credentialNames[v] ?? v}');
+          deltas.add(tr('Learned: {what}', {'what': tr(credentialNames[v] ?? v)}));
         case 'luck':
           p.luck = (p.luck + (v as num).toInt()).clamp(0, 100);
         case 'death':
@@ -682,7 +706,9 @@ class Engine {
     child.bond = rng.range(72, 90);
     p.children.add(child);
     p.addStat('happiness', 8);
-    _log('${sex == 'm' ? 'A son' : 'A daughter'}, $name, is born to you and ${p.spouse?.name ?? 'your spouse'}.',
+    _log(
+        tr(sex == 'm' ? 'A son, {name}, is born to you and {spouse}.' : 'A daughter, {name}, is born to you and {spouse}.',
+            {'name': name, 'spouse': p.spouse?.name ?? tr('your spouse')}),
         major: true);
     return child;
   }
@@ -705,10 +731,10 @@ class Engine {
       final last = p.cooldowns[a.id];
       final cd = a.cooldown ?? 1; // by default each activity once per year
       if (reason == null && last != null && p.age - last < cd) {
-        reason = cd == 1 ? 'Done this year' : 'Again in ${cd - (p.age - last)} yr';
+        reason = cd == 1 ? tr('Done this year') : tr('Again in {n} yr', {'n': cd - (p.age - last)});
       }
-      if (reason == null && a.auto && a.choices.first.cost > s.gold) reason = 'Needs ${a.choices.first.cost} gold';
-      if (reason == null && s.actionsLeft <= 0) reason = 'No actions left this year';
+      if (reason == null && a.auto && a.choices.first.cost > s.gold) reason = tr('Needs {n} gold', {'n': a.choices.first.cost});
+      if (reason == null && s.actionsLeft <= 0) reason = tr('No actions left this year');
       out.add(ActivityView(a, reason == null, reason));
     }
     return out;
@@ -749,7 +775,7 @@ class Engine {
       deeds: lifeHighlights(),
       job: p.job == null ? null : jobById[p.job]?.title,
     ));
-    _log('${p.title} dies $cause, aged ${p.age}.', major: true);
+    _log(tr('{title} dies {cause}, aged {age}.', {'title': p.title, 'cause': trCause(cause), 'age': p.age}), major: true);
     if (heirs().isEmpty && !canCallCousin) s.dynastyOver = true;
     _sync();
   }
@@ -817,7 +843,7 @@ class Engine {
     p.rank = rank;
     p.startRank = rank;
     p.flags.addAll(['father_dead', 'mother_dead']);
-    _log('With no children to inherit, a distant cousin claims the name of House ${s.house}. Lesser lords mock the house\'s fall.',
+    _log(tr("With no children to inherit, a distant cousin claims the name of House {house}. Lesser lords mock the house's fall.", {'house': s.house}),
         major: true);
     _sync();
   }
@@ -837,24 +863,26 @@ class Engine {
       stats: Map<String, int>.from(heir.stats)..['happiness'] = (heir.stats['happiness']! - 10).clamp(0, 100),
       luck: rng.range(10, 90),
       rank: old.rank,
-      fatherName: old.sex == 'm' ? old.name : (old.spouse?.name ?? 'an unknown man'),
-      motherName: old.sex == 'f' ? old.name : (old.spouse?.name ?? 'an unknown woman'),
+      fatherName: old.sex == 'm' ? old.name : (old.spouse?.name ?? tr('an unknown man')),
+      motherName: old.sex == 'f' ? old.name : (old.spouse?.name ?? tr('an unknown woman')),
     );
     next.flags.add(old.sex == 'm' ? 'father_dead' : 'mother_dead');
     if (old.spouse == null || !old.spouse!.alive) next.flags.add(old.sex == 'm' ? 'mother_dead' : 'father_dead');
     s.current = next;
     s.dynastyOver = false;
     final ancestor = s.ancestors.isNotEmpty ? s.ancestors.last : null;
-    _log('You inherit the leadership of House ${s.house} from ${old.title}${ancestor == null ? '' : ' ${ancestor.epithet}'}.',
+    _log(
+        tr('You inherit the leadership of House {house} from {who}.',
+            {'house': s.house, 'who': ancestor == null ? old.title : '${old.title} ${trEpithet(ancestor.epithet, ancestor.sex)}'}),
         major: true);
     if (siblings > 0 && old.rank >= 3) s.followups.add('inheritance_dispute');
     if (heir.age < Tuning.adultAge) s.followups.add('regency');
     if (heir.bond >= 75) {
       next.addStat('happiness', 10);
-      _log('Your parent\'s love stays with you. You face the world with a full heart.');
+      _log(tr("Your parent's love stays with you. You face the world with a full heart."));
     } else if (heir.bond < 30) {
       next.addStat('happiness', -8);
-      _log('Your parent was a stranger to you. You feel little grief, and that troubles you.');
+      _log(tr('Your parent was a stranger to you. You feel little grief, and that troubles you.'));
     }
     s.actionsLeft = actionsPerYear;
     _sync();
@@ -904,11 +932,11 @@ class Engine {
 
   /// Null when [item] can be bought now, otherwise why not.
   String? estateBuyBlock(EstateItem item) {
-    if (!p.alive) return 'Not now';
-    if (p.age < Tuning.adultAge) return 'Too young to own property';
-    if (p.rank < item.rankMin) return 'Requires ${Tuning.ranks[item.rankMin]}';
-    if (owned(item.id) >= item.max) return item.max == 1 ? 'Already owned' : 'Own the most allowed';
-    if (s.gold < item.cost) return 'Needs ${item.cost} gold';
+    if (!p.alive) return tr('Not now');
+    if (p.age < Tuning.adultAge) return tr('Too young to own property');
+    if (p.rank < item.rankMin) return tr('Requires {rank}', {'rank': tr(Tuning.ranks[item.rankMin])});
+    if (owned(item.id) >= item.max) return tr(item.max == 1 ? 'Already owned' : 'Own the most allowed');
+    if (s.gold < item.cost) return tr('Needs {n} gold', {'n': item.cost});
     return null;
   }
 
@@ -918,11 +946,13 @@ class Engine {
     if (block != null) return OutcomeResult(block, const [], false);
     s.gold -= item.cost;
     s.estate[id] = owned(id) + 1;
-    final deltas = <String>['-${item.cost} Gold'];
+    final deltas = <String>[tr('{n} Gold', {'n': '-${item.cost}'})];
     _apply(item.onBuy, null, deltas);
-    if (item.incomePerYear > 0) deltas.add('+${item.incomePerYear} gold/yr');
-    if (item.prestigePerYear > 0) deltas.add('+${item.prestigePerYear} prestige/yr');
-    final text = item.property ? 'You buy a ${item.name.toLowerCase()}. ${item.description}' : 'You acquire ${_article(item.name)}. ${item.description}';
+    if (item.incomePerYear > 0) deltas.add(tr('+{n} gold/yr', {'n': item.incomePerYear}));
+    if (item.prestigePerYear > 0) deltas.add(tr('+{n} prestige/yr', {'n': item.prestigePerYear}));
+    final text = item.property
+        ? tr('You buy a {item}. {desc}', {'item': _lc(item.name), 'desc': tr(item.description)})
+        : tr('You acquire {item}. {desc}', {'item': _a(item.name), 'desc': tr(item.description)});
     _log(text, major: item.cost >= 1000);
     _sync();
     return OutcomeResult(text, deltas, false);
@@ -930,7 +960,7 @@ class Engine {
 
   OutcomeResult sellEstate(String id) {
     final item = estateById[id]!;
-    if (owned(id) <= 0) return OutcomeResult('You do not own that.', const [], false);
+    if (owned(id) <= 0) return OutcomeResult(tr('You do not own that.'), const [], false);
     final n = owned(id) - 1;
     if (n == 0) {
       s.estate.remove(id);
@@ -938,11 +968,16 @@ class Engine {
       s.estate[id] = n;
     }
     s.gold += item.sellPrice;
-    final text = 'You sell the ${item.name.toLowerCase()} for ${item.sellPrice} gold.';
+    final text = tr('You sell the {item} for {n} gold.', {'item': _lc(item.name), 'n': item.sellPrice});
     _log(text);
     _sync();
-    return OutcomeResult(text, ['+${item.sellPrice} Gold'], false);
+    return OutcomeResult(text, [tr('{n} Gold', {'n': '+${item.sellPrice}'})], false);
   }
+
+  /// A job/estate/rank name as it sits mid-sentence: English adds "a"/"an" and
+  /// lowercases; other languages use the translated name as-is.
+  static String _a(String name) => I18n.lang == 'en' ? _article(name) : tr(name);
+  static String _lc(String name) => I18n.lang == 'en' ? name.toLowerCase() : tr(name);
 
   static String _article(String name) {
     final lower = name.toLowerCase();
@@ -957,31 +992,32 @@ class Engine {
   List<InteractionView> interactionsFor(Relative r) {
     final out = <InteractionView>[];
     final usedThisYear = r.lastInteractionYear == s.year;
-    final busy = usedThisYear ? 'Already spent time together this year' : null;
+    final busy = usedThisYear ? tr('Already spent time together this year') : null;
     final adultPlayer = p.age >= 14;
     void add(String id, String label, {String? block}) =>
         out.add(InteractionView(id, label, (busy ?? block) == null, busy ?? block));
     if (!r.alive || !p.alive) return out;
-    add('time', r.age < 6 ? 'Play together' : 'Spend time together');
-    add('gift', 'Give a gift ($giftCost gold)', block: !adultPlayer ? 'Too young' : (s.gold < giftCost ? 'Needs $giftCost gold' : null));
-    if (r.age >= 6) add('talk', 'Have a heart-to-heart');
+    add('time', tr(r.age < 6 ? 'Play together' : 'Spend time together'));
+    add('gift', tr('Give a gift ({n} gold)', {'n': giftCost}),
+        block: !adultPlayer ? tr('Too young') : (s.gold < giftCost ? tr('Needs {n} gold', {'n': giftCost}) : null));
+    if (r.age >= 6) add('talk', tr('Have a heart-to-heart'));
     if (r.age >= 16) {
-      add('money', 'Ask for money', block: !adultPlayer ? 'Too young' : null);
-      add('argue', 'Air your grievances');
+      add('money', tr('Ask for money'), block: !adultPlayer ? tr('Too young') : null);
+      add('argue', tr('Air your grievances'));
     }
     return out;
   }
 
   OutcomeResult interact(Relative r, String id) {
     final allowed = interactionsFor(r).where((i) => i.id == id && i.enabled);
-    if (allowed.isEmpty) return OutcomeResult('Not now.', const [], false);
+    if (allowed.isEmpty) return OutcomeResult(tr('Not now.'), const [], false);
     r.lastInteractionYear = s.year;
     final deltas = <String>[];
     void bond(int d) {
       final before = r.bond;
       r.bond = (r.bond + d).clamp(0, 100);
       final diff = r.bond - before;
-      if (diff != 0) deltas.add('${diff > 0 ? '+' : ''}$diff Bond');
+      if (diff != 0) deltas.add(tr('{n} Bond', {'n': '${diff > 0 ? '+' : ''}$diff'}));
     }
 
     String text;
@@ -992,51 +1028,51 @@ class Engine {
         bond(rng.range(7, 12));
         _apply({'happiness': 3}, null, deltas);
         text = young
-            ? rng.pick(['You and $n build a tower of blocks. $n knocks it over, shrieking with joy.',
-                'You carry $n on your shoulders to see the geese. $n names every one of them.'])
-            : rng.pick(['You and $n walk by the river until the sun goes down.',
-                'You spend an afternoon with $n at the fair. Honey cakes are eaten. Laughter is had.',
-                'You and $n sit by the fire and talk about nothing in particular. It is perfect.']);
+            ? tr(rng.pick(['You and {n} build a tower of blocks. {n} knocks it over, shrieking with joy.',
+                'You carry {n} on your shoulders to see the geese. {n} names every one of them.']), {'n': n})
+            : tr(rng.pick(['You and {n} walk by the river until the sun goes down.',
+                'You spend an afternoon with {n} at the fair. Honey cakes are eaten. Laughter is had.',
+                'You and {n} sit by the fire and talk about nothing in particular. It is perfect.']), {'n': n});
       case 'gift':
         s.gold -= giftCost;
-        deltas.add('-$giftCost Gold');
+        deltas.add(tr('{n} Gold', {'n': '-$giftCost'}));
         bond(rng.range(12, 18));
         _apply({'happiness': 1}, null, deltas);
         text = young
-            ? 'You give $n a carved wooden horse. It is never put down again.'
-            : rng.pick(['You give $n a silver brooch. They wear it every day after.',
-                'You surprise $n with a fine new cloak. They pretend not to cry.',
-                'You give $n a book of ballads. They read it aloud to everyone, badly.']);
+            ? tr('You give {n} a carved wooden horse. It is never put down again.', {'n': n})
+            : tr(rng.pick(['You give {n} a silver brooch. They wear it every day after.',
+                'You surprise {n} with a fine new cloak. They pretend not to cry.',
+                'You give {n} a book of ballads. They read it aloud to everyone, badly.']), {'n': n});
       case 'talk':
         final chance = (0.55 + (r.bond - 50) * 0.006 + (p.stats['charm']! - 50) * 0.004).clamp(0.15, 0.95);
         if (rng.chance(chance)) {
           bond(rng.range(5, 9));
           _apply({'wits': 1, 'happiness': 2}, null, deltas);
-          text = rng.pick(['A long heart-to-heart with $n. You understand each other better now.',
-              '$n confides a secret fear. You listen. Something between you mends.']);
+          text = tr(rng.pick(['A long heart-to-heart with {n}. You understand each other better now.',
+              '{n} confides a secret fear. You listen. Something between you mends.']), {'n': n});
         } else {
           bond(-rng.range(4, 8));
           _apply({'happiness': -2}, null, deltas);
-          text = rng.pick(['Your talk with $n turns into an argument about the goat. It is always the goat.',
-              '$n says you never listen. You were not listening, so you are not sure.']);
+          text = tr(rng.pick(['Your talk with {n} turns into an argument about the goat. It is always the goat.',
+              '{n} says you never listen. You were not listening, so you are not sure.']), {'n': n});
         }
       case 'money':
         final chance = (r.bond / 130).clamp(0.1, 0.8);
         if (rng.chance(chance)) {
           final amount = (Tuning.incomeByRank[p.rank] * 0.5).round().clamp(5, 3000);
           s.gold += amount;
-          deltas.add('+$amount Gold');
+          deltas.add(tr('{n} Gold', {'n': '+$amount'}));
           bond(-6);
-          text = '$n sighs and hands over a purse. "Don\'t spend it all on dice."';
+          text = tr('{n} sighs and hands over a purse. "Don\'t spend it all on dice."', {'n': n});
         } else {
           bond(-8);
-          text = '$n refuses. "Ask your rich friends," they say, coldly.';
+          text = tr('{n} refuses. "Ask your rich friends," they say, coldly.', {'n': n});
         }
       default: // argue
         bond(-rng.range(12, 18));
         _apply({'happiness': 2}, null, deltas);
-        text = rng.pick(['You tell $n every single thing that has annoyed you for years. You feel lighter. They do not.',
-            'A shouting match with $n. The dog hides under the table.']);
+        text = tr(rng.pick(['You tell {n} every single thing that has annoyed you for years. You feel lighter. They do not.',
+            'A shouting match with {n}. The dog hides under the table.']), {'n': n});
     }
     _log(text);
     _sync();
@@ -1053,7 +1089,7 @@ class Engine {
     if (sp != null && sp.alive && sp.bond < 15 && rng.chance(0.25)) {
       p.spouse = null;
       p.addStat('happiness', -15);
-      _log('${sp.name} has had enough. They pack their things and leave you for good.', major: true);
+      _log(tr('{name} has had enough. They pack their things and leave you for good.', {'name': sp.name}), major: true);
     }
     if (family.isNotEmpty) {
       final avg = family.fold(0, (a, r) => a + r.bond) / family.length;
@@ -1068,22 +1104,22 @@ class Engine {
 
   /// Null if [j] is open to the player right now (ignoring the ladder rule).
   String? jobRequirementBlock(Job j) {
-    if (p.age < j.minAge) return 'Requires age ${j.minAge}';
-    if (p.rank < j.rankMin) return 'Requires ${Tuning.ranks[j.rankMin]}';
-    if (p.rank > j.rankMax) return 'Beneath your station';
-    if (j.credential != null && !p.credentials.contains(j.credential)) return 'Requires ${credentialNames[j.credential]}';
-    if (p.stats[j.stat]! < j.statMin) return 'Requires ${statLabels[j.stat]} ${j.statMin}';
+    if (p.age < j.minAge) return tr('Requires age {n}', {'n': j.minAge});
+    if (p.rank < j.rankMin) return tr('Requires {rank}', {'rank': tr(Tuning.ranks[j.rankMin])});
+    if (p.rank > j.rankMax) return tr('Beneath your station');
+    if (j.credential != null && !p.credentials.contains(j.credential)) return tr('Requires {rank}', {'rank': tr(credentialNames[j.credential]!)});
+    if (p.stats[j.stat]! < j.statMin) return tr('Requires {stat} {n}', {'stat': tr(statLabels[j.stat]!), 'n': j.statMin});
     return null;
   }
 
   /// Null if the player may apply for [j] this year.
   String? jobApplyBlock(Job j) {
-    if (p.job == j.id) return 'Your current job';
-    if (j.level > 1) return 'Earned by promotion';
-    if (p.age < 16 && p.enrolled != null) return 'Finish your schooling first';
+    if (p.job == j.id) return tr('Your current job');
+    if (j.level > 1) return tr('Earned by promotion');
+    if (p.age < 16 && p.enrolled != null) return tr('Finish your schooling first');
     final req = jobRequirementBlock(j);
     if (req != null) return req;
-    if (careerActionUsed) return 'Already made a career move this year';
+    if (careerActionUsed) return tr('Already made a career move this year');
     return null;
   }
 
@@ -1099,18 +1135,20 @@ class Engine {
       p.jobYears = 0;
       p.jobPerformance = 50;
       p.addStat('happiness', 5);
-      final text = old == null ? 'You are taken on as ${_article(j.title)}. ${j.description}' : 'You leave your post as ${_article(old.title)} to become ${_article(j.title)}.';
+      final text = old == null
+        ? tr('You are taken on as {job}. {desc}', {'job': _a(j.title), 'desc': tr(j.description)})
+        : tr('You leave your post as {old} to become {job}.', {'old': _a(old.title), 'job': _a(j.title)});
       _log(text, major: true);
       _sync();
-      return OutcomeResult(text, ['New job: ${j.title}', '+${j.salary} gold/yr'], false);
+      return OutcomeResult(text, [tr('New job: {job}', {'job': tr(j.title)}), tr('+{n} gold/yr', {'n': j.salary})], false);
     }
     p.addStat('happiness', -3);
     final text = rng.pick([
-      'They hire someone else: the master\'s nephew, naturally.',
-      'You stammer through the interview and are shown the door.',
-      '"We\'ll send word," they say. They do not send word.',
+      tr("They hire someone else: the master's nephew, naturally."),
+      tr('You stammer through the interview and are shown the door.'),
+      tr('"We\'ll send word," they say. They do not send word.'),
     ]);
-    _log('You apply to be ${_article(j.title)}. $text');
+    _log(tr('You apply to be {job}. {text}', {'job': _a(j.title), 'text': text}));
     _sync();
     return OutcomeResult(text, ['-3 Happiness'], false);
   }
@@ -1120,31 +1158,31 @@ class Engine {
     final out = <InteractionView>[];
     final j = p.job == null ? null : jobById[p.job];
     if (j == null || !p.alive) return out;
-    final used = careerActionUsed ? 'Already made a career move this year' : null;
-    out.add(InteractionView('work_hard', 'Work hard', used == null, used));
+    final used = careerActionUsed ? tr('Already made a career move this year') : null;
+    out.add(InteractionView('work_hard', tr('Work hard'), used == null, used));
     final next = nextJobInTrack(j);
     if (next != null) {
       final block = used ??
-          (p.jobYears < 2 ? 'Serve at least 2 years first' : null) ??
+          (p.jobYears < 2 ? tr('Serve at least 2 years first') : null) ??
           jobRequirementBlock(next);
-      out.add(InteractionView('promotion', 'Seek promotion to ${next.title}', block == null, block));
+      out.add(InteractionView('promotion', tr('Seek promotion to {job}', {'job': tr(next.title)}), block == null, block));
     }
-    out.add(InteractionView('raise', 'Ask for a raise', used == null, used));
-    out.add(InteractionView('slack', 'Slack off', used == null, used));
-    out.add(InteractionView(p.age >= 55 ? 'retire' : 'quit', p.age >= 55 ? 'Retire' : 'Quit your job', true, null));
+    out.add(InteractionView('raise', tr('Ask for a raise'), used == null, used));
+    out.add(InteractionView('slack', tr('Slack off'), used == null, used));
+    out.add(InteractionView(p.age >= 55 ? 'retire' : 'quit', tr(p.age >= 55 ? 'Retire' : 'Quit your job'), true, null));
     return out;
   }
 
   OutcomeResult careerAction(String id) {
     final allowed = careerActions().where((a) => a.id == id && a.enabled);
-    if (allowed.isEmpty) return OutcomeResult('Not now.', const [], false);
+    if (allowed.isEmpty) return OutcomeResult(tr('Not now.'), const [], false);
     final j = jobById[p.job]!;
     final deltas = <String>[];
     void perf(int d) {
       final before = p.jobPerformance;
       p.jobPerformance = (p.jobPerformance + d).clamp(0, 100);
       final diff = p.jobPerformance - before;
-      if (diff != 0) deltas.add('${diff > 0 ? '+' : ''}$diff Performance');
+      if (diff != 0) deltas.add(tr('{n} Performance', {'n': '${diff > 0 ? '+' : ''}$diff'}));
     }
 
     String text;
@@ -1155,17 +1193,17 @@ class Engine {
         perf(rng.range(10, 16));
         _apply({'health': -2, 'happiness': -1}, null, deltas);
         text = rng.pick([
-          'You are first in and last out every day. People notice.',
-          'You throw yourself into the work. Your back aches; your reputation grows.',
-          'You do the work of two and complain about it to no one. Mostly.',
+          tr('You are first in and last out every day. People notice.'),
+          tr('You throw yourself into the work. Your back aches; your reputation grows.'),
+          tr('You do the work of two and complain about it to no one. Mostly.'),
         ]);
       case 'slack':
         p.lastCareerYear = s.year;
         perf(-rng.range(8, 14));
         _apply({'happiness': 4, 'health': 1}, null, deltas);
         text = rng.pick([
-          'Long lunches, short days. Life is good, for now.',
-          'You discover that nobody checks the storeroom after noon. You have a lovely nap.',
+          tr('Long lunches, short days. Life is good, for now.'),
+          tr('You discover that nobody checks the storeroom after noon. You have a lovely nap.'),
         ]);
       case 'raise':
         p.lastCareerYear = s.year;
@@ -1173,13 +1211,13 @@ class Engine {
         if (rng.chance(chance)) {
           final bonus = (j.salary * 0.6).round().clamp(2, 5000);
           s.gold += bonus;
-          deltas.add('+$bonus Gold');
+          deltas.add(tr('{n} Gold', {'n': '+$bonus'}));
           perf(2);
-          text = 'Your employer grumbles, then pays you a handsome bonus.';
+          text = tr('Your employer grumbles, then pays you a handsome bonus.');
         } else {
           perf(-4);
           _apply({'happiness': -3}, null, deltas);
-          text = '"A raise? In THIS economy?" You leave empty-handed.';
+          text = tr('"A raise? In THIS economy?" You leave empty-handed.');
         }
       case 'promotion':
         p.lastCareerYear = s.year;
@@ -1187,23 +1225,23 @@ class Engine {
         final chance = ((p.jobPerformance - 40) / 70 + (p.stats[next.stat]! - 50) * 0.006).clamp(0.05, 0.9);
         if (rng.chance(chance)) {
           _promote(next, deltas);
-          text = 'You are promoted to ${next.title}! ${next.description}';
+          text = tr('You are promoted to {job}! {desc}', {'job': tr(next.title), 'desc': tr(next.description)});
           major = true;
         } else {
           perf(-5);
           _apply({'happiness': -3}, null, deltas);
-          text = 'The post goes to someone else. "Next year, perhaps."';
+          text = tr('The post goes to someone else. "Next year, perhaps."');
         }
       case 'retire':
         p.job = null;
         p.flags.add('retired');
         _apply({'happiness': 6}, null, deltas);
-        text = 'You hang up your tools and retire. Mornings are yours again.';
+        text = tr('You hang up your tools and retire. Mornings are yours again.');
         major = true;
       default: // quit
         p.job = null;
         _apply({'happiness': 2}, null, deltas);
-        text = 'You quit your post as ${_article(j.title)}. Freedom tastes of uncertainty.';
+        text = tr('You quit your post as {job}. Freedom tastes of uncertainty.', {'job': _a(j.title)});
         major = true;
     }
     _log(text, major: major);
@@ -1216,7 +1254,7 @@ class Engine {
     p.jobYears = 0;
     p.jobPerformance = 55;
     _apply({'happiness': 8, 'prestige': 2}, null, deltas);
-    deltas.add('New job: ${next.title}');
+    deltas.add(tr('New job: {job}', {'job': tr(next.title)}));
   }
 
   /// Schools the player could enrol in now (with a reason if not).
@@ -1227,17 +1265,17 @@ class Engine {
       if (p.age > pr.maxAge) continue;
       String? block;
       if (p.enrolled != null) {
-        block = p.enrolled == pr.id ? 'Currently enrolled' : 'Already studying';
+        block = tr(p.enrolled == pr.id ? 'Currently enrolled' : 'Already studying');
       } else if (p.age < pr.minAge) {
-        block = 'From age ${pr.minAge}';
+        block = tr('From age {n}', {'n': pr.minAge});
       } else if (p.rank < pr.rankMin) {
-        block = 'Requires ${Tuning.ranks[pr.rankMin]}';
+        block = tr('Requires {rank}', {'rank': tr(Tuning.ranks[pr.rankMin])});
       } else if (pr.requires != null && !p.credentials.contains(pr.requires)) {
-        block = 'Requires ${credentialNames[pr.requires]}';
+        block = tr('Requires {rank}', {'rank': tr(credentialNames[pr.requires]!)});
       } else if (p.stats[pr.statReq]! < pr.statMin) {
-        block = 'Requires ${statLabels[pr.statReq]} ${pr.statMin}';
+        block = tr('Requires {stat} {n}', {'stat': tr(statLabels[pr.statReq]!), 'n': pr.statMin});
       } else if (s.gold < pr.costPerYear) {
-        block = 'Needs ${pr.costPerYear} gold';
+        block = tr('Needs {n} gold', {'n': pr.costPerYear});
       }
       out.add((pr, block));
     }
@@ -1246,25 +1284,25 @@ class Engine {
 
   OutcomeResult enrol(String id) {
     final opt = schoolOptions().where((o) => o.$1.id == id);
-    if (opt.isEmpty || opt.first.$2 != null) return OutcomeResult(opt.isEmpty ? 'Not available.' : opt.first.$2!, const [], false);
+    if (opt.isEmpty || opt.first.$2 != null) return OutcomeResult(opt.isEmpty ? tr('Not available.') : opt.first.$2!, const [], false);
     final pr = opt.first.$1;
     p.enrolled = id;
     p.enrollYearsLeft = pr.years;
     p.flags.add('studying');
-    final text = 'You enrol at the ${pr.name.toLowerCase()}. ${pr.description}';
+    final text = tr('You enrol at the {school}. {desc}', {'school': _lc(pr.name), 'desc': tr(pr.description)});
     _log(text, major: true);
     _sync();
-    return OutcomeResult(text, ['${pr.years} years', '${pr.costPerYear} gold/yr'], false);
+    return OutcomeResult(text, [tr('{n} years', {'n': pr.years}), tr('{n} gold/yr', {'n': pr.costPerYear})], false);
   }
 
   OutcomeResult dropOut() {
     final pr = p.enrolled == null ? null : programById[p.enrolled];
-    if (pr == null) return OutcomeResult('Not enrolled.', const [], false);
+    if (pr == null) return OutcomeResult(tr('Not enrolled.'), const [], false);
     p.enrolled = null;
     p.enrollYearsLeft = 0;
     p.flags.remove('studying');
     p.addStat('happiness', 2);
-    final text = 'You leave the ${pr.name.toLowerCase()} without finishing.';
+    final text = tr('You leave the {school} without finishing.', {'school': _lc(pr.name)});
     _log(text);
     _sync();
     return OutcomeResult(text, const ['+2 Happiness'], false);
@@ -1277,7 +1315,7 @@ class Engine {
       if (s.gold < pr.costPerYear) {
         p.enrolled = null;
         p.flags.remove('studying');
-        _log('You can no longer pay for the ${pr.name.toLowerCase()} and must leave.', major: true);
+        _log(tr('You can no longer pay for the {school} and must leave.', {'school': _lc(pr.name)}), major: true);
       } else {
         s.gold -= pr.costPerYear;
         _apply({pr.stat: pr.gainPerYear}, null, []);
@@ -1288,7 +1326,7 @@ class Engine {
           p.credentials.add(pr.credential);
           if (pr.credential == 'scholar') p.flags.add('scholar');
           if (pr.credential == 'arms') p.flags.add('was_squire');
-          _log('You complete the ${pr.name.toLowerCase()}: ${credentialNames[pr.credential]}.', major: true);
+          _log(tr('You complete the {school}: {what}.', {'school': _lc(pr.name), 'what': tr(credentialNames[pr.credential]!)}), major: true);
         }
       }
     }
@@ -1304,13 +1342,13 @@ class Engine {
     if (p.jobPerformance < 20 && rng.chance(0.35)) {
       p.job = null;
       p.addStat('happiness', -10);
-      _log('You are dismissed from your post as ${_article(j.title)}. Your work has been "disappointing".', major: true);
+      _log(tr('You are dismissed from your post as {job}. Your work has been "disappointing".', {'job': _a(j.title)}), major: true);
       return;
     }
     final next = nextJobInTrack(j);
     if (next != null && p.jobPerformance >= 80 && p.jobYears >= 3 && jobRequirementBlock(next) == null && rng.chance(0.25)) {
       _promote(next, []);
-      _log('Your superiors take notice: you are promoted to ${next.title}!', major: true);
+      _log(tr('Your superiors take notice: you are promoted to {job}!', {'job': tr(next.title)}), major: true);
     }
   }
 
@@ -1339,13 +1377,13 @@ class Engine {
       final last = p.cooldowns[d.id];
       final cd = d.cooldown ?? 1;
       if (reason == null && last != null && p.age - last < cd) {
-        reason = last == p.age ? 'Issued this year' : 'Again in ${cd - (p.age - last)} yr';
+        reason = last == p.age ? tr('Issued this year') : tr('Again in {n} yr', {'n': cd - (p.age - last)});
       }
       if (reason == null && !d.choices.any((c) => lockReason(c.req) == null && c.cost <= s.gold)) {
         final cheapest = d.choices.map((c) => c.cost).fold(1 << 30, (a, b) => a < b ? a : b);
-        reason = cheapest > s.gold ? 'Needs $cheapest gold' : 'Not possible now';
+        reason = cheapest > s.gold ? tr('Needs {n} gold', {'n': cheapest}) : tr('Not possible now');
       }
-      if (reason == null && left <= 0) reason = 'No decrees left this year';
+      if (reason == null && left <= 0) reason = tr('No decrees left this year');
       out.add(ActivityView(d, reason == null, reason));
     }
     return out;
@@ -1398,67 +1436,75 @@ class Engine {
   List<InteractionView> honourOptions(Ancestor a) {
     final out = <InteractionView>[];
     if (!p.alive) return out;
-    final used = honouredThisYear ? 'You have honoured an ancestor this year' : null;
-    final young = p.age < Tuning.adultAge ? 'When you come of age' : null;
+    final used = honouredThisYear ? tr('You have honoured an ancestor this year') : null;
+    final young = p.age < Tuning.adultAge ? tr('When you come of age') : null;
     void add(String id, String label, {String? block}) => out.add(InteractionView(id, label, (used ?? block) == null, used ?? block));
-    add('tomb', 'Visit their tomb', block: p.age < 6 ? 'Too young' : null);
+    add('tomb', tr('Visit their tomb'), block: p.age < 6 ? tr('Too young') : null);
     final feast = Tuning.memorialFeastCost(p.rank);
-    add('feast', 'Hold a feast in their memory ($feast gold)', block: young ?? (s.gold < feast ? 'Needs $feast gold' : null));
-    add('tale', 'Tell your children their story',
-        block: p.livingChildren.any((c) => c.age >= 4) ? null : 'Needs a child aged 4 or more');
+    add('feast', tr('Hold a feast in their memory ({n} gold)', {'n': feast}), block: young ?? (s.gold < feast ? tr('Needs {n} gold', {'n': feast}) : null));
+    add('tale', tr('Tell your children their story'),
+        block: p.livingChildren.any((c) => c.age >= 4) ? null : tr('Needs a child aged 4 or more'));
     if (!a.effigy) {
       final cost = Tuning.effigyCost(p.rank);
-      add('effigy', 'Raise a stone effigy ($cost gold, +1 prestige a year)', block: young ?? (s.gold < cost ? 'Needs $cost gold' : null));
+      add('effigy', tr('Raise a stone effigy ({n} gold, +1 prestige a year)', {'n': cost}), block: young ?? (s.gold < cost ? tr('Needs {n} gold', {'n': cost}) : null));
     }
     return out;
   }
 
   OutcomeResult honour(Ancestor a, String id) {
-    if (!honourOptions(a).any((o) => o.id == id && o.enabled)) return OutcomeResult('Not now.', const [], false);
+    if (!honourOptions(a).any((o) => o.id == id && o.enabled)) return OutcomeResult(tr('Not now.'), const [], false);
     if (s.lastHonourYear == s.year) p.cooldowns['ad_honour_used'] = p.age;
     s.lastHonourYear = s.year;
     a.honours++;
     final deltas = <String>[];
-    final who = '${a.name} ${a.epithet}';
+    final who = '${a.name} ${trEpithet(a.epithet, a.sex)}';
     final kinWord = _kinWord(a);
     String text;
     switch (id) {
       case 'tomb':
         _apply({'happiness': 3, 'piety': 2}, null, deltas);
-        text = rng.pick([
-          'You kneel at the tomb of $who and light a candle. For a moment the world is very quiet.',
-          'You lay fresh flowers on the grave of $who, your $kinWord. You tell them how the house fares.',
-          'You sweep the leaves from the tomb of $who. The stone remembers, and so do you.',
-        ]);
+        text = tr(
+            rng.pick([
+              'You kneel at the tomb of {who} and light a candle. For a moment the world is very quiet.',
+              'You lay fresh flowers on the grave of {who}, your {kin}. You tell them how the house fares.',
+              'You sweep the leaves from the tomb of {who}. The stone remembers, and so do you.',
+            ]),
+            {'who': who, 'kin': kinWord});
       case 'feast':
         final cost = Tuning.memorialFeastCost(p.rank);
         s.gold -= cost;
-        deltas.add('-$cost Gold');
+        deltas.add(tr('{n} Gold', {'n': '-$cost'}));
         _apply({'happiness': 3, 'prestige': 2 + p.rank}, null, deltas);
         for (final r in [if (p.married) p.spouse!, ...p.livingChildren]) {
           r.bond = (r.bond + 4).clamp(0, 100);
         }
-        deltas.add('+4 Bond with family');
-        text = 'The hall is hung with the banners of $who. Toasts are drunk, old stories retold, and the guests leave talking of your house.';
+        deltas.add(tr('+4 Bond with family'));
+        text = tr('The hall is hung with the banners of {who}. Toasts are drunk, old stories retold, and the guests leave talking of your house.', {'who': who});
       case 'tale':
         for (final c in p.livingChildren.where((c) => c.age >= 4)) {
           c.bond = (c.bond + 5).clamp(0, 100);
           c.stats['wits'] = (c.stats['wits']! + 1).clamp(0, 100);
         }
         _apply({'happiness': 2}, null, deltas);
-        deltas.add('+5 Bond with children');
-        text = rng.pick([
-          'Your children listen wide-eyed as you tell how $who ${a.rank > (a.startRank ?? a.rank) ? 'rose to become ${_article(a.rankTitle)}' : 'lived and died'}. They ask for it again. And again.',
-          'By the fire you tell your children of $who. The youngest falls asleep; the eldest asks a great many questions.',
-        ]);
+        deltas.add(tr('+5 Bond with children'));
+        text = rng.chance(0.5)
+            ? (a.rank > (a.startRank ?? a.rank)
+                ? tr('Your children listen wide-eyed as you tell how {who} rose to become {rank}. They ask for it again. And again.',
+                    {'who': who, 'rank': I18n.lang == 'en' ? _article(a.rankTitle) : trRank(a.rankTitle, a.sex)})
+                : tr('Your children listen wide-eyed as you tell how {who} lived and died. They ask for it again. And again.', {'who': who}))
+            : tr('By the fire you tell your children of {who}. The youngest falls asleep; the eldest asks a great many questions.', {'who': who});
       default: // effigy
         final cost = Tuning.effigyCost(p.rank);
         s.gold -= cost;
-        deltas.add('-$cost Gold');
+        deltas.add(tr('{n} Gold', {'n': '-$cost'}));
         a.effigy = true;
         _apply({'prestige': 5, 'piety': 2}, null, deltas);
-        deltas.add('+1 prestige a year');
-        text = 'Masons carve $who in stone, hands folded, ${a.rank >= 3 ? 'sword at their side' : 'a sheaf of wheat at their feet'}. Pilgrims stop to look.';
+        deltas.add(tr('+1 prestige a year'));
+        text = tr(
+            a.rank >= 3
+                ? 'Masons carve {who} in stone, hands folded, sword at their side. Pilgrims stop to look.'
+                : 'Masons carve {who} in stone, hands folded, a sheaf of wheat at their feet. Pilgrims stop to look.',
+            {'who': who});
     }
     _log(text);
     _sync();
@@ -1469,9 +1515,12 @@ class Engine {
   String _kinWord(Ancestor a) {
     final steps = s.generation - a.generation;
     final base = a.sex == 'm' ? 'father' : 'mother';
-    if (steps <= 1) return base;
-    if (steps == 2) return 'grand$base';
-    return '${'great-' * (steps - 2)}grand$base';
+    if (steps <= 1) return tr(base);
+    if (steps == 2) return tr('grand$base');
+    if (steps == 3) return tr('great-grand$base');
+    if (steps == 4) return tr('great-great-grand$base');
+    // Deeper lines: English keeps counting; other languages say "ancestor".
+    return I18n.lang == 'en' ? '${'great-' * (steps - 2)}grand$base' : tr('ancestor');
   }
 
   String kinWord(Ancestor a) => _kinWord(a);
@@ -1494,18 +1543,18 @@ class Engine {
   int get bountyAmount => (Tuning.incomeByRank[p.rank] + estateIncome ~/ 2).clamp(15, 5000);
 
   OutcomeResult grantBounty() {
-    if (!canGetBounty) return OutcomeResult('Not now.', const [], false);
+    if (!canGetBounty) return OutcomeResult(tr('Not now.'), const [], false);
     final amount = bountyAmount;
     s.gold += amount;
     p.cooldowns['ad_bounty'] = p.age;
     final text = rng.pick([
-      'A grateful patron sends a purse of silver with a note: "For services remembered."',
-      'A distant aunt dies and, to everyone\'s surprise, leaves you something.',
-      'You find coins sewn into the lining of an old cloak. Lucky you.',
+      tr('A grateful patron sends a purse of silver with a note: "For services remembered."'),
+      tr("A distant aunt dies and, to everyone's surprise, leaves you something."),
+      tr('You find coins sewn into the lining of an old cloak. Lucky you.'),
     ]);
     _log(text);
     _sync();
-    return OutcomeResult(text, ['+$amount Gold'], false);
+    return OutcomeResult(text, [tr('{n} Gold', {'n': '+$amount'})], false);
   }
 
   /// One more royal decree this year, once every decree slot is used and a
@@ -1514,12 +1563,12 @@ class Engine {
       rulesInOwnName &&
       decreesLeft == 0 &&
       p.cooldowns['ad_decree'] != p.age &&
-      decrees().any((v) => v.lockReason == 'No decrees left this year');
+      decrees().any((v) => v.lockReason == tr('No decrees left this year'));
 
   void grantRoyalFavour() {
     if (!canGetRoyalFavour) return;
     p.cooldowns['ad_decree'] = p.age;
-    _log('The court is in your debt. You may issue one more decree this year.');
+    _log(tr('The court is in your debt. You may issue one more decree this year.'));
     _sync();
   }
 
@@ -1552,7 +1601,7 @@ class Engine {
     p.stats['health'] = (p.stats['health']!).clamp(35, 100);
     s.dynastyOver = false;
     s.actionsLeft = actionsPerYear;
-    _log('Death reaches for you, and misses. You wake, weak but alive. Some call it a miracle.', major: true);
+    _log(tr('Death reaches for you, and misses. You wake, weak but alive. Some call it a miracle.'), major: true);
     _sync();
   }
 

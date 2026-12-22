@@ -1,3 +1,4 @@
+import '../game/i18n.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +13,7 @@ Future<void> showRankUpCelebration(BuildContext context, {required String title,
   return showGeneralDialog(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Close',
+    barrierLabel: tr('Close dialog'),
     barrierColor: const Color(0xCC1A0E05),
     transitionDuration: const Duration(milliseconds: 300),
     transitionBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
@@ -95,7 +96,7 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
                   children: [
                     Portrait(widget.portrait, size: 150),
                     const SizedBox(height: 18),
-                    const Text('YOU HAVE RISEN',
+                    Text(tr('YOU HAVE RISEN'),
                         style: TextStyle(fontFamily: displayFont, fontSize: 18, letterSpacing: 4, color: Palette.parchment)),
                     const SizedBox(height: 6),
                     Text(widget.rankName.toUpperCase(),
@@ -104,7 +105,7 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
                     Text(widget.title,
                         style: const TextStyle(fontFamily: bodyFont, fontSize: 20, fontStyle: FontStyle.italic, color: Palette.vellum)),
                     const SizedBox(height: 26),
-                    const Text('Tap to continue', style: TextStyle(fontFamily: bodyFont, fontSize: 14, color: Color(0x99FAF3E3))),
+                    Text(tr('Tap to continue'), style: const TextStyle(fontFamily: bodyFont, fontSize: 14, color: Color(0x99FAF3E3))),
                   ],
                 ),
               ),

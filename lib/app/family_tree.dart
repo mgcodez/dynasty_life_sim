@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/i18n.dart';
 import '../game/models.dart';
 import '../game/tuning.dart';
 import 'ads.dart';
@@ -49,10 +50,10 @@ class FamilyTreeScreen extends StatelessWidget {
         builder: (context, _) {
           final s = store.state;
           return Scaffold(
-            appBar: AppBar(title: const Text('Family Tree')),
+            appBar: AppBar(title: Text(tr('Family Tree'))),
             body: SafeArea(
               child: s == null
-                  ? const Center(child: Text('No house yet. Found a dynasty to begin your family tree.'))
+                  ? Center(child: Text(tr('No house yet. Found a dynasty to begin your family tree.')))
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
                       children: [
@@ -70,7 +71,7 @@ class FamilyTreeScreen extends StatelessWidget {
                         if (s.dynastyOver)
                           Padding(
                             padding: const EdgeInsets.only(top: 14),
-                            child: Text('The line of House ${s.house} ends here.',
+                            child: Text(tr('The line of House {house} ends here.', {'house': s.house}),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(fontFamily: displayFont, fontSize: 16, color: Palette.crimson)),
                           ),
@@ -82,7 +83,8 @@ class FamilyTreeScreen extends StatelessWidget {
       );
 }
 
-const _founders = ['serfs', 'peasants', 'free townsfolk', 'a knight', 'a lord', 'a count', 'a duke', 'royalty'];
+/// How each starting rank is described ("Founded 1203 by serfs").
+const familyFounders = ['serfs', 'peasants', 'free townsfolk', 'a knight', 'a lord', 'a count', 'a duke', 'royalty'];
 
 class _TreeHeader extends StatelessWidget {
   final GameStore store;
@@ -101,13 +103,14 @@ class _TreeHeader extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('House ${s.house}', style: const TextStyle(fontFamily: displayFont, fontSize: 19, fontWeight: FontWeight.w700)),
+              Text(tr('House {name}', {'name': s.house}), style: const TextStyle(fontFamily: displayFont, fontSize: 19, fontWeight: FontWeight.w700)),
               Text(
-                'Founded $founded by ${_founders[s.foundingRank]} · ${s.generation} generation${s.generation == 1 ? '' : 's'}',
+                tr(s.generation == 1 ? 'Founded {year} by {founders} · 1 generation' : 'Founded {year} by {founders} · {n} generations',
+                    {'year': founded, 'founders': tr(familyFounders[s.foundingRank]), 'n': s.generation}),
                 style: const TextStyle(fontSize: 15, color: Palette.inkSoft),
               ),
               if (effigies > 0)
-                Text('$effigies stone effig${effigies == 1 ? 'y' : 'ies'} · +$effigies prestige a year',
+                Text(tr(effigies == 1 ? '1 stone effigy · +1 prestige a year' : '{n} stone effigies · +{n} prestige a year', {'n': effigies}),
                     style: const TextStyle(fontSize: 14, color: Palette.forest, fontWeight: FontWeight.w600)),
             ]),
           ),
@@ -116,8 +119,8 @@ class _TreeHeader extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             store.engine!.honouredThisYear
-                ? 'You have honoured an ancestor this year. Age up to honour another.'
-                : 'Tap an ancestor to read their story and honour their memory (once a year).',
+                ? tr('You have honoured an ancestor this year. Age up to honour another.')
+                : tr('Tap an ancestor to read their story and honour their memory (once a year).'),
             style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: Palette.inkSoft),
           ),
         ],
@@ -157,16 +160,18 @@ class _GenerationCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('GENERATION ${a.generation}',
+                  Text(tr('GENERATION {n}', {'n': a.generation}),
                       style: const TextStyle(fontFamily: displayFont, fontSize: 11, letterSpacing: 1, color: Palette.crimson, fontWeight: FontWeight.w700)),
-                  Text('${a.name} ${a.epithet}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.15)),
-                  Text('${a.rankTitle} · ${a.birthYear}–${a.deathYear} · died aged ${a.age}',
+                  Text('${a.name} ${trEpithet(a.epithet, a.sex)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.15)),
+                  Text(tr('{rank} · {born}–{died} · died aged {age}', {'rank': trRank(a.rankTitle, a.sex), 'born': a.birthYear, 'died': a.deathYear, 'age': a.age}),
                       style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
                   if (a.spouseName != null)
-                    Text('Married ${a.spouseName}', style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
+                    Text(tr('Married {name}', {'name': a.spouseName}), style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
                   if (rose)
                     Text(
-                      a.rank > a.startRank! ? 'Rose from ${Tuning.rankTitle(a.startRank!, a.sex)}' : 'Fell from ${Tuning.rankTitle(a.startRank!, a.sex)}',
+                      a.rank > a.startRank!
+                          ? tr('Rose from {rank}', {'rank': trRank(Tuning.rankTitle(a.startRank!, a.sex), a.sex)})
+                          : tr('Fell from {rank}', {'rank': trRank(Tuning.rankTitle(a.startRank!, a.sex), a.sex)}),
                       style: TextStyle(fontSize: 14, color: a.rank > a.startRank! ? Palette.forest : Palette.crimson, fontWeight: FontWeight.w600),
                     ),
                 ]),
@@ -180,7 +185,7 @@ class _GenerationCard extends StatelessWidget {
               ]),
             ] else if (a.children > 0) ...[
               const SizedBox(height: 6),
-              Text('${a.children} child${a.children == 1 ? '' : 'ren'} survived them',
+              Text(tr(a.children == 1 ? '1 child survived them' : '{n} children survived them', {'n': a.children}),
                   style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
             ],
             if (a.effigy || a.honours > 0) ...[
@@ -189,13 +194,13 @@ class _GenerationCard extends StatelessWidget {
                 if (a.effigy) ...[
                   const Icon(Icons.account_balance, size: 16, color: Palette.gold),
                   const SizedBox(width: 4),
-                  const Text('Effigy raised', style: TextStyle(fontSize: 13, color: Palette.gold, fontWeight: FontWeight.w700)),
+                  Text(tr('Effigy raised'), style: const TextStyle(fontSize: 13, color: Palette.gold, fontWeight: FontWeight.w700)),
                   const SizedBox(width: 12),
                 ],
                 if (a.honours > 0) ...[
                   const Icon(Icons.local_fire_department, size: 16, color: Palette.crimson),
                   const SizedBox(width: 4),
-                  Text('Honoured ${a.honours} time${a.honours == 1 ? '' : 's'}', style: const TextStyle(fontSize: 13, color: Palette.inkSoft)),
+                  Text(tr(a.honours == 1 ? 'Honoured 1 time' : 'Honoured {n} times', {'n': a.honours}), style: const TextStyle(fontSize: 13, color: Palette.inkSoft)),
                 ],
               ]),
             ],
@@ -243,7 +248,7 @@ class _Link extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final heir = ancestor.heir;
-    final label = heir == null ? null : (ancestor.heirCousin ? 'A distant cousin, $heir, takes up the name' : '$heir inherits');
+    final label = heir == null ? null : (ancestor.heirCousin ? tr('A distant cousin, {name}, takes up the name', {'name': heir}) : tr('{name} inherits', {'name': heir}));
     return SizedBox(
       height: 34,
       child: Row(children: [
@@ -309,18 +314,18 @@ class _LivingCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('GENERATION ${state.generation} · YOU',
+              Text(tr('GENERATION {n} · YOU', {'n': state.generation}),
                   style: const TextStyle(fontFamily: displayFont, fontSize: 11, letterSpacing: 1, color: Palette.crimson, fontWeight: FontWeight.w700)),
               Text(p.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.15)),
-              Text('${p.rankTitle} · born ${p.birthYear} · age ${p.age}', style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
+              Text(tr('{rank} · born {born} · age {age}', {'rank': trRank(p.rankTitle, p.sex), 'born': p.birthYear, 'age': p.age}), style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
               if (sp != null)
-                Text('${sp.alive ? 'Married to' : 'Widowed by'} ${sp.name}', style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
+                Text(tr(sp.alive ? 'Married to {name}' : 'Widowed by {name}', {'name': sp.name}), style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
             ]),
           ),
         ]),
         const SizedBox(height: 8),
         if (p.children.isEmpty)
-          const Text('No children yet. The house needs an heir!', style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: Palette.inkSoft))
+          Text(tr('No children yet. The house needs an heir!'), style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: Palette.inkSoft))
         else
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final c in p.children)
@@ -350,30 +355,30 @@ Future<void> showAncestorSheet(BuildContext context, GameStore store, Ancestor a
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${a.name} ${a.epithet}',
+                  Text('${a.name} ${trEpithet(a.epithet, a.sex)}',
                       style: const TextStyle(fontFamily: displayFont, fontSize: 20, fontWeight: FontWeight.w700, color: Palette.crimson)),
-                  Text('${a.rankTitle}${s == null ? '' : ' of House ${s.house}'}', style: const TextStyle(fontSize: 16)),
-                  Text('${a.birthYear}–${a.deathYear} · died ${a.cause}, aged ${a.age}',
+                  Text(s == null ? trRank(a.rankTitle, a.sex) : tr('{rank} of House {house}', {'rank': trRank(a.rankTitle, a.sex), 'house': s.house}), style: const TextStyle(fontSize: 16)),
+                  Text(tr('{born}–{died} · died {cause}, aged {age}', {'born': a.birthYear, 'died': a.deathYear, 'cause': trCause(a.cause), 'age': a.age}),
                       style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
                   if (canHonour && s.generation > a.generation)
-                    Text('Your ${engine.kinWord(a)}', style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: Palette.inkSoft)),
+                    Text(tr('Your {kin}', {'kin': engine.kinWord(a)}), style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: Palette.inkSoft)),
                 ]),
               ),
             ]),
             const SizedBox(height: 12),
-            if (a.spouseName != null) _fact(Icons.favorite, 'Married ${a.spouseName}'),
+            if (a.spouseName != null) _fact(Icons.favorite, tr('Married {name}', {'name': a.spouseName})),
             if (a.kin.isNotEmpty)
-              _fact(Icons.child_care, 'Children: ${a.kin.map((k) => k.alive ? k.name : '${k.name} †').join(', ')}')
+              _fact(Icons.child_care, tr('Children: {list}', {'list': a.kin.map((k) => k.alive ? k.name : '${k.name} †').join(', ')}))
             else if (a.children > 0)
-              _fact(Icons.child_care, '${a.children} child${a.children == 1 ? '' : 'ren'} survived them'),
-            if (a.heir != null) _fact(Icons.star, a.heirCousin ? 'Succeeded by a distant cousin, ${a.heir}' : 'Succeeded by ${a.heir}'),
-            if (a.job != null) _fact(Icons.work, 'Last served as ${a.job}'),
+              _fact(Icons.child_care, tr(a.children == 1 ? '1 child survived them' : '{n} children survived them', {'n': a.children})),
+            if (a.heir != null) _fact(Icons.star, tr(a.heirCousin ? 'Succeeded by a distant cousin, {name}' : 'Succeeded by {name}', {'name': a.heir})),
+            if (a.job != null) _fact(Icons.work, tr('Last served as {job}', {'job': tr(a.job!)})),
             if (a.startRank != null && a.startRank != a.rank)
-              _fact(Icons.trending_up, 'Born ${Tuning.rankTitle(a.startRank!, a.sex).toLowerCase()}, died ${a.rankTitle.toLowerCase()}'),
-            if (a.effigy) _fact(Icons.account_balance, 'A stone effigy stands over their tomb'),
+              _fact(Icons.trending_up, tr('Born {from}, died {to}', {'from': trRank(Tuning.rankTitle(a.startRank!, a.sex), a.sex).toLowerCase(), 'to': trRank(a.rankTitle, a.sex).toLowerCase()})),
+            if (a.effigy) _fact(Icons.account_balance, tr('A stone effigy stands over their tomb')),
             if (a.deeds.isNotEmpty) ...[
               const SizedBox(height: 10),
-              const Text('FROM THE CHRONICLE',
+              Text(tr('FROM THE CHRONICLE'),
                   style: TextStyle(fontFamily: displayFont, fontSize: 13, fontWeight: FontWeight.w700, color: Palette.crimson, letterSpacing: 1)),
               const SizedBox(height: 4),
               for (final d in a.deeds)
@@ -388,7 +393,7 @@ Future<void> showAncestorSheet(BuildContext context, GameStore store, Ancestor a
                 listenable: store,
                 builder: (_, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   const SizedBox(height: 12),
-                  Text('HONOUR THEIR MEMORY',
+                  Text(tr('HONOUR THEIR MEMORY'),
                       style: const TextStyle(fontFamily: displayFont, fontSize: 13, fontWeight: FontWeight.w700, color: Palette.crimson, letterSpacing: 1)),
                   const SizedBox(height: 6),
                   for (final o in engine.honourOptions(a))
@@ -408,12 +413,12 @@ Future<void> showAncestorSheet(BuildContext context, GameStore store, Ancestor a
                     placement: RewardPlacement.ancestralBlessing,
                     available: engine.canGetBlessing,
                     icon: Icons.local_fire_department,
-                    title: 'Ancestral blessing',
-                    subtitle: 'Watch a short video to honour one more ancestor this year (once a year)',
+                    title: tr('Ancestral blessing'),
+                    subtitle: tr('Watch a short video to honour one more ancestor this year (once a year)'),
                     onEarned: () async => store.grantBlessing(),
                   ),
                   if (a.honours > 0)
-                    Text('Honoured ${a.honours} time${a.honours == 1 ? '' : 's'} by their descendants.',
+                    Text(tr(a.honours == 1 ? 'Honoured 1 time by their descendants.' : 'Honoured {n} times by their descendants.', {'n': a.honours}),
                         style: const TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
                 ]),
               ),
@@ -424,7 +429,7 @@ Future<void> showAncestorSheet(BuildContext context, GameStore store, Ancestor a
   );
   if (action == null || !context.mounted) return;
   final result = store.honourAncestor(a, action);
-  await showOutcomeSheet(context, title: '${a.name} ${a.epithet}', result: result);
+  await showOutcomeSheet(context, title: '${a.name} ${trEpithet(a.epithet, a.sex)}', result: result);
 }
 
 Widget _fact(IconData icon, String text) => Padding(

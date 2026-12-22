@@ -1,3 +1,4 @@
+import 'i18n.dart';
 import 'tuning.dart';
 
 const statKeys = ['health', 'happiness', 'wits', 'charm', 'strength', 'piety'];
@@ -134,12 +135,16 @@ class Person {
   bool get married => spouse != null && spouse!.alive;
   List<Relative> get livingChildren => children.where((c) => c.alive).toList();
 
-  String get title {
+  /// English title ("Sir Aldric"): what saves store (e.g. as the realm's monarch).
+  String get titleEn {
     if (rank < 3) return name;
     const m = ['', '', '', 'Sir', 'Lord', 'Count', 'Duke', 'King'];
     const f = ['', '', '', 'Dame', 'Lady', 'Countess', 'Duchess', 'Queen'];
     return '${sex == 'm' ? m[rank] : f[rank]} $name';
   }
+
+  /// Title in the current language, for display.
+  String get title => trTitled(titleEn);
 
   void addStat(String key, int delta) {
     stats[key] = (stats[key]! + delta).clamp(0, 100);
@@ -273,12 +278,16 @@ class Ancestor {
   int get age => deathYear - birthYear;
   String get rankName => Tuning.ranks[rank];
   String get rankTitle => Tuning.rankTitle(rank, sex);
-  String get title {
+  /// English title ("Sir Aldric"): what saves store (e.g. as the realm's monarch).
+  String get titleEn {
     if (rank < 3) return name;
     const m = ['', '', '', 'Sir', 'Lord', 'Count', 'Duke', 'King'];
     const f = ['', '', '', 'Dame', 'Lady', 'Countess', 'Duchess', 'Queen'];
     return '${sex == 'm' ? m[rank] : f[rank]} $name';
   }
+
+  /// Title in the current language, for display.
+  String get title => trTitled(titleEn);
 
   Map<String, dynamic> toJson() => {
         'name': name,

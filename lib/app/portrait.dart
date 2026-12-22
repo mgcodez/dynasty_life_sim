@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../game/i18n.dart';
 import '../game/models.dart';
 import 'theme.dart';
 
@@ -139,7 +140,7 @@ class _PortraitState extends State<Portrait> with TickerProviderStateMixin {
         ),
         child: Semantics(
           button: interactive,
-          label: interactive ? 'Your character. Tap to hear their thoughts.' : null,
+          label: interactive ? tr('Your character. Tap to hear their thoughts.') : null,
           child: GestureDetector(onTap: interactive ? _tap : null, child: face),
         ),
       ),
@@ -1234,26 +1235,26 @@ class _Face {
 List<String> quipsFor({required int age, required int rank, required int happiness, required int health, required bool married, required int children}) {
   final out = <String>[];
   if (age < 4) {
-    out.addAll(['Goo.', 'Gah! *grabs your finger*', 'Mama? Dada? Goose?']);
+    out.addAll([tr('Goo.'), tr('Gah! *grabs your finger*'), tr('Mama? Dada? Goose?')]);
   } else if (age < 13) {
-    out.addAll(['When I grow up I will be a knight. Or a goose.', 'Is it supper yet?', 'I am not scared of the dark. Much.']);
+    out.addAll([tr('When I grow up I will be a knight. Or a goose.'), tr('Is it supper yet?'), tr('I am not scared of the dark. Much.')]);
   } else if (age < 18) {
-    out.addAll(['Nobody understands me.', 'One day this whole village will know my name.']);
+    out.addAll([tr('Nobody understands me.'), tr('One day this whole village will know my name.')]);
   } else {
-    if (rank == 0) out.addAll(['A year and a day to freedom… if only.', 'My back belongs to the lord. My dreams are mine.']);
-    if (rank == 1) out.addAll(['Good soil, honest sweat.', 'Someday these hands will hold more than a plough.']);
-    if (rank == 2) out.addAll(['Business is business.', 'A free townsfolk bows to no lord. Well, rarely.']);
-    if (rank == 3) out.addAll(['My sword is sworn. My armour is itchy.', 'Fetch my horse!']);
-    if (rank >= 4 && rank <= 6) out.addAll(['Pass the wine. The good wine.', 'The crown looks heavy. I should like to try it on.']);
-    if (rank == 7) out.addAll(['Uneasy lies the head that wears this crown.', 'Bow. No, lower.']);
-    if (!married && age < 45) out.add('Is there anyone out there for me?');
-    if (children == 0 && married) out.add('The house needs an heir…');
-    if (children >= 3) out.add('So many children. So little quiet.');
+    if (rank == 0) out.addAll([tr('A year and a day to freedom… if only.'), tr('My back belongs to the lord. My dreams are mine.')]);
+    if (rank == 1) out.addAll([tr('Good soil, honest sweat.'), tr('Someday these hands will hold more than a plough.')]);
+    if (rank == 2) out.addAll([tr('Business is business.'), tr('A free townsfolk bows to no lord. Well, rarely.')]);
+    if (rank == 3) out.addAll([tr('My sword is sworn. My armour is itchy.'), tr('Fetch my horse!')]);
+    if (rank >= 4 && rank <= 6) out.addAll([tr('Pass the wine. The good wine.'), tr('The crown looks heavy. I should like to try it on.')]);
+    if (rank == 7) out.addAll([tr('Uneasy lies the head that wears this crown.'), tr('Bow. No, lower.')]);
+    if (!married && age < 45) out.add(tr('Is there anyone out there for me?'));
+    if (children == 0 && married) out.add(tr('The house needs an heir…'));
+    if (children >= 3) out.add(tr('So many children. So little quiet.'));
   }
-  if (happiness > 75) out.add('What a time to be alive!');
-  if (happiness < 30) out.add('*sighs heavily*');
-  if (health < 35) out.add('*cough* I am fine. *cough*');
-  if (age >= 60) out.add('In my day, the winters were colder and the ale was stronger.');
+  if (happiness > 75) out.add(tr('What a time to be alive!'));
+  if (happiness < 30) out.add(tr('*sighs heavily*'));
+  if (health < 35) out.add(tr('*cough* I am fine. *cough*'));
+  if (age >= 60) out.add(tr('In my day, the winters were colder and the ale was stronger.'));
   return out;
 }
 

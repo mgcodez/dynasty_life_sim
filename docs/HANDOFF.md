@@ -128,7 +128,16 @@ lib/app/             Flutter UI (imports package:material_ui/material_ui.dart, N
 main.dart            Analytics.init → store.init → runApp; after first frame: UpdateCheck.run then Ads.init
 assets/events/*.json Content. EVERY file must be listed in GameStore.eventFiles (a test enforces this)
 assets/fonts         Cinzel (display) + EB Garamond (body), both OFL
+assets/i18n/{es,pt}.json  Translations: English text → Spanish / Portuguese (Brazil)
+lib/game/i18n.dart   tr(), trTitled(), trCause(), trEpithet(); language state
 ```
+
+**Localization (added after 1.3.0, from the Play reviews):** English, Spanish and Portuguese (Brazil). The language is chosen on the home screen (globe button: phone language / English / Español / Português) and saved under `lang_v1`.
+- The English text is the key: `tr('You buy a {item}.', {'item': x})`. A missing key falls back to English. `Engine.fill()` runs `tr()` on every content string, so the event JSON needs no changes.
+- Saves keep English for anything logic or analytics reads (epithets, death causes, monarch/lord/rival titles, ranks). Translate them only at display: `trTitled` (King/Lord/House…), `trCause`, `trEpithet` (feminine forms live under `"♀" + English`, e.g. `"♀the Bold": "la Audaz"`). Log lines are rendered in the language active when they happened.
+- `test/i18n_test.dart` scans every `tr('…')` literal in `lib/` plus the content fields and some lists, and fails if a key is untranslated or its `{placeholders}` differ. `test/i18n_layout_test.dart` plays es and pt at 360dp and fails on any overflow. **New UI text must go through `tr()`, and a new event needs es + pt translations, or the tests fail.**
+- To add translations: `I18N_DUMP=1 flutter test test/i18n_test.dart` writes `build/i18n/missing_es.json`. Copy it to `build/i18n/chunks/NN.json`, write `build/i18n/done/NN.tsv` (lines `index<TAB>Spanish<TAB>Portuguese`), then run `python3 tool/i18n_merge.py`. It merges into the JSON (the JSON is the source of truth; `build/` is scratch) and rejects placeholder mismatches.
+- Style: Spanish uses "tú", Portuguese "você". Glossary: gold oro/ouro, prestige prestigio/prestígio, Wits Ingenio/Astúcia, Charm Encanto/Charme, Piety Piedad/Devoção; ranks Siervo…Rey / Servo…Rei; House X → Casa X; Lantern Church → Iglesia de las Linternas / Igreja das Lanternas. `{rival}` and `{house}` render as "Casa X", so sentences put an article before them ("la {rival}" / "a {rival}"). Death causes are phrased to follow "muere/morre".
 
 **Save format:** a single JSON in SharedPreferences under `save_v1`, with meta under `meta_v1`. New fields must have defaults so old saves load. `test/fixtures/save_v1_1.json` is a real v1.1 save and is used by the compatibility tests. Fields added over time: `Relative.bond`, `Relative.lastInt`, `GameState.estate`, and Person career fields (`job`, `jobYears`, `jobPerf`, `lastCareer`, `creds`, `enrolled`, `enrollLeft`).
 
@@ -152,8 +161,9 @@ assets/fonts         Cinzel (display) + EB Garamond (body), both OFL
 ## 7. Commands
 
 ```sh
-flutter test                               # 52 tests: engine sim/balance, content lint, save compat,
-                                           # systems (estate/people/careers/ads/crown/tree), UI smoke at 360dp, portraits
+flutter test                               # 60 tests: engine sim/balance, content lint, save compat,
+                                           # systems (estate/people/careers/ads/crown/tree), UI smoke at 360dp,
+                                           # portraits, i18n coverage + es/pt layout
 flutter analyze
 flutter build apk --release                # device test build (real ads in release!)
 adb install -r build/app/outputs/flutter-apk/app-release.apk
@@ -194,7 +204,7 @@ The `tool/` render tests load fonts themselves (Cinzel, Garamond, and MaterialIc
    - `android/key.properties` (`storeFile=upload-keystore.jks`, passwords, `keyAlias=upload`)
 
    Without them release builds are debug-signed and Play rejects them. If the key is ever lost, Play App Signing allows an upload-key reset through Play support (it takes days).
-4. `flutter test` should show **52 passing**. `flutter analyze` should report no issues.
+4. `flutter test` should show **60 passing**. `flutter analyze` should report no issues.
 5. Device: enable wireless debugging on the RMX3868 and `adb pair` / `adb connect`.
 
 ---
@@ -224,13 +234,15 @@ The `tool/` render tests load fonts themselves (Cinzel, Garamond, and MaterialIc
 
 ## 11. Roadmap / next steps (in rough priority)
 
+**Plan agreed on 2026-12-22, from the Play reviews (Spanish and Portuguese requests; a realm map showing kingdoms, provinces and their rulers; a longer game with conquest):** (A) Spanish + Portuguese (Brazil) localization: **done in code, not released**. Still to do: a device check in es/pt, localized Play listings (es-419/es-ES, pt-BR). (B) Next: a Realm map of kingdoms and provinces with their rulers, plus conquest and a longer endgame.
+
 1. Upload 1.3.0+5 (built), then reply to the three reviewers and bump `appConfig/latestVersion`. Watch `ad_rewarded` by placement (royalFavour, ancestralBlessing) and AdMob show rate.
 2. Ad fill: turn on AdMob bidding sources in the console (some need no SDK); any partner SDK means Data safety, consent and app-ads.txt updates.
 3. Restyle the feature graphic to match the poster screenshots.
 4. **Retention features** (offered, not built): a Daily Chronicle (seeded daily life with a goal), achievements, streaks.
 5. **Depth** (offered): health and illness with treatments, a crime path (thief → outlaw → bandit lord, jail), travel, war campaigns with battle choices.
 6. More events (aim for 300+ total; there are 228 now). Use Analytics `event_choice` counts to see which events land.
-7. Localization (German first), then iOS (needs `GoogleService-Info.plist`; enable iOS in `Analytics.init`, `Ads`, `UpdateCheck`).
+7. More languages (Turkish and German were also considered), then iOS (needs `GoogleService-Info.plist`; enable iOS in `Analytics.init`, `Ads`, `UpdateCheck`).
 8. The paid model (Remove Ads, Sovereign Mode) was **deferred by the user**. Note: `Engine.newDynasty` already supports any `startRank` (0–7) for a future "choose your birth" mode.
 
 Retention targets before spending on user acquisition: D1 ≥ 35%, D7 ≥ 12%, D30 ≥ 4%.

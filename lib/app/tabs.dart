@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/i18n.dart';
 import '../game/careers.dart';
 import '../game/content.dart';
 import '../game/engine.dart';
@@ -96,7 +97,7 @@ Future<void> showOutcomeSheet(BuildContext context, {required String title, requ
               ),
             ],
             const SizedBox(height: 16),
-            SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Continue'))),
+            SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Continue')))),
           ],
         ),
       ),
@@ -208,10 +209,10 @@ class ActivitiesTab extends StatelessWidget {
     final s = store.state!;
     final p = s.current;
     if (p.age < Tuning.actionsMinAge) {
-      return const _Empty(
+      return _Empty(
         icon: Icons.child_care,
-        title: 'Too young for activities',
-        body: 'Babies mostly sleep, eat and stare at geese. Age up to unlock things to do from age 6.',
+        title: tr('Too young for activities'),
+        body: tr('Babies mostly sleep, eat and stare at geese. Age up to unlock things to do from age 6.'),
       );
     }
     final acts = store.engine!.activities();
@@ -230,18 +231,18 @@ class ActivitiesTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
       children: [
-        _Section('Actions', trailing: '${s.actionsLeft} left this year'),
+        _Section(tr('Actions'), trailing: tr('{n} left this year', {'n': s.actionsLeft})),
         if (s.actionsLeft == 0)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 6),
-            child: Text('No actions left. Age up to get more.', style: TextStyle(color: Palette.inkSoft, fontStyle: FontStyle.italic)),
+            child: Text(tr('No actions left. Age up to get more.'), style: const TextStyle(color: Palette.inkSoft, fontStyle: FontStyle.italic)),
           ),
         RewardOffer(
           placement: RewardPlacement.extraAction,
           available: store.engine!.canGetExtraAction,
           icon: Icons.bolt,
-          title: 'One more deed this year',
-          subtitle: 'Watch a short video for +1 action (once a year)',
+          title: tr('One more deed this year'),
+          subtitle: tr('Watch a short video for +1 action (once a year)'),
           onEarned: () async => store.grantExtraAction(),
         ),
         for (final cat in activityCategoryOrder)
@@ -251,7 +252,7 @@ class ActivitiesTab extends StatelessWidget {
               child: Row(children: [
                 Icon(_categoryIcons[cat], size: 18, color: Palette.gold),
                 const SizedBox(width: 6),
-                Text(cat, style: const TextStyle(fontFamily: displayFont, fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(tr(cat), style: const TextStyle(fontFamily: displayFont, fontSize: 15, fontWeight: FontWeight.w700)),
               ]),
             ),
             for (final a in list)
@@ -290,9 +291,9 @@ class _ActivityTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title ?? a.def.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                Text(title ?? tr(a.def.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                 Text(
-                  (rank ? 'Rank up · ' : '') + (a.enabled ? (note ?? (cost > 0 ? 'Costs $cost gold' : 'Free')) : (a.lockReason ?? '')),
+                  (rank ? tr('Rank up · ') : '') + (a.enabled ? (note ?? (cost > 0 ? tr('Costs {n} gold', {'n': cost}) : tr('Free'))) : (a.lockReason ?? '')),
                   style: TextStyle(fontSize: 14, color: a.enabled ? Palette.inkSoft : Palette.crimson),
                 ),
               ],
@@ -329,14 +330,16 @@ class _Empty extends StatelessWidget {
 // ------------------------------------------------------------------ People
 
 String bondLabel(int b) => b >= 80
-    ? 'Devoted'
+    ? tr('Devoted')
     : b >= 60
-        ? 'Close'
+        ? tr('Close')
         : b >= 40
-            ? 'Cordial'
+            ? tr('Cordial')
             : b >= 20
-                ? 'Distant'
-                : 'Estranged';
+                ? tr('Distant')
+                : tr('Estranged');
+
+String _cap(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
 Color bondColor(int b) => b >= 60 ? Palette.forest : (b >= 35 ? Palette.gold : Palette.crimson);
 
@@ -362,7 +365,7 @@ class PeopleTab extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(r.name, style: const TextStyle(fontFamily: displayFont, fontSize: 20, fontWeight: FontWeight.w700)),
-                    Text('Your $role · age ${r.age}', style: const TextStyle(fontSize: 15, color: Palette.inkSoft)),
+                    Text(tr('Your {role} · age {age}', {'role': tr(role), 'age': r.age}), style: const TextStyle(fontSize: 15, color: Palette.inkSoft)),
                     const SizedBox(height: 4),
                     _BondBar(r.bond),
                   ]),
@@ -404,7 +407,7 @@ class PeopleTab extends StatelessWidget {
       children: [
         const SizedBox(height: 10),
         _FamilyTreeCard(store: store),
-        const _Section('Spouse'),
+        _Section(tr('Spouse')),
         if (p.married)
           _PersonCard(
             r: p.spouse!,
@@ -420,16 +423,16 @@ class PeopleTab extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  p.age >= 16 ? 'Unmarried. Court someone in Activities › Love & Family.' : 'Too young to marry.',
+                  tr(p.age >= 16 ? 'Unmarried. Court someone in Activities › Love & Family.' : 'Too young to marry.'),
                   style: const TextStyle(fontSize: 16),
                 ),
               ),
             ]),
           ),
-        _Section('Children', trailing: living.isEmpty ? null : '${living.length} living'),
+        _Section(tr('Children'), trailing: living.isEmpty ? null : tr('{n} living', {'n': living.length})),
         if (living.isEmpty)
-          const _Card(
-            child: Text('No children yet. The house needs an heir!', style: TextStyle(fontSize: 16, color: Palette.inkSoft)),
+          _Card(
+            child: Text(tr('No children yet. The house needs an heir!'), style: const TextStyle(fontSize: 16, color: Palette.inkSoft)),
           ),
         for (final c in living)
           Padding(
@@ -441,19 +444,19 @@ class PeopleTab extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 6),
             child: _PersonCard(r: c, role: roleOf(c), rank: p.rank),
           ),
-        const _Section('Parents'),
+        _Section(tr('Parents')),
         _Card(
           onTap: s.ancestors.isEmpty ? null : () => openFamilyTree(context, store),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${p.fatherName}, your father${p.flags.contains('father_dead') ? '  †' : ''}', style: const TextStyle(fontSize: 16)),
+            Text('${tr('{name}, your father', {'name': p.fatherName})}${p.flags.contains('father_dead') ? '  †' : ''}', style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 4),
-            Text('${p.motherName}, your mother${p.flags.contains('mother_dead') ? '  †' : ''}', style: const TextStyle(fontSize: 16)),
+            Text('${tr('{name}, your mother', {'name': p.motherName})}${p.flags.contains('mother_dead') ? '  †' : ''}', style: const TextStyle(fontSize: 16)),
           ]),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(4, 14, 4, 0),
           child: Text(
-            'Spend time with your family once a year each. Strong bonds make you happier; a neglected spouse may leave, and a beloved heir inherits with a full heart.',
+            tr('Spend time with your family once a year each. Strong bonds make you happier; a neglected spouse may leave, and a beloved heir inherits with a full heart.'),
             style: TextStyle(fontSize: 14, color: Palette.inkSoft, fontStyle: FontStyle.italic),
           ),
         ),
@@ -516,11 +519,11 @@ class _PersonCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(color: Palette.gold.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
-                    child: const Text('HEIR', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Palette.ink)),
+                    child: Text(tr('HEIR'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Palette.ink)),
                   ),
                 ],
               ]),
-              Text(r.alive ? '${role[0].toUpperCase()}${role.substring(1)} · age ${r.age}' : '${role[0].toUpperCase()}${role.substring(1)} · deceased',
+              Text(r.alive ? tr('{role} · age {age}', {'role': _cap(tr(role)), 'age': r.age}) : tr('{role} · deceased', {'role': _cap(tr(role))}),
                   style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
               if (r.alive) ...[const SizedBox(height: 4), _BondBar(r.bond)],
             ]),
@@ -561,24 +564,24 @@ class EstateTab extends StatelessWidget {
 
   Future<void> _buy(BuildContext context, EstateItem item) async {
     final r = store.buyEstate(item.id);
-    await showOutcomeSheet(context, title: item.name, result: r);
+    await showOutcomeSheet(context, title: tr(item.name), result: r);
   }
 
   Future<void> _sell(BuildContext context, EstateItem item) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Sell ${item.name.toLowerCase()}?', style: const TextStyle(fontFamily: displayFont)),
-        content: Text('You will receive ${item.sellPrice} gold.${item.property ? ' It will no longer earn for your house.' : ''}'),
+        title: Text(tr('Sell {item}?', {'item': I18n.lang == 'en' ? item.name.toLowerCase() : tr(item.name)}), style: const TextStyle(fontFamily: displayFont)),
+        content: Text(tr(item.property ? 'You will receive {n} gold. It will no longer earn for your house.' : 'You will receive {n} gold.', {'n': item.sellPrice})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep it')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sell')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Keep it'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Sell'))),
         ],
       ),
     );
     if (ok != true || !context.mounted) return;
     final r = store.sellEstate(item.id);
-    await showOutcomeSheet(context, title: item.name, result: r);
+    await showOutcomeSheet(context, title: tr(item.name), result: r);
   }
 
   @override
@@ -598,8 +601,8 @@ class EstateTab extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Treasury of the house', style: TextStyle(fontFamily: displayFont, fontSize: 15, fontWeight: FontWeight.w700)),
-                Text('${s.gold} gold · holdings earn ${e.estateIncome} gold and ${e.estatePrestige} prestige a year',
+                Text(tr('Treasury of the house'), style: const TextStyle(fontFamily: displayFont, fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(tr('{gold} gold · holdings earn {inc} gold and {pr} prestige a year', {'gold': s.gold, 'inc': e.estateIncome, 'pr': e.estatePrestige}),
                     style: const TextStyle(fontSize: 15, color: Palette.inkSoft)),
               ]),
             ),
@@ -609,33 +612,33 @@ class EstateTab extends StatelessWidget {
           placement: RewardPlacement.royalBounty,
           available: e.canGetBounty,
           icon: Icons.redeem,
-          title: 'A patron\'s gift: +${e.bountyAmount} gold',
-          subtitle: 'Watch a short video (once a year)',
+          title: tr("A patron's gift: +{n} gold", {'n': e.bountyAmount}),
+          subtitle: tr('Watch a short video (once a year)'),
           onEarned: () async {
             final r = store.grantBounty();
-            if (context.mounted) await showOutcomeSheet(context, title: 'A patron\'s gift', result: r);
+            if (context.mounted) await showOutcomeSheet(context, title: tr("A patron's gift"), result: r);
           },
         ),
-        _Section('Your holdings', trailing: owned.isEmpty ? null : 'passed to your heir'),
+        _Section(tr('Your holdings'), trailing: owned.isEmpty ? null : tr('passed to your heir')),
         if (owned.isEmpty)
-          const _Card(child: Text('Nothing yet. Every house starts somewhere: a strip of farmland, perhaps?', style: TextStyle(fontSize: 16, color: Palette.inkSoft))),
+          _Card(child: Text(tr('Nothing yet. Every house starts somewhere: a strip of farmland, perhaps?'), style: const TextStyle(fontSize: 16, color: Palette.inkSoft))),
         for (final i in owned)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: _EstateTile(
               item: i,
               count: e.owned(i.id),
-              subtitle: i.property ? _yields(e, i) : 'Heirloom',
-              action: TextButton(onPressed: () => _sell(context, i), child: Text('Sell ${i.sellPrice}')),
+              subtitle: i.property ? _yields(e, i) : tr('Heirloom'),
+              action: TextButton(onPressed: () => _sell(context, i), child: Text(tr('Sell {n}', {'n': i.sellPrice}))),
             ),
           ),
-        const _Section('Property for sale', trailing: 'earns every year'),
+        _Section(tr('Property for sale'), trailing: tr('earns every year')),
         for (final i in props) _offer(context, e, i),
-        const _Section('Possessions', trailing: 'one-time boost'),
+        _Section(tr('Possessions'), trailing: tr('one-time boost')),
         for (final i in items) _offer(context, e, i),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
-          child: Text('Rise in rank to see grander estates.', style: TextStyle(fontSize: 14, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
+          child: Text(tr('Rise in rank to see grander estates.'), style: const TextStyle(fontSize: 14, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
         ),
       ],
     );
@@ -645,27 +648,27 @@ class EstateTab extends StatelessWidget {
   static String _yields(Engine e, EstateItem i) {
     final n = e.owned(i.id);
     return [
-      if (i.incomePerYear > 0) '+${e.itemIncome(i) * n} gold/yr',
-      if (i.prestigePerYear > 0) '+${i.prestigePerYear * n} prestige/yr',
-      if (i.happinessPerYear > 0) '+${i.happinessPerYear * n} happiness/yr',
+      if (i.incomePerYear > 0) tr('+{n} gold/yr', {'n': e.itemIncome(i) * n}),
+      if (i.prestigePerYear > 0) tr('+{n} prestige/yr', {'n': i.prestigePerYear * n}),
+      if (i.happinessPerYear > 0) tr('+{n} happiness/yr', {'n': i.happinessPerYear * n}),
     ].join(' · ');
   }
 
   Widget _offer(BuildContext context, Engine e, EstateItem i) {
     final block = e.estateBuyBlock(i);
     final perks = <String>[
-      if (i.incomePerYear > 0) '+${i.incomePerYear} gold/yr',
-      if (i.prestigePerYear > 0) '+${i.prestigePerYear} prestige/yr',
-      if (i.happinessPerYear > 0) '+${i.happinessPerYear} happiness/yr',
-      for (final en in i.onBuy.entries) '+${en.value} ${en.key == 'prestige' ? 'prestige' : statLabels[en.key]!.toLowerCase()}',
+      if (i.incomePerYear > 0) tr('+{n} gold/yr', {'n': i.incomePerYear}),
+      if (i.prestigePerYear > 0) tr('+{n} prestige/yr', {'n': i.prestigePerYear}),
+      if (i.happinessPerYear > 0) tr('+{n} happiness/yr', {'n': i.happinessPerYear}),
+      for (final en in i.onBuy.entries) '+${en.value} ${en.key == 'prestige' ? tr('prestige') : tr(statLabels[en.key]!).toLowerCase()}',
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: _EstateTile(
         item: i,
         count: e.owned(i.id),
-        dim: block != null && block != 'Already owned',
-        subtitle: '${i.description}\n${perks.join(' · ')}${block != null ? '\n$block' : ''}',
+        dim: block != null && block != tr('Already owned'),
+        subtitle: '${tr(i.description)}\n${perks.join(' · ')}${block != null ? '\n$block' : ''}',
         blocked: block != null,
         action: FilledButton(
           onPressed: block == null ? () => _buy(context, i) : null,
@@ -695,7 +698,7 @@ class _EstateTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(count > 1 ? '${item.name} ×$count' : item.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              Text(count > 1 ? '${tr(item.name)} ×$count' : tr(item.name), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               Text(subtitle, style: TextStyle(fontSize: 14, color: blocked ? Palette.crimson : Palette.inkSoft, height: 1.25)),
             ]),
           ),
@@ -721,22 +724,22 @@ class RealmTab extends StatelessWidget {
     final w = s.world;
     final next = e.nextRankActivity();
     final status = <(IconData, String, Color)>[
-      if (w.war > 0) (Icons.local_fire_department, 'At war with ${w.enemyKingdom}', Palette.crimson) else (Icons.spa, 'At peace', Palette.forest),
-      if (w.plague > 0) (Icons.coronavirus, 'Plague is spreading', const Color(0xFF4A5A2A)),
-      if (w.famine > 0) (Icons.grass, 'Famine grips the land', Palette.gold),
+      if (w.war > 0) (Icons.local_fire_department, tr('At war with {enemy}', {'enemy': w.enemyKingdom}), Palette.crimson) else (Icons.spa, tr('At peace'), Palette.forest),
+      if (w.plague > 0) (Icons.coronavirus, tr('Plague is spreading'), const Color(0xFF4A5A2A)),
+      if (w.famine > 0) (Icons.grass, tr('Famine grips the land'), Palette.gold),
     ];
     final king = p.rank == Tuning.rankKing;
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
       children: [
         if (king) ..._reign(context, e, s),
-        _Section('The kingdom of ${w.kingdom}'),
+        _Section(tr('The kingdom of {kingdom}', {'kingdom': w.kingdom})),
         _Card(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               const Icon(Icons.account_balance, color: Palette.gold),
               const SizedBox(width: 8),
-              Expanded(child: Text('Ruled by ${w.monarch}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+              Expanded(child: Text(fixRefs(tr('Ruled by {monarch}', {'monarch': trRef(w.monarch)})), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
             ]),
             const SizedBox(height: 8),
             for (final st in status)
@@ -745,12 +748,12 @@ class RealmTab extends StatelessWidget {
                 child: Row(children: [
                   Icon(st.$1, size: 18, color: st.$3),
                   const SizedBox(width: 8),
-                  Text(st.$2, style: TextStyle(fontSize: 15, color: st.$3, fontWeight: FontWeight.w600)),
+                  Expanded(child: Text(st.$2, style: TextStyle(fontSize: 15, color: st.$3, fontWeight: FontWeight.w600))),
                 ]),
               ),
           ]),
         ),
-        const _Section('Your rivals'),
+        _Section(tr('Your rivals')),
         _Card(
           child: Row(children: [
             const Icon(Icons.gpp_maybe, color: Palette.crimson, size: 30),
@@ -758,14 +761,14 @@ class RealmTab extends StatelessWidget {
             Expanded(
               child: Text(
                 p.flags.contains('rival_feud')
-                    ? '${s.rivalHouse} is in open feud with your house. Expect raids, insults and worse.'
-                    : '${s.rivalHouse} watches your house with jealous eyes.',
+                    ? tr('{house} is in open feud with your house. Expect raids, insults and worse.', {'house': trTitled(s.rivalHouse)})
+                    : tr('{house} watches your house with jealous eyes.', {'house': trTitled(s.rivalHouse)}),
                 style: const TextStyle(fontSize: 16),
               ),
             ),
           ]),
         ),
-        const _Section('Path to the throne'),
+        _Section(tr('Path to the throne')),
         _Card(
           child: Column(children: [
             for (var r = Tuning.rankKing; r >= 0; r--)
@@ -778,16 +781,18 @@ class RealmTab extends StatelessWidget {
                     color: r <= p.rank ? Palette.gold : Palette.border,
                   ),
                   const SizedBox(width: 10),
-                  Text(Tuning.ranks[r],
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: r == p.rank ? displayFont : bodyFont,
-                        fontWeight: r == p.rank ? FontWeight.w800 : FontWeight.w400,
-                        color: r > p.rank ? Palette.inkSoft : Palette.ink,
-                      )),
+                  Flexible(
+                    child: Text(trRank((p.sex == 'f' ? Tuning.ranksFemale : Tuning.ranks)[r], p.sex),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: r == p.rank ? displayFont : bodyFont,
+                          fontWeight: r == p.rank ? FontWeight.w800 : FontWeight.w400,
+                          color: r > p.rank ? Palette.inkSoft : Palette.ink,
+                        )),
+                  ),
                   if (r == p.rank) ...[
                     const SizedBox(width: 8),
-                    const Text('you are here', style: TextStyle(fontSize: 13, color: Palette.crimson, fontStyle: FontStyle.italic)),
+                    Flexible(child: Text(tr('you are here'), style: const TextStyle(fontSize: 13, color: Palette.crimson, fontStyle: FontStyle.italic))),
                   ],
                 ]),
               ),
@@ -797,7 +802,7 @@ class RealmTab extends StatelessWidget {
           const SizedBox(height: 8),
           _NextStep(store: store, def: next, onGo: onGoActivities),
           if (p.rank == Tuning.rankKing - 1)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: _Card(
                 child: Row(children: [
@@ -805,7 +810,7 @@ class RealmTab extends StatelessWidget {
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'A crowned monarch wields royal powers: taxes, war and peace, justice, great works, and the fate of rival houses.',
+                      tr('A crowned monarch wields royal powers: taxes, war and peace, justice, great works, and the fate of rival houses.'),
                       style: TextStyle(fontSize: 15, fontStyle: FontStyle.italic),
                     ),
                   ),
@@ -813,11 +818,11 @@ class RealmTab extends StatelessWidget {
               ),
             ),
         ] else
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
-            child: _Card(child: Text('You wear the crown. Now keep it.', style: TextStyle(fontSize: 16, fontStyle: FontStyle.italic))),
+            child: _Card(child: Text(tr('You wear the crown. Now keep it.'), style: const TextStyle(fontSize: 16, fontStyle: FontStyle.italic))),
           ),
-        const _Section('Your dynasty'),
+        _Section(tr('Your dynasty')),
         _Card(
           onTap: () => Navigator.of(context).push(MaterialPageRoute(
             settings: const RouteSettings(name: 'hall_of_ancestors'),
@@ -828,10 +833,10 @@ class RealmTab extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('House ${s.house}', style: const TextStyle(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700)),
-                Text('Generation ${s.generation} · ${s.ancestors.length} ancestors · ${s.prestige} prestige',
+                Text(tr('House {name}', {'name': s.house}), style: const TextStyle(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(tr('Generation {gen} · {anc} ancestors · {pr} prestige', {'gen': s.generation, 'anc': s.ancestors.length, 'pr': s.prestige}),
                     style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
-                const Text('Open the Hall of Ancestors', style: TextStyle(fontSize: 14, color: Palette.crimson)),
+                Text(tr('Open the Hall of Ancestors'), style: const TextStyle(fontSize: 14, color: Palette.crimson)),
               ]),
             ),
             const Icon(Icons.chevron_right, color: Palette.border),
@@ -848,13 +853,13 @@ class RealmTab extends StatelessWidget {
     final p = s.current;
     if (!e.rulesInOwnName) {
       return [
-        const _Section('Your reign'),
-        const _Card(
+        _Section(tr('Your reign')),
+        _Card(
           child: Row(children: [
             Icon(Icons.child_care, color: Palette.gold, size: 30),
             SizedBox(width: 12),
             Expanded(
-              child: Text('A regent rules in your name. At 16 you will take up the royal powers yourself.',
+              child: Text(tr('A regent rules in your name. At 16 you will take up the royal powers yourself.'),
                   style: TextStyle(fontSize: 16, fontStyle: FontStyle.italic)),
             ),
           ]),
@@ -863,29 +868,29 @@ class RealmTab extends StatelessWidget {
     }
     final decrees = e.decrees()..sort((a, b) => (a.enabled ? 0 : 1) - (b.enabled ? 0 : 1));
     return [
-      _Section('The reign of ${p.title}'),
+      _Section(tr('The reign of {title}', {'title': p.title})),
       _Card(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _ReignMeter(icon: Icons.shield, label: "Lords' loyalty", value: s.loyalty, words: const ['Rebellious', 'Restless', 'Loyal', 'Devoted']),
+          _ReignMeter(icon: Icons.shield, label: tr("Lords' loyalty"), value: s.loyalty, words: [tr('Rebellious'), tr('Restless'), tr('Loyal'), tr('Devoted')]),
           const SizedBox(height: 8),
-          _ReignMeter(icon: Icons.groups, label: "People's love", value: s.love, words: const ['Seething', 'Grumbling', 'Content', 'Adoring']),
+          _ReignMeter(icon: Icons.groups, label: tr("People's love"), value: s.love, words: [tr('Seething'), tr('Grumbling'), tr('Content'), tr('Adoring')]),
           const SizedBox(height: 8),
           if (s.loyalty < Tuning.reignDanger)
-            const _Warning('The great lords are plotting against you. Win them back before they march.'),
-          if (s.love < Tuning.reignDanger) const _Warning('The villages seethe with unrest. A revolt is coming.'),
+            _Warning(tr('The great lords are plotting against you. Win them back before they march.')),
+          if (s.love < Tuning.reignDanger) _Warning(tr('The villages seethe with unrest. A revolt is coming.')),
           Text(
-            'Above ${Tuning.reignGlory}, the lords pay tribute and the people sing your name. Below ${Tuning.reignDanger}, expect rebellion.',
+            tr('Above {hi}, the lords pay tribute and the people sing your name. Below {lo}, expect rebellion.', {'hi': Tuning.reignGlory, 'lo': Tuning.reignDanger}),
             style: const TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic),
           ),
         ]),
       ),
-      _Section('Royal decrees', trailing: '${e.decreesLeft} of ${e.decreeAllowance} left this year'),
+      _Section(tr('Royal decrees'), trailing: tr('{n} of {all} left this year', {'n': e.decreesLeft, 'all': e.decreeAllowance})),
       RewardOffer(
         placement: RewardPlacement.royalFavour,
         available: e.canGetRoyalFavour,
         icon: Icons.approval,
-        title: 'Royal favour: one more decree',
-        subtitle: 'Watch a short video to issue another decree this year (once a year)',
+        title: tr('Royal favour: one more decree'),
+        subtitle: tr('Watch a short video to issue another decree this year (once a year)'),
         onEarned: () async => store.grantRoyalFavour(),
       ),
       for (final d in decrees)
@@ -893,9 +898,9 @@ class RealmTab extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 6),
           child: _ActivityTile(a: d, title: e.titleOf(d.def), note: _decreeCost(d.def), onTap: d.enabled ? () => onDecree(d) : null),
         ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(4, 4, 4, 0),
-        child: Text('Decrees are separate from your actions. Each can be issued again once its time has passed.',
+        child: Text(tr('Decrees are separate from your actions. Each can be issued again once its time has passed.'),
             style: TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
       ),
     ];
@@ -906,9 +911,9 @@ class RealmTab extends StatelessWidget {
 String _decreeCost(EventDef d) {
   final costs = d.choices.map((c) => c.cost).toList()..sort();
   final lo = costs.first, hi = costs.last;
-  if (hi == 0) return 'No gold needed';
-  if (lo == 0) return 'Some choices cost up to $hi gold';
-  return lo == hi ? 'Costs $hi gold' : 'Costs $lo–$hi gold';
+  if (hi == 0) return tr('No gold needed');
+  if (lo == 0) return tr('Some choices cost up to {n} gold', {'n': hi});
+  return lo == hi ? tr('Costs {n} gold', {'n': hi}) : tr('Costs {lo}–{hi} gold', {'lo': lo, 'hi': hi});
 }
 
 class _ReignMeter extends StatelessWidget {
@@ -978,9 +983,9 @@ class _FamilyTreeCard extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Family tree', style: TextStyle(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(tr('Family tree'), style: const TextStyle(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700)),
             Text(
-              n == 0 ? 'Your line begins with you.' : '$n ancestor${n == 1 ? '' : 's'} · honour their memory once a year',
+              n == 0 ? tr('Your line begins with you.') : tr(n == 1 ? '1 ancestor · honour their memory once a year' : '{n} ancestors · honour their memory once a year', {'n': n}),
               style: const TextStyle(fontSize: 14, color: Palette.inkSoft),
             ),
           ]),
@@ -1004,9 +1009,9 @@ class _NextStep extends StatelessWidget {
     final p = s.current;
     final cost = def.choices.map((c) => c.cost).fold(0, (a, b) => a > b ? a : b);
     final reqs = <(String, bool)>[
-      if (def.minAge > 0) ('Age ${def.minAge}+', p.age >= def.minAge),
-      if (def.maxAge < 200) ('No older than ${def.maxAge}', p.age <= def.maxAge),
-      if (cost > 0) ('$cost gold', s.gold >= cost),
+      if (def.minAge > 0) (tr('Age {n}+', {'n': def.minAge}), p.age >= def.minAge),
+      if (def.maxAge < 200) (tr('No older than {n}', {'n': def.maxAge}), p.age <= def.maxAge),
+      if (cost > 0) (tr('{n} gold', {'n': cost}), s.gold >= cost),
       for (final r in def.req.entries)
         (_reqText(r.key, r.value), e.lockReason({r.key: r.value}) == null),
     ];
@@ -1015,7 +1020,7 @@ class _NextStep extends StatelessWidget {
         Row(children: [
           Icon(activityIcon(def.id), color: Palette.gold),
           const SizedBox(width: 8),
-          Expanded(child: Text('Next: ${def.title}', style: const TextStyle(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700))),
+          Expanded(child: Text(tr('Next: {what}', {'what': tr(def.title)}), style: const TextStyle(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700))),
         ]),
         const SizedBox(height: 6),
         for (final r in reqs)
@@ -1030,16 +1035,16 @@ class _NextStep extends StatelessWidget {
         const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerRight,
-          child: FilledButton.icon(onPressed: onGo, icon: const Icon(Icons.arrow_forward, size: 18), label: const Text('Go to Activities')),
+          child: FilledButton.icon(onPressed: onGo, icon: const Icon(Icons.arrow_forward, size: 18), label: Text(tr('Go to Activities'))),
         ),
       ]),
     );
   }
 
   static String _reqText(String key, Object? v) {
-    if (key == 'prestige_min') return '$v prestige';
+    if (key == 'prestige_min') return tr('{n} prestige', {'n': v});
     if (key.endsWith('_min') && statLabels.containsKey(key.substring(0, key.length - 4))) {
-      return '${statLabels[key.substring(0, key.length - 4)]} $v+';
+      return '${tr(statLabels[key.substring(0, key.length - 4)]!)} $v+';
     }
     return key.replaceAll('_', ' ');
   }
@@ -1080,10 +1085,10 @@ class CareerTab extends StatelessWidget {
     final s = store.state!;
     final p = s.current;
     if (p.age < Tuning.actionsMinAge) {
-      return const _Empty(
+      return _Empty(
         icon: Icons.child_care,
-        title: 'Too young for school or work',
-        body: 'From age 6 you can go to school. From 12 to 16 you can start working.',
+        title: tr('Too young for school or work'),
+        body: tr('From age 6 you can go to school. From 12 to 16 you can start working.'),
       );
     }
     final job = p.job == null ? null : jobById[p.job];
@@ -1098,7 +1103,7 @@ class CareerTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
       children: [
-        _Section('Occupation', trailing: e.careerActionUsed ? 'career move made this year' : null),
+        _Section(tr('Occupation'), trailing: e.careerActionUsed ? tr('career move made this year') : null),
         if (job == null)
           _Card(
             child: Row(children: [
@@ -1106,7 +1111,7 @@ class CareerTab extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  p.flags.contains('retired') ? 'Retired. You have earned your rest.' : 'No occupation. Apply for a post on the job board below.',
+                  tr(p.flags.contains('retired') ? 'Retired. You have earned your rest.' : 'No occupation. Apply for a post on the job board below.'),
                   style: const TextStyle(fontSize: 16),
                 ),
               ),
@@ -1115,17 +1120,17 @@ class CareerTab extends StatelessWidget {
         else
           _JobCard(store: store, job: job, onAction: (id, label) => _run(context, label, () => store.careerAction(id))),
         if (p.credentials.isNotEmpty || schooling != null) ...[
-          const _Section('Education'),
+          _Section(tr('Education')),
           _Card(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (schooling != null) ...[
                 Row(children: [
                   Icon(_programIcons[schooling.id], color: Palette.royal),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(schooling.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-                  TextButton(onPressed: () => _run(context, schooling.name, store.dropOut), child: const Text('Drop out')),
+                  Expanded(child: Text(tr(schooling.name), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+                  TextButton(onPressed: () => _run(context, tr(schooling.name), store.dropOut), child: Text(tr('Drop out'))),
                 ]),
-                Text('${p.enrollYearsLeft} of ${schooling.years} years left · ${schooling.costPerYear} gold a year',
+                Text(tr('{left} of {all} years left · {cost} gold a year', {'left': p.enrollYearsLeft, 'all': schooling.years, 'cost': schooling.costPerYear}),
                     style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
                 const SizedBox(height: 6),
                 ClipRRect(
@@ -1144,7 +1149,7 @@ class CareerTab extends StatelessWidget {
                   for (final c in p.credentials)
                     Chip(
                       avatar: const Icon(Icons.verified, size: 16, color: Palette.forest),
-                      label: Text(credentialNames[c] ?? c),
+                      label: Text(tr(credentialNames[c] ?? c)),
                       backgroundColor: Palette.forest.withValues(alpha: 0.1),
                       side: const BorderSide(color: Palette.border),
                     ),
@@ -1153,38 +1158,38 @@ class CareerTab extends StatelessWidget {
           ),
         ],
         if (schools.isNotEmpty) ...[
-          const _Section('Schooling', trailing: 'years of study, lasting skills'),
+          _Section(tr('Schooling'), trailing: tr('years of study, lasting skills')),
           for (final (pr, block) in schools)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: _OfferTile(
                 icon: _programIcons[pr.id] ?? Icons.school,
                 iconColor: Palette.royal,
-                title: pr.name,
-                body: '${pr.description}\n${pr.years} years · ${pr.costPerYear} gold/yr · +${pr.gainPerYear} ${statLabels[pr.stat]!.toLowerCase()}/yr · earns ${credentialNames[pr.credential]}',
+                title: tr(pr.name),
+                body: '${tr(pr.description)}\n${tr('{y} years · {c} gold/yr · +{g} {stat}/yr · earns {what}', {'y': pr.years, 'c': pr.costPerYear, 'g': pr.gainPerYear, 'stat': tr(statLabels[pr.stat]!).toLowerCase(), 'what': tr(credentialNames[pr.credential]!)})}',
                 block: block,
-                button: 'Enrol',
-                onPressed: () => _run(context, pr.name, () => store.enrol(pr.id)),
+                button: tr('Enrol'),
+                onPressed: () => _run(context, tr(pr.name), () => store.enrol(pr.id)),
               ),
             ),
         ],
-        const _Section('Job board', trailing: 'one career move a year'),
+        _Section(tr('Job board'), trailing: tr('one career move a year')),
         for (final j in board)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: _OfferTile(
               icon: _trackIcons[j.track] ?? Icons.work,
               iconColor: Palette.forest,
-              title: j.title,
-              body: '${trackNames[j.track]} · ${j.salary} gold/yr\n${j.description}',
+              title: tr(j.title),
+              body: '${tr('{track} · {n} gold/yr', {'track': tr(trackNames[j.track]!), 'n': j.salary})}\n${tr(j.description)}',
               block: e.jobApplyBlock(j),
-              button: 'Apply',
-              onPressed: () => _run(context, j.title, () => store.applyForJob(j.id)),
+              button: tr('Apply'),
+              onPressed: () => _run(context, tr(j.title), () => store.applyForJob(j.id)),
             ),
           ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
-          child: Text('Higher posts (merchant, abbot, marshal, chancellor…) are earned by promotion. Work hard and seek promotion each year.',
+          child: Text(tr('Higher posts (merchant, abbot, marshal, chancellor…) are earned by promotion. Work hard and seek promotion each year.'),
               style: TextStyle(fontSize: 14, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
         ),
       ],
@@ -1212,15 +1217,19 @@ class _JobCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(job.title, style: const TextStyle(fontFamily: displayFont, fontSize: 18, fontWeight: FontWeight.w700)),
-              Text('${trackNames[job.track]} · ${job.salary} gold/yr${job.prestigePerYear > 0 ? ' · +${job.prestigePerYear} prestige/yr' : ''} · ${p.jobYears} yr${p.jobYears == 1 ? '' : 's'}',
+              Text(tr(job.title), style: const TextStyle(fontFamily: displayFont, fontSize: 18, fontWeight: FontWeight.w700)),
+              Text([
+                tr('{track} · {n} gold/yr', {'track': tr(trackNames[job.track]!), 'n': job.salary}),
+                if (job.prestigePerYear > 0) tr('+{n} prestige/yr', {'n': job.prestigePerYear}),
+                tr(p.jobYears == 1 ? '1 yr' : '{n} yrs', {'n': p.jobYears}),
+              ].join(' · '),
                   style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
             ]),
           ),
         ]),
         const SizedBox(height: 10),
         Row(children: [
-          const SizedBox(width: 96, child: Text('Performance', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+          SizedBox(width: 96, child: Text(tr('Performance'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -1241,7 +1250,7 @@ class _JobCard extends StatelessWidget {
         if (next != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Next rung: ${next.title} (${next.salary} gold/yr)',
+            child: Text(tr('Next rung: {job} ({n} gold/yr)', {'job': tr(next.title), 'n': next.salary}),
                 style: const TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
           ),
         const SizedBox(height: 10),
@@ -1263,9 +1272,9 @@ class _JobCard extends StatelessWidget {
             ),
         ]),
         if (e.careerActionUsed)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('You have made your career move this year. Age up for another.',
+            child: Text(tr('You have made your career move this year. Age up for another.'),
                 style: TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic)),
           ),
       ]),

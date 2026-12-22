@@ -1,4 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'app/ads.dart';
@@ -48,9 +50,25 @@ class _DynastyAppState extends State<DynastyApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild the whole app when the language changes.
+    return ValueListenableBuilder<String>(
+      valueListenable: widget.store.language,
+      builder: (context, lang, _) => _app(lang),
+    );
+  }
+
+  Widget _app(String lang) {
     return MaterialApp(
+      key: ValueKey(lang),
+      locale: Locale(lang),
+      supportedLocales: const [Locale('en'), Locale('es'), Locale('pt')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       navigatorKey: _nav,
-      title: 'Dynasty: Medieval Life Sim',
+      title: 'Dynasty: Medieval Life Sim', // store name; not translated
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       navigatorObservers: Analytics.observers,

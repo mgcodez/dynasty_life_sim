@@ -16,10 +16,11 @@ Offline medieval dynasty life simulator by MG Softs. Package `com.mgsofts.mediev
 - `lib/game/` is pure Dart (no Flutter imports; a test enforces this). `lib/app/` imports `package:material_ui/material_ui.dart`, not `flutter/material.dart`.
 - Every `assets/events/*.json` must be listed in `GameStore.eventFiles` (a test enforces this). Activities need a `cat`.
 - New save fields need defaults; `test/fixtures/save_v1_1.json` checks old saves still load.
-- Lay out for 360dp; use flexible text in rows.
+- Lay out for 360dp; use flexible text in rows. Spanish/Portuguese run ~25% longer.
+- All player-visible text goes through `tr()` (`lib/game/i18n.dart`) and needs es + pt entries in `assets/i18n/` (tests enforce this). Saves keep English; translate at display. See HANDOFF §5.
 - Keep in `android/`: `work-runtime-ktx:2.10.0` + `proguard-rules.pro` keep rule (startup-crash fix), the root `lintVital*` disable for plugin modules, the explicit INTERNET permission, and the AdMob APPLICATION_ID.
 
 ## Verify
-`flutter analyze` (no issues) · `flutter test` (52 passing) · release APK on device.
+`flutter analyze` (no issues) · `flutter test` (60 passing) · release APK on device.
 
 Signing files (`android/key.properties`, `android/app/upload-keystore.jks`) are git-ignored and must be copied by hand from the old laptop.

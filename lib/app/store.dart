@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/content.dart';
 import '../game/engine.dart';
+import '../game/i18n.dart';
 import '../game/models.dart';
 import '../game/tuning.dart';
 import 'analytics.dart';
@@ -68,10 +69,45 @@ class GameStore extends ChangeNotifier {
   Engine? engine;
   Meta meta = Meta();
 
+  // ---- Language. 'system' follows the phone; otherwise 'en' | 'es' | 'pt'.
+  static const _langKey = 'lang_v1';
+
+  /// The effective language; the app root listens to rebuild on change.
+  final language = ValueNotifier<String>('en');
+
+  /// The player's choice: 'system' or a language code.
+  String get languageChoice => _prefs.getString(_langKey) ?? 'system';
+
+  Future<void> _loadLanguage() async {
+    final choice = languageChoice;
+    final lang = choice == 'system' ? I18n.fromLocale(PlatformDispatcher.instance.locale.toLanguageTag()) : I18n.fromLocale(choice);
+    var table = const <String, String>{};
+    if (lang != 'en') {
+      try {
+        final raw = jsonDecode(await rootBundle.loadString('assets/i18n/$lang.json')) as Map<String, dynamic>;
+        table = raw.map((k, v) => MapEntry(k, v as String));
+      } catch (e) {
+        debugPrint('Translations for $lang unavailable: $e');
+      }
+    }
+    I18n.use(lang, table);
+    language.value = I18n.lang;
+  }
+
+  /// Switch language ('system', 'en', 'es', 'pt'). Past chronicle lines keep
+  /// the language they were written in.
+  Future<void> setLanguage(String choice) async {
+    await _prefs.setString(_langKey, choice);
+    await _loadLanguage();
+    Analytics.log('language_set', {'choice': choice, 'lang': I18n.lang});
+    notifyListeners();
+  }
+
   Future<void> init() async {
     final sources = await Future.wait(eventFiles.map((f) => rootBundle.loadString('assets/events/$f.json')));
     content = Content.parse(sources);
     _prefs = await SharedPreferences.getInstance();
+    await _loadLanguage();
     final metaRaw = _prefs.getString(_metaKey);
     if (metaRaw != null) {
       try {

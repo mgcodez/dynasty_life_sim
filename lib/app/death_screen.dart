@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../game/i18n.dart';
 import '../game/models.dart';
 import 'ads.dart';
 import 'analytics.dart';
@@ -40,15 +41,15 @@ class _DeathScreenState extends State<DeathScreen> {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       final s = store.state!;
       final a = s.ancestors.last;
-      Analytics.shareLife(a.epithet);
+      Analytics.shareLife(a.epithet); // analytics stays English
       await SharePlus.instance.share(ShareParams(
         files: [XFile.fromData(bytes!.buffer.asUint8List(), mimeType: 'image/png', name: 'dynasty.png')],
-        text: '${a.name} ${a.epithet} of House ${s.house}: ${a.rankTitle}, died aged ${a.age}. '
-            'Generation ${s.generation} of my dynasty in Dynasty: Medieval Life Sim.',
+        text: tr('{who} of House {house}: {rank}, died aged {age}. Generation {gen} of my dynasty in Dynasty: Medieval Life Sim.',
+            {'who': '${a.name} ${trEpithet(a.epithet, a.sex)}', 'house': s.house, 'rank': trRank(a.rankTitle, a.sex), 'age': a.age, 'gen': s.generation}),
         sharePositionOrigin: origin,
       ));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not share: $e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not share: {e}', {'e': e}))));
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -99,7 +100,7 @@ class _DeathScreenState extends State<DeathScreen> {
     final heirs = store.engine!.heirs();
     final canCousin = store.engine!.canCallCousin;
     return Scaffold(
-      appBar: AppBar(title: const Text('A Life Ends'), automaticallyImplyLeading: false),
+      appBar: AppBar(title: Text(tr('A Life Ends')), automaticallyImplyLeading: false),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -109,23 +110,23 @@ class _DeathScreenState extends State<DeathScreen> {
             OutlinedButton.icon(
               onPressed: _sharing ? null : _share,
               icon: const Icon(Icons.ios_share),
-              label: const Text('Share this life'),
+              label: Text(tr('Share this life')),
             ),
             RewardOffer(
               placement: RewardPlacement.secondChance,
               available: store.engine!.canSecondChance,
               icon: Icons.favorite,
-              title: 'A second chance at life',
-              subtitle: 'Watch a short video to survive (once per life)',
+              title: tr('A second chance at life'),
+              subtitle: tr('Watch a short video to survive (once per life)'),
               onEarned: _secondChance,
             ),
             const SizedBox(height: 18),
             if (heirs.isNotEmpty) ...[
-              const Text('Choose your heir',
+              Text(tr('Choose your heir'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: displayFont, fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              const Text('You will continue the dynasty as them.',
+              Text(tr('You will continue the dynasty as them.'),
                   textAlign: TextAlign.center, style: TextStyle(color: Palette.inkSoft)),
               const SizedBox(height: 10),
               for (final h in heirs)
@@ -134,25 +135,25 @@ class _DeathScreenState extends State<DeathScreen> {
                   child: _HeirTile(heir: h, rank: s.current.rank, onTap: () => _continueAs(h)),
                 ),
             ] else if (canCousin) ...[
-              const Text('No children survive you.',
+              Text(tr('No children survive you.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: displayFont, fontSize: 17, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              const Text('A distant cousin can claim the name, but the house will fall one rank and lose half its prestige.',
+              Text(tr('A distant cousin can claim the name, but the house will fall one rank and lose half its prestige.'),
                   textAlign: TextAlign.center, style: TextStyle(color: Palette.inkSoft)),
               const SizedBox(height: 10),
-              FilledButton(onPressed: _cousin, child: const Text('Summon a cousin')),
+              FilledButton(onPressed: _cousin, child: Text(tr('Summon a cousin'))),
               const SizedBox(height: 8),
-              OutlinedButton(onPressed: _endDynasty, child: const Text('Let the house end')),
+              OutlinedButton(onPressed: _endDynasty, child: Text(tr('Let the house end'))),
             ] else ...[
-              Text('The line of House ${s.house} ends here.',
+              Text(tr('The line of House {house} ends here.', {'house': s.house}),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontFamily: displayFont, fontSize: 18, fontWeight: FontWeight.w700, color: Palette.crimson)),
               const SizedBox(height: 4),
-              Text('House ${s.house} lasted ${s.generation} generation${s.generation == 1 ? '' : 's'}.',
+              Text(tr(s.generation == 1 ? 'House {house} lasted 1 generation.' : 'House {house} lasted {n} generations.', {'house': s.house, 'n': s.generation}),
                   textAlign: TextAlign.center, style: const TextStyle(color: Palette.inkSoft)),
               const SizedBox(height: 12),
-              FilledButton(onPressed: _endDynasty, child: const Text('Found a new dynasty')),
+              FilledButton(onPressed: _endDynasty, child: Text(tr('Found a new dynasty'))),
             ],
           ],
         ),
@@ -186,8 +187,8 @@ class _HeirTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${heir.name}, age ${heir.age}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                    Text('Wits ${st['wits']} · Strength ${st['strength']} · Charm ${st['charm']} · Health ${st['health']}',
+                    Text(tr('{name}, age {age}', {'name': heir.name, 'age': heir.age}), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    Text(tr('Wits {w} · Strength {s} · Charm {c} · Health {h}', {'w': st['wits'], 's': st['strength'], 'c': st['charm'], 'h': st['health']}),
                         style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
                   ],
                 ),
@@ -231,22 +232,22 @@ class LifeCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text('${a.name} ${a.epithet}',
+          Text('${a.name} ${trEpithet(a.epithet, a.sex)}',
               textAlign: TextAlign.center,
               style: const TextStyle(fontFamily: displayFont, fontSize: 24, fontWeight: FontWeight.w700, color: Palette.crimson)),
-          Text('${a.rankTitle} of House ${s.house}',
+          Text(tr('{rank} of House {house}', {'rank': trRank(a.rankTitle, a.sex), 'house': s.house}),
               textAlign: TextAlign.center, style: const TextStyle(fontFamily: displayFont, fontSize: 15)),
           const SizedBox(height: 4),
-          Text('${a.birthYear} – ${a.deathYear} · died ${a.cause}, aged ${a.age}',
+          Text(tr('{born} – {died} · died {cause}, aged {age}', {'born': a.birthYear, 'died': a.deathYear, 'cause': trCause(a.cause), 'age': a.age}),
               textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontStyle: FontStyle.italic, color: Palette.inkSoft)),
           const Divider(color: Palette.border, height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _Fact('Generation', '${s.generation}'),
-              _Fact('Children', '${p.children.length}'),
-              _Fact('Gold', '${s.gold}'),
-              _Fact('Prestige', '${s.prestige}'),
+              _Fact(tr('Generation'), '${s.generation}'),
+              _Fact(tr('Children'), '${p.children.length}'),
+              _Fact(tr('Gold'), '${s.gold}'),
+              _Fact(tr('Prestige'), '${s.prestige}'),
             ],
           ),
           if (shown.isNotEmpty) ...[
@@ -259,7 +260,7 @@ class LifeCard extends StatelessWidget {
               ),
           ],
           const SizedBox(height: 10),
-          const Text('Dynasty: Medieval Life Sim',
+          const Text('Dynasty: Medieval Life Sim', // brand, untranslated
               style: TextStyle(fontFamily: displayFont, fontSize: 11, color: Palette.inkSoft, letterSpacing: 1)),
         ],
       ),

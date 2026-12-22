@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/i18n.dart';
 import '../game/models.dart';
 import 'ads.dart';
 import '../game/tuning.dart';
@@ -18,16 +19,38 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'game'), builder: (_) => GameScreen(store: store)));
   }
 
+  Future<void> _pickLanguage(BuildContext context) async {
+    final current = store.languageChoice;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(tr('Language'), style: const TextStyle(fontFamily: displayFont)),
+        children: [
+          for (final (code, label) in [('system', tr('Phone language')), ('en', 'English'), ('es', 'Español'), ('pt', 'Português')])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, code),
+              child: Row(children: [
+                Icon(code == current ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 20, color: Palette.crimson),
+                const SizedBox(width: 12),
+                Flexible(child: Text(label, style: const TextStyle(fontSize: 17))),
+              ]),
+            ),
+        ],
+      ),
+    );
+    if (choice != null && choice != current) await store.setLanguage(choice);
+  }
+
   Future<void> _new(BuildContext context) async {
     if (store.hasGame) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Abandon your dynasty?', style: TextStyle(fontFamily: displayFont)),
-          content: Text('House ${store.state!.house} will be lost forever.'),
+          title: Text(tr('Abandon your dynasty?'), style: const TextStyle(fontFamily: displayFont)),
+          content: Text(tr('House {house} will be lost forever.', {'house': store.state!.house})),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep it')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Abandon')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Keep it'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Abandon'))),
           ],
         ),
       );
@@ -67,11 +90,11 @@ class HomeScreen extends StatelessWidget {
                         const Text('DYNASTY',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontFamily: displayFont, fontSize: 46, fontWeight: FontWeight.w900, color: Palette.crimson, letterSpacing: 4)),
-                        const Text('Medieval Life Sim',
+                        Text(tr('Medieval Life Sim'),
                             textAlign: TextAlign.center,
                             style: TextStyle(fontFamily: displayFont, fontSize: 20, color: Palette.ink, letterSpacing: 2)),
                         const SizedBox(height: 8),
-                        const Text('From serf to sovereign, one generation at a time.',
+                        Text(tr('From serf to sovereign, one generation at a time.'),
                             textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontStyle: FontStyle.italic, color: Palette.inkSoft)),
                         const SizedBox(height: 32),
                         if (has) ...[
@@ -79,8 +102,8 @@ class HomeScreen extends StatelessWidget {
                             onPressed: () => _play(context),
                             child: Column(
                               children: [
-                                const Text('CONTINUE'),
-                                Text('${s!.current.title} of House ${s.house} · Gen ${s.generation}',
+                                Text(tr('CONTINUE')),
+                                Text(tr('{title} of House {house} · Gen {gen}', {'title': s!.current.title, 'house': s.house, 'gen': s.generation}),
                                     style: const TextStyle(fontFamily: bodyFont, fontSize: 14, fontWeight: FontWeight.w400)),
                               ],
                             ),
@@ -88,24 +111,30 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 12),
                         ],
                         has
-                            ? OutlinedButton(onPressed: () => _new(context), child: const Text('Found a New Dynasty'))
-                            : FilledButton(onPressed: () => _new(context), child: const Text('FOUND A DYNASTY')),
+                            ? OutlinedButton(onPressed: () => _new(context), child: Text(tr('Found a New Dynasty')))
+                            : FilledButton(onPressed: () => _new(context), child: Text(tr('FOUND A DYNASTY'))),
                         const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: () => Navigator.of(context).push(MaterialPageRoute(settings: const RouteSettings(name: 'hall_of_ancestors'), builder: (_) => HallScreen(store: store))),
-                          child: const Text('Hall of Ancestors'),
+                          child: Text(tr('Hall of Ancestors')),
                         ),
                         const SizedBox(height: 28),
                         Text(
-                          'Lives lived ${store.meta.lives} · Crowns won ${store.meta.crowns} · Epithets ${store.meta.epithets.length}/${store.allEpithets.length}',
+                          tr('Lives lived {lives} · Crowns won {crowns} · Epithets {got}/{all}',
+                              {'lives': store.meta.lives, 'crowns': store.meta.crowns, 'got': store.meta.epithets.length, 'all': store.allEpithets.length}),
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 14, color: Palette.inkSoft),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _pickLanguage(context),
+                          icon: const Icon(Icons.language, size: 18),
+                          label: Text(I18n.names[I18n.lang]!),
                         ),
                         // Required by Google's consent rules where they apply (EEA/UK).
                         FutureBuilder<bool>(
                           future: Ads.privacyOptionsRequired(),
                           builder: (_, snap) => snap.data == true
-                              ? TextButton(onPressed: Ads.showPrivacyOptions, child: const Text('Privacy settings'))
+                              ? TextButton(onPressed: Ads.showPrivacyOptions, child: Text(tr('Privacy settings')))
                               : const SizedBox.shrink(),
                         ),
                       ],
@@ -156,15 +185,15 @@ class _NewDynastyScreenState extends State<NewDynastyScreen> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('Found a Dynasty')),
+      appBar: AppBar(title: Text(tr('Found a Dynasty'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
-              'You will be born into a humble family: most likely serfs or peasants. '
-              'Live, marry, scheme and survive. When you die, play on as your heir. '
-              'Can your house rise to the throne?',
+            Text(
+              tr('You will be born into a humble family: most likely serfs or peasants. '
+                  'Live, marry, scheme and survive. When you die, play on as your heir. '
+                  'Can your house rise to the throne?'),
               style: TextStyle(fontSize: 17),
             ),
             const SizedBox(height: 20),
@@ -172,27 +201,28 @@ class _NewDynastyScreenState extends State<NewDynastyScreen> {
               controller: _house,
               textCapitalization: TextCapitalization.words,
               maxLength: 18,
-              decoration: deco('House name', 'Leave blank for a random house'),
+              decoration: deco(tr('House name'), tr('Leave blank for a random house')),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
               maxLength: 14,
-              decoration: deco('Your first name', 'Leave blank for a random name'),
+              decoration: deco(tr('Your first name'), tr('Leave blank for a random name')),
             ),
             const SizedBox(height: 8),
             SegmentedButton<String?>(
-              segments: const [
-                ButtonSegment(value: null, label: Text('Random')),
-                ButtonSegment(value: 'm', label: Text('Male')),
-                ButtonSegment(value: 'f', label: Text('Female')),
+              // No check icon: at 360dp it squeezed "Aleatório" onto two lines.
+              showSelectedIcon: false,
+              segments: [
+                for (final (v, l) in [(null, tr('Random')), ('m', tr('Male')), ('f', tr('Female'))])
+                  ButtonSegment(value: v, label: FittedBox(fit: BoxFit.scaleDown, child: Text(l, maxLines: 1))),
               ],
               selected: {_sex},
               onSelectionChanged: (v) => setState(() => _sex = v.first),
             ),
             const SizedBox(height: 28),
-            FilledButton(onPressed: _start, child: const Text('BEGIN YOUR LIFE')),
+            FilledButton(onPressed: _start, child: Text(tr('BEGIN YOUR LIFE'))),
           ],
         ),
       ),
@@ -215,7 +245,7 @@ class HallScreen extends StatelessWidget {
           child: Text(t, style: const TextStyle(fontFamily: displayFont, fontSize: 18, fontWeight: FontWeight.w700, color: Palette.crimson)),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('Hall of Ancestors')),
+      appBar: AppBar(title: Text(tr('Hall of Ancestors'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -223,24 +253,24 @@ class HallScreen extends StatelessWidget {
             Panel(
               child: Column(
                 children: [
-                  Text('Lives lived: ${m.lives}   ·   Dynasties founded: ${m.dynasties}', style: const TextStyle(fontSize: 16)),
-                  Text('Longest dynasty: ${m.bestGenerations} generations   ·   Crowns won: ${m.crowns}',
+                  Text(tr('Lives lived: {lives}   ·   Dynasties founded: {d}', {'lives': m.lives, 'd': m.dynasties}), style: const TextStyle(fontSize: 16)),
+                  Text(tr('Longest dynasty: {g} generations   ·   Crowns won: {c}', {'g': m.bestGenerations, 'c': m.crowns}),
                       style: const TextStyle(fontSize: 16)),
-                  Text('Highest rank: ${Tuning.ranks[m.bestRank]}', style: const TextStyle(fontSize: 16)),
+                  Text(tr('Highest rank: {rank}', {'rank': tr(Tuning.ranks[m.bestRank])}), style: const TextStyle(fontSize: 16)),
                 ],
               ),
             ),
             if (s != null) ...[
-              heading('House ${s.house}'),
+              heading(tr('House {name}', {'name': s.house})),
               if (ancestors.isEmpty)
-                const Text('No ancestors yet. Your story has only begun.', style: TextStyle(color: Palette.inkSoft))
+                Text(tr('No ancestors yet. Your story has only begun.'), style: const TextStyle(color: Palette.inkSoft))
               else
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: OutlinedButton.icon(
                     onPressed: () => openFamilyTree(context, store),
                     icon: const Icon(Icons.account_tree),
-                    label: const Text('View the family tree'),
+                    label: Text(tr('View the family tree')),
                   ),
                 ),
               for (final a in ancestors)
@@ -263,8 +293,8 @@ class HallScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${a.name} ${a.epithet}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                                Text('${a.rankTitle} · ${a.birthYear}–${a.deathYear} · died ${a.cause}',
+                                Text('${a.name} ${trEpithet(a.epithet, a.sex)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                                Text(tr('{rank} · {born}–{died} · died {cause}', {'rank': trRank(a.rankTitle, a.sex), 'born': a.birthYear, 'died': a.deathYear, 'cause': trCause(a.cause)}),
                                     style: const TextStyle(fontSize: 14, color: Palette.inkSoft)),
                               ],
                             ),
@@ -276,14 +306,14 @@ class HallScreen extends StatelessWidget {
                   ),
                 ),
             ],
-            heading('Epithets collected (${m.epithets.length}/${all.length})'),
+            heading(tr('Epithets collected ({got}/{all})', {'got': m.epithets.length, 'all': all.length})),
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
                 for (final e in all)
                   Chip(
-                    label: Text(m.epithets.contains(e) ? e : '???'),
+                    label: Text(m.epithets.contains(e) ? tr(e) : '???'),
                     backgroundColor: m.epithets.contains(e) ? Palette.gold.withValues(alpha: 0.25) : Palette.parchmentDark,
                     side: const BorderSide(color: Palette.border),
                   ),

@@ -1,3 +1,4 @@
+import '../game/i18n.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -82,11 +83,11 @@ class UpdateCheck {
       final update = await showDialog<bool>(
         context: ctx,
         builder: (c) => AlertDialog(
-          title: const Text('A new version is ready', style: TextStyle(fontFamily: displayFont)),
-          content: Text('Version $latest brings new events and improvements. Update now?'),
+          title: Text(tr('A new version is ready'), style: const TextStyle(fontFamily: displayFont)),
+          content: Text(tr('Version {v} brings new events and improvements. Update now?', {'v': latest})),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Later')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Update')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Later'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Update'))),
           ],
         ),
       );
@@ -131,13 +132,13 @@ class _RequiredUpdateScreen extends StatelessWidget {
                 children: [
                   const Icon(Icons.system_update, size: 72, color: Palette.crimson),
                   const SizedBox(height: 18),
-                  const Text('Update required',
+                  Text(tr('Update required'),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontFamily: displayFont, fontSize: 26, fontWeight: FontWeight.w800, color: Palette.crimson)),
                   const SizedBox(height: 10),
                   Text(
-                    'This version ($current) is no longer supported. Please update to version $required or newer to keep playing. '
-                    'Your dynasty is saved on this phone and will be waiting for you.',
+                    tr('This version ({current}) is no longer supported. Please update to version {required} or newer to keep playing. '
+                        'Your dynasty is saved on this phone and will be waiting for you.', {'current': current, 'required': required}),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 17),
                   ),
@@ -147,7 +148,7 @@ class _RequiredUpdateScreen extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: UpdateCheck.openStore,
                       icon: const Icon(Icons.shop),
-                      label: const Text('UPDATE ON GOOGLE PLAY'),
+                      label: Text(tr('UPDATE ON GOOGLE PLAY')),
                     ),
                   ),
                 ],

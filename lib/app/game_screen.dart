@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/i18n.dart';
 import '../game/engine.dart';
 import '../game/models.dart';
 import '../game/tuning.dart';
@@ -63,13 +64,13 @@ class _GameScreenState extends State<GameScreen> {
     final rank = store.takePendingRankUp();
     if (rank != null) {
       final p = store.state!.current;
-      await showRankUpCelebration(context, title: p.title, rankName: p.rankTitle, portrait: portraitOf(store.state!));
+      await showRankUpCelebration(context, title: p.title, rankName: trRank(p.rankTitle, p.sex), portrait: portraitOf(store.state!));
       if (!mounted) return;
       if (rank == Tuning.rankKing) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           duration: const Duration(seconds: 6),
-          content: const Text('The crown is yours. Royal decrees await in the Realm tab.'),
-          action: SnackBarAction(label: 'REALM', onPressed: () => _setTab(5)),
+          content: Text(tr('The crown is yours. Royal decrees await in the Realm tab.')),
+          action: SnackBarAction(label: tr('REALM'), onPressed: () => _setTab(5)),
         ));
       }
     }
@@ -139,12 +140,12 @@ class _GameScreenState extends State<GameScreen> {
         final p = s.current;
         return Scaffold(
           appBar: AppBar(
-            title: Text('House ${s.house}'),
+            title: Text(tr('House {name}', {'name': s.house})),
             actions: [
               Center(
                 child: Padding(
                   padding: const EdgeInsets.only(right: 14),
-                  child: Text('Gen ${s.generation} · ${s.year} AD',
+                  child: Text(tr('Gen {gen} · {year} AD', {'gen': s.generation, 'year': s.year}),
                       style: const TextStyle(fontFamily: bodyFont, fontSize: 15, color: Palette.inkSoft)),
                 ),
               ),
@@ -193,11 +194,11 @@ class _GameScreenState extends State<GameScreen> {
                 // Six tabs on a 360dp phone: only the selected label shows.
                 labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
                 destinations: [
-                  const NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Life'),
-                  const NavigationDestination(icon: Icon(Icons.work_outline), selectedIcon: Icon(Icons.work), label: 'Career'),
-                  const NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Activities'),
-                  const NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'People'),
-                  const NavigationDestination(icon: Icon(Icons.holiday_village_outlined), selectedIcon: Icon(Icons.holiday_village), label: 'Estate'),
+                  NavigationDestination(icon: const Icon(Icons.auto_stories_outlined), selectedIcon: const Icon(Icons.auto_stories), label: tr('Life')),
+                  NavigationDestination(icon: const Icon(Icons.work_outline), selectedIcon: const Icon(Icons.work), label: tr('Career')),
+                  NavigationDestination(icon: const Icon(Icons.explore_outlined), selectedIcon: const Icon(Icons.explore), label: tr('Activities')),
+                  NavigationDestination(icon: const Icon(Icons.people_outline), selectedIcon: const Icon(Icons.people), label: tr('People')),
+                  NavigationDestination(icon: const Icon(Icons.holiday_village_outlined), selectedIcon: const Icon(Icons.holiday_village), label: tr('Estate')),
                   // A monarch's unused decrees show as a badge on the Realm tab.
                   NavigationDestination(
                     icon: Badge(
@@ -206,7 +207,7 @@ class _GameScreenState extends State<GameScreen> {
                       child: const Icon(Icons.fort_outlined),
                     ),
                     selectedIcon: const Icon(Icons.fort),
-                    label: 'Realm',
+                    label: tr('Realm'),
                   ),
                 ],
               ),
@@ -227,9 +228,9 @@ class _Header extends StatelessWidget {
     final p = state.current;
     final w = state.world;
     final banners = <(String, Color)>[
-      if (w.war > 0) ('At war with ${w.enemyKingdom}', Palette.crimson),
-      if (w.plague > 0) ('Plague', const Color(0xFF4A5A2A)),
-      if (w.famine > 0) ('Famine', Palette.gold),
+      if (w.war > 0) (tr('At war with {enemy}', {'enemy': w.enemyKingdom}), Palette.crimson),
+      if (w.plague > 0) (tr('Plague'), const Color(0xFF4A5A2A)),
+      if (w.famine > 0) (tr('Famine'), Palette.gold),
     ];
     return Container(
       color: Palette.parchmentDark,
@@ -268,9 +269,9 @@ class _Header extends StatelessWidget {
                     Text(p.title,
                         style: const TextStyle(fontFamily: displayFont, fontSize: 19, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis),
-                    Text('Age ${p.age} · ${p.rankTitle} · ${p.sex == 'm' ? 'Male' : 'Female'}',
+                    Text(tr('Age {age} · {rank} · {sex}', {'age': p.age, 'rank': trRank(p.rankTitle, p.sex), 'sex': tr(p.sex == 'm' ? 'Male' : 'Female')}),
                         style: const TextStyle(fontSize: 15, color: Palette.inkSoft)),
-                    Text(p.rank == Tuning.rankKing ? 'Sovereign of ${w.kingdom}' : 'Ruled by ${w.monarch} of ${w.kingdom}',
+                    Text(p.rank == Tuning.rankKing ? tr('Sovereign of {kingdom}', {'kingdom': w.kingdom}) : fixRefs(tr('Ruled by {monarch} of {kingdom}', {'monarch': trRef(w.monarch), 'kingdom': w.kingdom})),
                         style: const TextStyle(fontSize: 13, color: Palette.inkSoft, fontStyle: FontStyle.italic),
                         overflow: TextOverflow.ellipsis),
                   ],
@@ -279,9 +280,9 @@ class _Header extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _Pill.count(state.gold, 'gold', Palette.gold),
+                  _Pill.count(state.gold, tr('gold'), Palette.gold),
                   const SizedBox(height: 4),
-                  _Pill.count(state.prestige, 'prestige', Palette.royal),
+                  _Pill.count(state.prestige, tr('prestige'), Palette.royal),
                 ],
               ),
             ],
@@ -435,7 +436,7 @@ class _StatBarState extends State<_StatBar> with SingleTickerProviderStateMixin 
   Widget _bar(String stat, int value, Color color) {
     return Row(
       children: [
-        SizedBox(width: 74, child: Text(statLabels[stat]!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+        SizedBox(width: 74, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr(statLabels[stat]!), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)))),
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -484,7 +485,7 @@ class _Chronicle extends StatelessWidget {
             children: [
               SizedBox(
                 width: 56,
-                child: Text('Age $age',
+                child: Text(tr('Age {n}', {'n': age}),
                     style: const TextStyle(fontFamily: displayFont, fontSize: 13, fontWeight: FontWeight.w700, color: Palette.crimson)),
               ),
               Expanded(
@@ -536,7 +537,7 @@ class _AgeBar extends StatelessWidget {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(canAct ? '$actionsLeft' : '–',
                       style: const TextStyle(fontFamily: displayFont, fontSize: 22, fontWeight: FontWeight.w900, color: Palette.crimson)),
-                  Text(canAct ? 'actions left' : 'too young', maxLines: 1, style: const TextStyle(fontSize: 12, color: Palette.inkSoft)),
+                  Text(tr(canAct ? 'actions left' : 'too young'), maxLines: 1, style: const TextStyle(fontSize: 12, color: Palette.inkSoft)),
                 ]),
               ),
             ),
@@ -548,7 +549,7 @@ class _AgeBar extends StatelessWidget {
               child: PressScale(
                 child: FilledButton(
                   onPressed: busy ? null : onAge,
-                  child: const Text('AGE  +1', style: TextStyle(fontSize: 20, letterSpacing: 2)),
+                  child: Text(tr('AGE  +1'), style: const TextStyle(fontSize: 20, letterSpacing: 2)),
                 ),
               ),
             ),
