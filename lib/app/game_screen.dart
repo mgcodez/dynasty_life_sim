@@ -4,6 +4,7 @@ import '../game/i18n.dart';
 import '../game/engine.dart';
 import '../game/models.dart';
 import '../game/tuning.dart';
+import 'ads.dart';
 import 'analytics.dart';
 import 'death_screen.dart';
 import 'event_dialog.dart';
@@ -41,6 +42,8 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _ageUp() async {
     if (_busy) return;
     setState(() => _busy = true);
+    await Ads.maybeShowDuringPlay();
+    if (!mounted) return;
     final events = store.ageUp();
     for (final ev in events) {
       if (!mounted || !store.state!.current.alive) break;

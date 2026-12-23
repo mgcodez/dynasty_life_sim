@@ -15,7 +15,8 @@ import 'theme.dart';
 
 enum UpdateLevel { none, optional, required }
 
-/// Reads appConfig/{latestVersion, requiredVersion} from the Realtime Database
+/// Reads appConfig/{latestVersion, requiredVersion} (iOS: iosLatestVersion,
+/// iosRequiredVersion, since App Store releases lag Play) from the Realtime Database
 /// and tells the player to update. Never blocks play when offline or when the
 /// lookup fails: only an explicit requiredVersion above ours blocks.
 class UpdateCheck {
@@ -23,6 +24,10 @@ class UpdateCheck {
 
   static const databaseUrl = 'https://medievallifesimulator-default-rtdb.firebaseio.com';
   static const packageName = 'com.mgsofts.medieval_life_simulator';
+
+  /// App Store numeric ID (App Store Connect > App Information > Apple ID).
+  /// Empty: no update check on iOS.
+  static const appStoreId = '';
   static bool _showing = false;
   static DateTime? _lastCheck;
 
@@ -47,7 +52,8 @@ class UpdateCheck {
 
   /// Checks at most every 30 minutes (launch and resume), then shows UI.
   static Future<void> run(GlobalKey<NavigatorState> nav) async {
-    if (kIsWeb || !Platform.isAndroid || _showing || Firebase.apps.isEmpty) return;
+    if (kIsWeb || _showing || Firebase.apps.isEmpty) return;
+    if (!Platform.isAndroid && !(Platform.isIOS && appStoreId.isNotEmpty)) return;
     final now = DateTime.now();
     if (_lastCheck != null && now.difference(_lastCheck!) < const Duration(minutes: 30)) return;
     _lastCheck = now;
@@ -58,8 +64,9 @@ class UpdateCheck {
           .get()
           .timeout(const Duration(seconds: 6));
       final cfg = snap.value is Map ? Map<String, dynamic>.from(snap.value as Map) : const <String, dynamic>{};
-      final latest = cfg['latestVersion']?.toString();
-      final required = cfg['requiredVersion']?.toString();
+      final ios = Platform.isIOS;
+      final latest = cfg[ios ? 'iosLatestVersion' : 'latestVersion']?.toString();
+      final required = cfg[ios ? 'iosRequiredVersion' : 'requiredVersion']?.toString();
       final level = levelFor(current: info.version, latest: latest, required: required);
       final ctx = nav.currentContext;
       if (level == UpdateLevel.none || ctx == null || !ctx.mounted) return;
@@ -104,6 +111,10 @@ class UpdateCheck {
   }
 
   static Future<void> openStore() async {
+    if (Platform.isIOS) {
+      await launchUrl(Uri.parse('https://apps.apple.com/app/id$appStoreId'), mode: LaunchMode.externalApplication);
+      return;
+    }
     final market = Uri.parse('market://details?id=$packageName');
     final web = Uri.parse('https://play.google.com/store/apps/details?id=$packageName');
     try {

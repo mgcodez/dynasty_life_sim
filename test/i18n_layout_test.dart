@@ -36,7 +36,7 @@ void main() {
         }
         await tester.pumpWidget(DynastyApp(store: store));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        noError(tester);
         return store;
       }
 
@@ -58,7 +58,7 @@ void main() {
           await tester.tap(find.byWidget(enabled.first.widget));
           await tester.pumpAndSettle();
         }
-        expect(tester.takeException(), isNull);
+        noError(tester);
       }
 
       Future<void> visitTabs(WidgetTester tester) async {
@@ -67,14 +67,14 @@ void main() {
         for (var i = 0; i < n; i++) {
           await tester.tap(tabs.at(i));
           await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull, reason: 'tab $i');
+          noError(tester, 'tab $i');
           // Scroll through the whole tab so lazily built rows get laid out.
           final scroll = find.byType(Scrollable);
           if (scroll.evaluate().isNotEmpty) {
             for (var k = 0; k < 8; k++) {
               await tester.drag(scroll.first, const Offset(0, -600));
               await tester.pumpAndSettle();
-              expect(tester.takeException(), isNull, reason: 'tab $i scrolled');
+              noError(tester, 'tab $i scrolled');
             }
           }
         }
@@ -87,7 +87,7 @@ void main() {
         expect(find.text(tr('FOUND A DYNASTY')), findsOneWidget);
         await tester.tap(find.text(tr('FOUND A DYNASTY')));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        noError(tester);
         await tester.tap(find.text(tr('BEGIN YOUR LIFE')));
         await tester.pumpAndSettle();
         await resolveDialogs(tester);
@@ -125,13 +125,13 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byIcon(Icons.language));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        noError(tester);
         expect(find.text(tr('Phone language')), findsOneWidget);
         await tester.tapAt(const Offset(10, 10)); // dismiss
         await tester.pumpAndSettle();
         await tester.tap(find.text(tr('Hall of Ancestors')));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        noError(tester);
         expect(find.text('Joan ${trEpithet('the Climber', 'f')}'), findsOneWidget);
         Navigator.of(tester.element(find.text(tr('Hall of Ancestors')).last)).pop();
         await tester.pumpAndSettle();
@@ -159,12 +159,20 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text(tr('Family tree')));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        noError(tester);
         await tester.tap(find.text('Joan ${trEpithet('the Climber', 'f')}').first);
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        noError(tester);
         expect(find.text(tr('FROM THE CHRONICLE')), findsOneWidget);
       });
     });
   }
+}
+
+/// Fails on any pending exception, printing the full diagnostics first (for an
+/// overflow these name the widget chain that overflowed).
+void noError(WidgetTester tester, [String? reason]) {
+  final e = tester.takeException();
+  if (e is FlutterError) debugPrint(e.toStringDeep());
+  expect(e, isNull, reason: reason);
 }

@@ -14,10 +14,10 @@ class Analytics {
 
   static bool get enabled => _fa != null;
 
-  /// Android reads android/app/google-services.json. iOS is skipped until a
-  /// GoogleService-Info.plist is added.
+  /// Android reads android/app/google-services.json, iOS
+  /// ios/Runner/GoogleService-Info.plist. Without it, init fails and is caught.
   static Future<void> init() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (kIsWeb || (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS)) return;
     try {
       await Firebase.initializeApp();
       _fa = FirebaseAnalytics.instance;

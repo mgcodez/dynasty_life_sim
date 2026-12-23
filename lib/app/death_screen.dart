@@ -57,7 +57,7 @@ class _DeathScreenState extends State<DeathScreen> {
 
   bool _leaving = false;
 
-  /// Between lives is the only place an interstitial may appear (capped).
+  /// Interstitial between lives (capped); the other is on AGE +1 in play.
   Future<void> _betweenLives() async {
     _leaving = true;
     await Ads.maybeShowBetweenLives(livesLived: store.meta.lives);
@@ -274,10 +274,13 @@ class _Fact extends StatelessWidget {
   const _Fact(this.label, this.value);
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Text(value, style: const TextStyle(fontFamily: displayFont, fontSize: 18, fontWeight: FontWeight.w700)),
-          Text(label, style: const TextStyle(fontSize: 13, color: Palette.inkSoft)),
-        ],
+  // Expanded + scaleDown: four facts share 360dp even in Spanish/Portuguese.
+  Widget build(BuildContext context) => Expanded(
+        child: Column(
+          children: [
+            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(fontFamily: displayFont, fontSize: 18, fontWeight: FontWeight.w700))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 13, color: Palette.inkSoft))),
+          ],
+        ),
       );
 }

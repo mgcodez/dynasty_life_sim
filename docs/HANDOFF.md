@@ -91,7 +91,7 @@ Each rewarded unit's reward is set to "Reward Amount = 1", "Reward Item = Reward
 
 Failed loads back off (30 s doubling, capped at 10 min); an on-screen offer whose ad failed retries at once (at most every 30 s). The user asked for no new AdMob units and no extra interstitials.
 
-One **interstitial between lives** (never in the first life, at most every 3 minutes, never right after a rewarded ad). Consent comes first via **UMP** (EEA/UK), and the home screen shows "Privacy settings" where required. Reward buttons only render when an ad is loaded.
+Two placements share the **one interstitial unit**: **between lives** (never in the first life, at most every 3 minutes, never right after a rewarded ad) and **on AGE +1** (added 2026-12-23 after ~100 DAU earned under $0.50/day: at most once per 10 in-game years, not in a session's first 3 minutes, at least 3 minutes after any full-screen ad; `Ads.playAdDue`). Analytics `ad_interstitial.placement` is `between_lives` or `age_up`. The user lifted the earlier "no extra interstitials" rule for this. Consent comes first via **UMP** (EEA/UK), and the home screen shows "Privacy settings" where required. Reward buttons only render when an ad is loaded.
 
 **Ops:**
 - **Firebase Analytics:** events `dynasty_start`, `age_milestone`, `event_choice`, `activity_used`, `rank_up`, `life_end`, `heir_chosen`, `dynasty_end`, `share`, `job_apply`, `career_action`, `school_enrol`, `estate_buy`/`estate_sell`, `people_interact`, `royal_decree`, `ancestor_honour`, `ad_rewarded`, `ad_interstitial`, `review_prompt`, `update_*`, plus `tab_*` screen views. Collection is off in debug builds.
@@ -231,6 +231,8 @@ The `tool/` render tests load fonts themselves (Cinzel, Garamond, and MaterialIc
   - Play Console: Contains ads = Yes; Data safety updated (advertising ID, shared with AdMob); Advertising ID = Yes; re-host the privacy policy; possible foreground-service question (newer WorkManager adds `FOREGROUND_SERVICE`; no specific types are used).
 
 ---
+
+**iOS (started 2026-12-23):** code is platform-aware; runs in the iPhone 16 Pro simulator (debug). iPhone-only (`TARGETED_DEVICE_FAMILY = 1`), portrait, bundle `com.mgsofts.medievalLifeSimulator`, team KYK393T938 (Apple Distribution cert is on this Mac). Swift Package Manager, no CocoaPods; the Firebase plugins must share one firebase-ios-sdk version (upgrade them together). Still needed from the user: (1) AdMob iOS app + 4 units → `AdUnits.ios*` and `GADApplicationIdentifier` in `ios/Runner/Info.plist` (currently Google's sample ID; `test/ad_units_test.dart` checks they change together; empty units = no ads in iOS release); (2) Firebase iOS app → `ios/Runner/GoogleService-Info.plist` (added to the Runner target); (3) App Store Connect app → `UpdateCheck.appStoreId`; RTDB keys `appConfig/iosLatestVersion`, `iosRequiredVersion`; (4) optional IDFA explainer message in AdMob (ATT text is in Info.plist). Then: archive, TestFlight on a real iPhone, iPhone 6.9" screenshots, App Privacy answers, submit.
 
 ## 11. Roadmap / next steps (in rough priority)
 

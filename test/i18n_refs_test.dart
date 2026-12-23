@@ -33,7 +33,9 @@ void main() {
           while (s.current.alive && safety++ < 1500) {
             for (final ev in e.ageUp()) {
               check(ev.text);
-              ev.choices.forEach((c) => check(c.text));
+              for (final c in ev.choices) {
+                check(c.text);
+              }
               if (!s.current.alive) break;
               final ok = ev.choices.where((c) => c.enabled).toList();
               if (ok.isNotEmpty) e.resolve(ev, ev.auto ? 0 : ok[e.rng.range(0, ok.length - 1)].index);
